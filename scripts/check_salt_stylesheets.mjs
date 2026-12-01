@@ -3514,6 +3514,27 @@ const CONTRACTS = [
   },
   {
     file: 'primitives.css',
+    what: 'the controls 3.1.0 ringed keep the focus indicator on both kinds of band',
+    why:
+      'a team member\'s icon-only social links and the footer\'s display preferences summary and ' +
+      'buttons drew no ring of the contract\'s until 3.1.0 (ID-4144, the owner\'s ruling D2 = A of ' +
+      '01/12/2026). Salt for Next.js had covered them in its own duplicate CSS, and ending that ' +
+      'duplication took the ring away: a WCAG 2.4.7 failure that every other gate passed. So each ' +
+      'is named in the flat-tone rule and in the image-backed one, and leaving one out fails here.',
+    check: (rules) => {
+      const focus = matching(rules, focuses)
+      const wanted = ['.salt-showcase__social-link', '.salt-display-preferences__summary', '.salt-display-preferences__controls :where(button)']
+      const flat = focus.flatMap((rule) => rule.selectors).filter((selector) => !selector.includes('[data-media]'))
+      const scoped = focus.flatMap((rule) => rule.selectors).filter((selector) => selector.includes('[data-media]'))
+      for (const control of wanted) {
+        if (!flat.some((selector) => selector.trim() === `${control}:focus-visible`)) return `no flat-tone \`:focus-visible\` rule names \`${control}\``
+        if (!scoped.some((selector) => selector.includes(`${control},`) || selector.includes(`${control})`))) return `the image-backed rule does not name \`${control}\``
+      }
+      return null
+    },
+  },
+  {
+    file: 'primitives.css',
     what: 'the focus keyline is the OUTER part of the indicator',
     why:
       'the outline paints over the box-shadow, so a spread no greater than offset+width ' +
