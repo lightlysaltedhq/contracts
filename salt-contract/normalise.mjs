@@ -445,3 +445,80 @@ export function routedOf(html) {
   mask(root)
   return serialise(root)
 }
+
+/**
+ * A chrome case's post-hydration result as its fixture compares it (ID-4144): the DOM a page's
+ * script leaves once it has brought the chrome to the case's state, given as the chrome's root
+ * element followed by any dialog the script moved to `<body>`. Three things script does, each
+ * drawn by the contract's own markup, go back to the form the fixture draws, and nothing else:
+ *
+ * - A dialog portalled to `<body>` goes back where the fixture draws it: the drawer
+ *   (`dialog.salt-drawer`, "the burger is open (portalled)" in markup/site-header.json) straight
+ *   after the burger, and the consent panel (`dialog.salt-consent-panel`) last in the footer's
+ *   consent control.
+ * - A submenu toggle script has mounted (`button.salt-nav__toggle` in an `li[data-enhanced]`,
+ *   markup/site-header.json's button form "after script") goes back to its span server form: the
+ *   item loses `data-enhanced`, the toggle becomes a `span` without `type` and with
+ *   `aria-hidden="true"`. Every other attribute is kept, so one the server form lacks still differs.
+ * - The open drawer's `style` attribute goes when every declaration in it sets one of
+ *   `scriptProperties`, the custom properties token-layer.json says the implementation's script
+ *   measures and writes (`set-by-script`). A style setting anything else stays, and the runner's
+ *   inline-style check fails it.
+ *
+ * Returns HTML for normalise() or compare().
+ */
+export function hydratedOf(html, scriptProperties) {
+  const root = parse(String(html))
+  const elementsOf = (el) => el.children.filter((c) => c.type === 'element')
+  // The first element under `el`, depth first, that `test` accepts, with its parent.
+  const find = (el, test) => {
+    for (const c of elementsOf(el)) {
+      if (test(c)) return { parent: el, el: c }
+      const found = find(c, test)
+      if (found) return found
+    }
+    return null
+  }
+  const portalled = [
+    ['salt-drawer', (chrome, dialog) => {
+      const at = find(chrome, (c) => c.name === 'button' && hasClass(c, 'salt-header__burger'))
+      if (!at) return false
+      at.parent.children.splice(at.parent.children.indexOf(at.el) + 1, 0, dialog)
+      return true
+    }],
+    ['salt-consent-panel', (chrome, dialog) => {
+      const at = find(chrome, (c) => hasClass(c, 'salt-footer__consent'))
+      if (!at) return false
+      at.el.children.push(dialog)
+      return true
+    }],
+  ]
+  const chrome = elementsOf(root).find((c) => c.name !== 'dialog')
+  if (chrome) {
+    for (const dialog of elementsOf(root).filter((c) => c.name === 'dialog')) {
+      const put = portalled.find(([c]) => hasClass(dialog, c))?.[1]
+      if (put && put(chrome, dialog)) root.children.splice(root.children.indexOf(dialog), 1)
+    }
+  }
+  const allowed = new Set(scriptProperties)
+  const restore = (el) => {
+    if (el.name === 'li' && el.attrs.some(([n]) => n === 'data-enhanced')) {
+      const toggle = elementsOf(el).find((c) => c.name === 'button' && hasClass(c, 'salt-nav__toggle'))
+      if (toggle) {
+        el.attrs = el.attrs.filter(([n]) => n !== 'data-enhanced')
+        toggle.name = 'span'
+        toggle.attrs = toggle.attrs.filter(([n]) => n !== 'type' && n !== 'aria-hidden').concat([['aria-hidden', 'true']])
+      }
+    }
+    if (el.name === 'dialog' && hasClass(el, 'salt-drawer')) {
+      const style = attrOf(el, 'style')
+      const declarations = (style ?? '').split(';').map((d) => d.trim()).filter(Boolean)
+      if (declarations.length && declarations.every((d) => allowed.has(/^(--[A-Za-z0-9_-]+)\s*:/.exec(d)?.[1]))) {
+        el.attrs = el.attrs.filter(([n]) => n !== 'style')
+      }
+    }
+    for (const c of elementsOf(el)) restore(c)
+  }
+  restore(root)
+  return serialise(root)
+}

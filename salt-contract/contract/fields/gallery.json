@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/field-definition.schema.json",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "section": "gallery",
   "shared": {
     "id": "section-settings"
