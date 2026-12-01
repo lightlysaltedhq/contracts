@@ -1,0 +1,621 @@
+{
+  "format": "salt-conformance/1",
+  "contract": {
+    "package": "@lightlysaltedhq/salt-contract",
+    "version": "3.0.0"
+  },
+  "platform": "wordpress",
+  "implementation": {
+    "version": "6.0.1"
+  },
+  "adapter": {
+    "kind": "command",
+    "target": "php tests/contract-adapter/adapter.php"
+  },
+  "ok": true,
+  "partial": false,
+  "problems": [],
+  "summary": {
+    "pass": 16,
+    "fail": 0,
+    "incomplete": 0,
+    "notShipped": 1,
+    "files": {
+      "pass": 9,
+      "fail": 0,
+      "notShipped": 0
+    }
+  },
+  "fields": {
+    "platform": "acf",
+    "snapshot": "inc/fields/generated/sections.json",
+    "options": "inc/fields/generated/sections.options.json",
+    "problems": []
+  },
+  "stylesheets": {
+    "served": "assets/dist/salt.a2f7a31e39/salt.css",
+    "bundle": "styles/salt.css",
+    "contract": "3.0.0",
+    "ok": true,
+    "status": "identical"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "status": "pass",
+      "fixtures": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "rich-text",
+      "status": "pass",
+      "fixtures": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "call-to-action",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "media-text",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "features",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "stats",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "logos",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "gallery",
+      "status": "pass",
+      "fixtures": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "process",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "faq",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "tabs",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "collection-showcase",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "carousel",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "listing",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "contact",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "locations",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "pricing",
+      "status": "not shipped"
+    }
+  ],
+  "files": [
+    {
+      "id": "site-header",
+      "kind": "chrome",
+      "status": "pass",
+      "fixtures": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "site-footer",
+      "kind": "chrome",
+      "status": "pass",
+      "fixtures": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "page",
+      "kind": "page",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "post",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "service",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "case-study",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "archive",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "search",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "not-found",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    }
+  ]
+}

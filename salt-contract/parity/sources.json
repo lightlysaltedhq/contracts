@@ -1,0 +1,12 @@
+{
+  "nextjs": {
+    "repository": "lightlysaltedhq/salt-nextjs",
+    "commit": "7d4f75ec7f89f9e9e9ea0425039b07b08bfdc6fd",
+    "path": "docs/conformance/conformance.json"
+  },
+  "wordpress": {
+    "repository": "lightlysaltedhq/salt-wordpress",
+    "commit": "a322d11c9b9afe12d06a3ad6c71997ca934b42ab",
+    "path": "tests/contract-adapter/baseline/conformance.json"
+  }
+}

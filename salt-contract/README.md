@@ -648,7 +648,7 @@ Every flag but `--partial` takes one value; an unknown, empty or repeated flag i
 is a conforming run, 1 any mismatch, missing check or partial run, 2 a usage error (and no
 report).
 
-**The report.** `conformance.json` is the parity matrix's input:
+**The report.** `conformance.json` is the parity matrix's input. `PARITY.md` is generated from each implementation's committed report, copied to `parity/reports/<platform>.json` with its repository, commit and path in `parity/sources.json`, by `node scripts/salt_parity_matrix.mjs --write`; `npm run salt-parity` fails when the committed matrix is not what the reports generate, and warns, naming the implementation and both versions, when a report ran against an older contract than this one (section 5 of `RELEASE-POLICY.md`):
 
 ```json
 {
