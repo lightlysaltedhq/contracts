@@ -1,0 +1,632 @@
+{
+  "format": "salt-conformance/1",
+  "contract": {
+    "package": "@lightlysaltedhq/salt-contract",
+    "version": "3.0.0"
+  },
+  "platform": "nextjs",
+  "implementation": {
+    "version": "0.12.0"
+  },
+  "adapter": {
+    "kind": "command",
+    "target": "node scripts/salt-adapter.mjs"
+  },
+  "ok": false,
+  "partial": false,
+  "problems": [],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "incomplete": 0,
+    "notShipped": 2,
+    "files": {
+      "pass": 7,
+      "fail": 2,
+      "notShipped": 0
+    }
+  },
+  "fields": {
+    "platform": "payload",
+    "snapshot": "apps/example/src/blocks.snapshot.json",
+    "options": "apps/example/src/blocks.options.json",
+    "problems": []
+  },
+  "stylesheets": {
+    "served": "apps/example/public/salt.css",
+    "bundle": "styles/salt.css",
+    "contract": "3.0.0",
+    "ok": true,
+    "status": "identical"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "status": "pass",
+      "fixtures": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "rich-text",
+      "status": "pass",
+      "fixtures": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "call-to-action",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "media-text",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "features",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "stats",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "logos",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "gallery",
+      "status": "pass",
+      "fixtures": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "process",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "faq",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "tabs",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "collection-showcase",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "carousel",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "listing",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "contact",
+      "status": "pass",
+      "fixtures": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "failures": []
+      },
+      "fields": {
+        "status": "pass",
+        "problems": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      },
+      "stylesheets": {
+        "status": "pass"
+      }
+    },
+    {
+      "id": "locations",
+      "status": "not shipped"
+    },
+    {
+      "id": "pricing",
+      "status": "not shipped"
+    }
+  ],
+  "files": [
+    {
+      "id": "site-header",
+      "kind": "chrome",
+      "status": "fail",
+      "fixtures": {
+        "total": 6,
+        "passed": 4,
+        "failed": 2,
+        "failures": [
+          {
+            "case": "drawer-open",
+            "kind": "adapter",
+            "error": "the adapter exited 1",
+            "stderr": "salt-adapter: the case draws the state drawerOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+          },
+          {
+            "case": "theme-toggle-button",
+            "kind": "adapter",
+            "error": "the adapter exited 1",
+            "stderr": "salt-adapter: the case draws the state themeScheme=\"dark\", which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+          }
+        ]
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "site-footer",
+      "kind": "chrome",
+      "status": "fail",
+      "fixtures": {
+        "total": 9,
+        "passed": 6,
+        "failed": 3,
+        "failures": [
+          {
+            "case": "consent-panel-maps",
+            "kind": "adapter",
+            "error": "the adapter exited 1",
+            "stderr": "salt-adapter: the case draws the state consentPanelOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+          },
+          {
+            "case": "consent-panel-open",
+            "kind": "adapter",
+            "error": "the adapter exited 1",
+            "stderr": "salt-adapter: the case draws the state consentPanelOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+          },
+          {
+            "case": "theme-toggle-button",
+            "kind": "adapter",
+            "error": "the adapter exited 1",
+            "stderr": "salt-adapter: the case draws the state themeScheme=\"light\", which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+          }
+        ]
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "page",
+      "kind": "page",
+      "status": "pass",
+      "fixtures": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "post",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "service",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "case-study",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "archive",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "search",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
+      "id": "not-found",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    }
+  ]
+}
