@@ -520,7 +520,8 @@ written in the implementation's own repository; the contract fixes only its inte
     head, and the `html` element's attributes, are the platform's (SC-019).
 
   It exits 0. A non-zero exit
-  fails the case; diagnostics go to stderr, never stdout. One process per case.
+  fails the case; diagnostics go to stderr, never stdout. One process per case. A client state
+  the run has a post-hydration result for is not sent (Conformance, "Client states").
 - **Or an endpoint.** A local HTTP endpoint the implementation names, taking the same input as a
   `POST` with `Content-Type: application/json` and answering `200` with the same HTML as
   `text/html; charset=utf-8`. Any other status fails the case.
@@ -636,6 +637,7 @@ npx salt-conformance --platform wordpress --implementation-version "$VERSION" \
 | `--styles-url <url>` | Or that file's URL on a running site, fetched and compared the same way. |
 | `--sections <id,…>` | Run only these sections. Needs `--partial`. |
 | `--not-shipped <id,…>` | Sections the implementation does not ship: reported "not shipped", not failed. |
+| `--client-states <file>` | Post-hydration results for the four client states ("Client states", below). |
 | `--implementation-version <v>` | The implementation's own version, for the report. |
 | `--out <dir>` | Write `conformance.json` and `conformance.md` there. The Markdown also goes to stdout. |
 | `--jobs <n>` | Cases run at once (the machine's parallelism by default; 1 for an adapter that cannot share). |
@@ -651,7 +653,7 @@ report).
 ```json
 {
   "format": "salt-conformance/1",
-  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.0.0" },
+  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.1.0" },
   "platform": "nextjs",
   "implementation": { "version": "0.4.0" },
   "adapter": { "kind": "command", "target": "node scripts/salt-adapter.mjs" },
@@ -660,7 +662,7 @@ report).
   "summary": { "pass": 15, "fail": 1, "incomplete": 0, "notShipped": 1 },
   "fields": { "platform": "payload", "snapshot": "…", "options": "…", "problems": [] },
   "problems": [],
-  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.0.0", "ok": true, "status": "identical" },
+  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.1.0", "ok": true, "status": "identical" },
   "sections": [
     {
       "id": "hero",
@@ -696,3 +698,57 @@ an implementation's own tests. `npm run salt-conformance` (`scripts/salt_conform
 runs it here against `scripts/salt_fixture_reference_adapter.mjs` with all five checks, once with
 the Payload snapshot and once with the ACF snapshot the emitters give for one set of options, and
 both runs must conform.
+
+### Client states
+
+Four chrome cases draw a state that only a page's script reaches: `site-header/drawer-open`,
+`site-footer/consent-panel-open`, and the theme toggle's button form in `site-header/theme-toggle-button`
+and `site-footer/theme-toggle-button` (`CLIENT_STATES` in `conformance.mjs`; ID-4144, the owner's
+ruling of 01/12/2026). An implementation whose server render cannot draw one (a client island that
+starts closed and takes no prop to open) may meet it by a check after hydration instead. Its own
+test server-renders the chrome for the case, hydrates it, brings it to the state as a visitor does
+(a press of the burger or the consent control, a stored scheme read by the head's theme script), and
+writes what the DOM then holds to a file it passes as `--client-states`:
+
+```json
+{
+  "format": "salt-client-states/1",
+  "results": [
+    { "case": "site-header/drawer-open",
+      "check": "apps/example/tests/conformance-client-states.test.tsx › site-header/drawer-open",
+      "html": "<header class=\"salt-header\" …>…</header><dialog class=\"salt-drawer\" …>…</dialog>" }
+  ]
+}
+```
+
+`check` names the check that produced the result, and the report repeats it. `html` is the chrome's
+root element as the check left it, followed by any dialog its script moved to `<body>`. A case with
+a result is judged on it and is not sent to the adapter; a case without one is sent, and a refusal
+fails it as any adapter failure does. A result for any other case, a case given twice, an unknown
+key or another format is a usage error.
+
+A result is held to the fixtures, class and inline-style checks like the adapter's output, after
+`hydratedOf` (normalise.mjs) puts back three things script does by the contract's own markup, and
+nothing else:
+
+- **A portalled dialog** goes back where the fixture draws it. `markup/site-header.json` draws the
+  drawer "when the burger is open (portalled)": `showModal()` cannot open a dialog inside a hidden
+  ancestor. The drawer goes straight after the burger, and the consent panel last in the footer's
+  consent control. Each dialog's own markup is compared as it is.
+- **A mounted submenu toggle** goes back to its span server form. Script mounts each disclosure as
+  `button.salt-nav__toggle` in an `li[data-enhanced]` (the toggle's button form "after script");
+  the fixture with the drawer open draws the server's span, since its state concerns the drawer
+  alone. The item loses `data-enhanced`, and the toggle becomes a `span` with `aria-hidden="true"`
+  and no `type`. Every other attribute is kept, so one the server form lacks still differs.
+- **The burger's measured box** on the open drawer: a `style` attribute every declaration of which
+  sets a custom property `token-layer.json` lists as measured and written by script
+  (`set-by-script`: `--salt-drawer-toggle-block-start`, `-block-size`, `-inline-start`, `-inline-end`
+  and `-inline-size`), which script writes through the CSSOM that a Content-Security-Policy without
+  `'unsafe-inline'` allows. A style that sets anything else stays, and the inline-style check fails it.
+
+`site-footer/consent-panel-maps` is Salt for WordPress's alone (`PLATFORM_CASES`): maps is
+WordPress's own consent category, mapped to the WP Consent API's marketing (SC-030). A run whose
+`--platform` is `wordpress` runs it as any case; any other platform's leaves it out of the count and
+names it. Each file's report lists the cases met after hydration under `fixtures.afterHydration`
+(`{ case, check }`) and the cases left out under `fixtures.otherPlatforms` (`{ case, platforms }`),
+and the Markdown report has a "Client states" section naming both.

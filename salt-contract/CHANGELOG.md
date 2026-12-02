@@ -4,6 +4,69 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 3.1.0 (01/12/2026)
+
+**Semver call: MINOR, for ID-4144.** The release owner ruled on 01/12/2026 (D1 = A) that an
+implementation may meet the chrome states only a page's script reaches by a check after
+hydration, and that `site-footer/consent-panel-maps` is Salt for WordPress's alone. The runner gains
+an optional input, `--client-states`, and one case stops being required of every platform. Under
+`RELEASE-POLICY.md` section 1 no implementation that conformed to 3.0.0 can stop conforming: a run
+without the new flag judges every case as 3.0.0 did, but for the maps panel on a platform other than
+`wordpress`, which it now leaves out. So it is not a MAJOR; it adds an optional input, so it is not
+a PATCH. The release also carries the focus-ring repair below, under its own exception.
+
+**Exception to section 2 (01/12/2026).** The Stylesheets row of `RELEASE-POLICY.md` section 2 makes
+"any change that alters rendered output for unchanged markup" a MAJOR, and the focus rings below
+do that: three controls draw a ring they did not draw before, with their markup unchanged. The
+release owner ruled on 01/12/2026 (D2 = A) that the missing rings are an accessibility repair
+(WCAG 2.4.7), released in this MINOR. The reason: the rings were always meant to be drawn, and
+Salt for Next.js drew them from its own duplicate CSS until ending that duplication
+(salt-nextjs#280) showed the contract never had. The exception is one-time and this release's
+alone; section 2 governs every later stylesheet change.
+
+What changes for a conforming implementation, so the call can be checked. No fixture's expected HTML
+or input changes, and no field, section, class, data attribute or markup file changes; the only
+edit under `contract/` and `schema/` is the `version`. The stylesheet pin does change: it compares
+the served `styles/salt.css` with the package's byte for byte, so an implementation that takes
+3.1.0 without copying the new bundle fails it in every section it ships. A Salt for WordPress run that passed against 3.0.0 passes against
+3.1.0 once it serves the new bundle, the maps panel included: its adapter draws every case on the
+server, so it moves its exact pin, copies `styles/salt.css` and passes no `--client-states`. Salt for Next.js moves its pin, has its check after
+hydration write each state's hydrated DOM, unmapped, to a results file, and passes that file.
+
+### Added
+
+- **Client states met after hydration** (`conformance.mjs`, `--client-states`; README,
+  "Client states"). Four chrome cases draw a state only script reaches: the open drawer, the open
+  consent panel and the theme toggle's button form in the header and the footer (`CLIENT_STATES`).
+  An implementation whose server render starts every client island closed passes a file of results,
+  each named by the check after hydration that produced it, and the case is judged on that result
+  instead of the adapter's output. A case without one is sent to the adapter, and a refusal still
+  fails it. A result for any other case is a usage error. The report names the check for each case
+  it met (`fixtures.afterHydration`).
+- **`hydratedOf`** (`normalise.mjs`), which puts back the three things script does by the contract's
+  own markup before a result is compared: a dialog portalled to `<body>` goes back where the fixture
+  draws it, a mounted submenu toggle (`button.salt-nav__toggle` in an `li[data-enhanced]`) goes back
+  to its span server form, and the open drawer's `style` goes when it sets only the custom
+  properties `token-layer.json` lists as written by script (`--salt-drawer-toggle-*`). Anything else
+  a result draws is compared and checked as the adapter's output is, so another declaration in the
+  drawer's `style` still fails the inline-style check. These are the four differences Salt for
+  Next.js recorded on 27/11/2026; each is already drawn by `markup/site-header.json` (the drawer
+  "portalled", the toggle's button form "after script") or `token-layer.json` (`set-by-script`), so
+  none needed a new ruling.
+
+### Changed
+
+- **Three controls take the focus ring** (`styles/primitives.css`): a team member's icon-only
+  social links (`.salt-showcase__social-link`), and the footer's display preferences summary
+  (`.salt-display-preferences__summary`) and buttons (`.salt-display-preferences__controls
+  button`). Each joins the flat-tone `:focus-visible` rule and the image-backed one, so it draws
+  the ring and keyline every other control draws. Before, the contract drew none for them (WCAG
+  2.4.7); Salt for Next.js had covered them in the duplicate CSS ID-3615 removes. The stylesheet
+  gate holds all three in both rules. Ruled D2 = A, 01/12/2026, under the exception above.
+- `site-footer/consent-panel-maps` is Salt for WordPress's alone (`PLATFORM_CASES`): maps is
+  WordPress's own consent category (SC-030). A run whose `--platform` is `wordpress` runs it as
+  before; another platform's leaves it out of the count and names it (`fixtures.otherPlatforms`).
+
 ## 3.0.0 (26/11/2026)
 
 **Semver call: MAJOR, for ID-4078.** The Stylesheets row of `RELEASE-POLICY.md` section 2 makes

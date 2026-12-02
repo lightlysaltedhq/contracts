@@ -5,13 +5,14 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { firstDifference, parseConformanceArguments, renderMarkdown } from '../salt-contract/conformance.mjs'
+import { hydratedOf } from '../salt-contract/normalise.mjs'
 import { payloadSnapshot } from '../salt-contract/emit/payload.mjs'
 import { acfSnapshot } from '../salt-contract/emit/acf.mjs'
 
@@ -583,6 +584,139 @@ test('arguments: unknown, empty, duplicated or contradictory flags are refused w
     assert.equal(r.code, 2, r.out)
     assert.equal(r.report, null)
   }
+})
+
+// ── Client states (ID-4144) ──────────────────────────────────────────────────────────────────
+
+const CLIENT_CASES = ['site-header/drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
+// The script-only states a server adapter refuses, as Salt for Next.js's does: the four client
+// states and the WordPress-only maps panel.
+const refusing = () => brokenAdapter(Object.fromEntries([...CLIENT_CASES, 'site-footer/consent-panel-maps']
+  .map((c) => [c, { exit: 1, stderr: 'a client island\'s own state\n' }])))
+
+/**
+ * A case's fixture as a page's script leaves it: each submenu toggle mounted as a button in an
+ * li[data-enhanced], the open dialog portalled after the chrome to <body>, and the drawer carrying
+ * the burger's measured box as `style` (here `drawerStyle`).
+ */
+function hydratedForm(name, drawerStyle = '--salt-drawer-toggle-block-start: 12px; --salt-drawer-toggle-inline-end: 16px') {
+  let html = readFileSync(path.join(pkg, 'fixtures', `${name}.html`), 'utf8')
+  html = html.replace(/<li class="salt-nav__item">(\s*<span class="salt-nav__link"[^>]*>[^<]*<\/span>\s*)<span class="salt-nav__toggle" ([^>]*) aria-hidden="true">([\s\S]*?)<\/span>/g,
+    '<li class="salt-nav__item" data-enhanced>$1<button type="button" class="salt-nav__toggle" $2>$3</button>')
+  const dialog = /<dialog class="(?:salt-drawer|salt-consent-panel)"[\s\S]*?<\/dialog>\s*/.exec(html)?.[0]
+  if (dialog) html = `${html.replace(dialog, '').trimEnd()}\n${dialog}`
+  return html.replace('<dialog class="salt-drawer"', `<dialog class="salt-drawer" style="${drawerStyle}"`)
+}
+
+function clientStatesFile(results) {
+  const dir = scratch()
+  const file = path.join(dir, 'client-states.json')
+  writeFileSync(file, JSON.stringify(results.format ? results : { format: 'salt-client-states/1', results }))
+  return { dir, file }
+}
+const resultsFor = (cases, form = hydratedForm) => cases.map((c) => ({ case: c, check: `tests/client-states.test.tsx › ${c}`, html: form(c) }))
+
+test('a refused client state fails the run without a post-hydration result, and passes with one named by its check (ID-4144)', async () => {
+  const drawer = hydratedForm('site-header/drawer-open')
+  // The form given is the hydrated one, not the fixture's: so the runner, not the test, puts it back.
+  assert.match(drawer, /<li class="salt-nav__item" data-enhanced>/)
+  assert.match(drawer, /<\/header>\n<dialog class="salt-drawer" style="--salt-drawer-toggle-block-start/)
+  assert.match(hydratedForm('site-footer/consent-panel-open'), /<\/footer>\n<dialog class="salt-consent-panel"/)
+  const adapter = refusing()
+  const states = clientStatesFile(resultsFor(CLIENT_CASES))
+  try {
+    const without = await run(['--platform', 'nextjs', '--adapter', adapter.command, ...withFields, ...withStyles])
+    assert.equal(without.code, 1, without.out)
+    assert.equal(without.report.ok, false)
+    const failed = without.report.files.flatMap((f) => f.fixtures?.failures.map((x) => `${f.id}/${x.case}`) ?? [])
+    assert.deepEqual(failed.sort(), [...CLIENT_CASES].sort())
+
+    const r = await run(['--platform', 'nextjs', '--adapter', adapter.command, ...withFields, ...withStyles, '--client-states', states.file])
+    assert.equal(r.code, 0, r.out)
+    assert.equal(r.report.ok, true)
+    const header = r.report.files.find((f) => f.id === 'site-header')
+    const footer = r.report.files.find((f) => f.id === 'site-footer')
+    assert.deepEqual(header.fixtures.afterHydration, [
+      { case: 'drawer-open', check: 'tests/client-states.test.tsx › site-header/drawer-open' },
+      { case: 'theme-toggle-button', check: 'tests/client-states.test.tsx › site-header/theme-toggle-button' },
+    ])
+    assert.deepEqual(footer.fixtures.afterHydration.map((h) => h.case), ['consent-panel-open', 'theme-toggle-button'])
+    // The maps panel is WordPress's alone: not run here, and named.
+    assert.deepEqual(footer.fixtures.otherPlatforms, [{ case: 'consent-panel-maps', platforms: ['wordpress'] }])
+    assert.equal(footer.fixtures.total, readdirSync(path.join(pkg, 'fixtures', 'site-footer')).filter((f) => f.endsWith('.json')).length - 1)
+    assert.ok(r.out.includes('- `site-header/drawer-open`: met after hydration by `tests/client-states.test.tsx › site-header/drawer-open`, not by the adapter'), r.out)
+    assert.ok(r.out.includes('- `site-footer/consent-panel-maps`: not run, as it is wordpress\'s alone'), r.out)
+  } finally {
+    for (const d of [adapter.dir, states.dir]) rmSync(d, { recursive: true, force: true })
+  }
+})
+
+test('a post-hydration result is compared like any output: a wrong one fails, and only script\'s measured box escapes the inline-style check (ID-4144)', async () => {
+  const adapter = refusing()
+  const states = clientStatesFile([
+    // Another property in the drawer's style: it stays, and the inline-style check fails it.
+    { case: 'site-header/drawer-open', check: 'drawer', html: hydratedForm('site-header/drawer-open', '--salt-drawer-toggle-block-start: 12px; color: red') },
+    // The toggle unpressed where the case stores dark.
+    { case: 'site-header/theme-toggle-button', check: 'toggle', html: hydratedForm('site-header/theme-toggle-button').replace('aria-pressed="true"', 'aria-pressed="false"') },
+    ...resultsFor(['site-footer/consent-panel-open', 'site-footer/theme-toggle-button']),
+  ])
+  try {
+    assert.match(hydratedForm('site-header/theme-toggle-button'), /aria-pressed="true"/)
+    const r = await run(['--platform', 'nextjs', '--adapter', adapter.command, ...withFields, ...withStyles, '--client-states', states.file])
+    assert.equal(r.code, 1, r.out)
+    const header = r.report.files.find((f) => f.id === 'site-header')
+    assert.equal(header.status, 'fail')
+    assert.deepEqual(header.inlineStyles.cases.map((c) => c.case), ['drawer-open'])
+    assert.match(header.inlineStyles.cases[0].elements[0], /^<dialog style="--salt-drawer-toggle-block-start:12px;color:red">$/)
+    assert.deepEqual(header.fixtures.failures.map((f) => [f.case, f.difference, f.name]), [['drawer-open', 'attribute', 'style'], ['theme-toggle-button', 'attribute', 'aria-pressed']])
+    assert.equal(r.report.files.find((f) => f.id === 'site-footer').status, 'pass')
+  } finally {
+    for (const d of [adapter.dir, states.dir]) rmSync(d, { recursive: true, force: true })
+  }
+})
+
+test('--client-states takes only the four client states, in its own format; anything else is a usage error (ID-4144)', async () => {
+  const bad = [
+    resultsFor(['site-footer/consent-panel-maps']),
+    resultsFor(['site-header/wordmark-only'], (c) => readFileSync(path.join(pkg, 'fixtures', `${c}.html`), 'utf8')),
+    [...resultsFor(['site-header/drawer-open']), ...resultsFor(['site-header/drawer-open'])],
+    [{ case: 'site-header/drawer-open', html: '<header></header>' }],
+    [{ case: 'site-header/drawer-open', check: 'x', html: '<header></header>', state: 'open' }],
+    { format: 'salt-client-states/2', results: [] },
+  ]
+  for (const results of bad) {
+    const states = clientStatesFile(results)
+    try {
+      const r = await run(['--platform', 'nextjs', '--adapter', reference, ...withFields, ...withStyles, '--client-states', states.file])
+      assert.equal(r.code, 2, `${JSON.stringify(results).slice(0, 120)}\n${r.out}`)
+      assert.equal(r.report, null)
+      assert.match(r.out, /--client-states/)
+    } finally {
+      rmSync(states.dir, { recursive: true, force: true })
+    }
+  }
+})
+
+test('hydratedOf puts back only what script does by the contract: an attribute the server form lacks still differs (ID-4144)', () => {
+  const props = ['--salt-drawer-toggle-block-start']
+  const toggle = (extra) => `<header><ul><li class="salt-nav__item" data-enhanced><button type="button" class="salt-nav__toggle" aria-expanded="false"${extra}></button></li></ul><button class="salt-header__burger"></button></header>`
+  assert.equal(hydratedOf(`${toggle('')}<dialog class="salt-drawer" style="--salt-drawer-toggle-block-start: 3px"></dialog>`, props),
+    '<header><ul><li class="salt-nav__item"><span aria-expanded="false" aria-hidden="true" class="salt-nav__toggle"></span></li></ul><button class="salt-header__burger"></button><dialog class="salt-drawer"></dialog></header>')
+  assert.match(hydratedOf(toggle(' data-x="1"'), props), /<span aria-expanded="false" aria-hidden="true" class="salt-nav__toggle" data-x="1">/)
+  // A property script does not write, or a style on another element, stays.
+  assert.match(hydratedOf(`${toggle('')}<dialog class="salt-drawer" style="--salt-drawer-toggle-inline-end: 3px"></dialog>`, props), /style="--salt-drawer-toggle-inline-end:3px"/)
+  assert.match(hydratedOf('<header><nav style="--salt-drawer-toggle-block-start: 3px"></nav></header>', props), /<nav style=/)
+  // A dialog with nowhere to go is left where it was, and differs.
+  assert.equal(hydratedOf('<footer></footer><dialog class="salt-consent-panel"></dialog>', props), '<footer></footer><dialog class="salt-consent-panel"></dialog>')
+})
+
+test('the WordPress-only maps panel runs on wordpress, and on no other platform (ID-4144)', async () => {
+  const wp = await run(['--platform', 'wordpress', '--adapter', reference, ...withFields, ...withStyles])
+  assert.equal(wp.code, 0, wp.out)
+  const footer = wp.report.files.find((f) => f.id === 'site-footer')
+  assert.equal(footer.fixtures.otherPlatforms, undefined)
+  assert.equal(footer.fixtures.total, readdirSync(path.join(pkg, 'fixtures', 'site-footer')).filter((f) => f.endsWith('.json')).length)
+  assert.doesNotMatch(wp.out, /## Client states/)
 })
 
 test('firstDifference reads past what the normaliser removes, and finds an extra element as unexpected', () => {

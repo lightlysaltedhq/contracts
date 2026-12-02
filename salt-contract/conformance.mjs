@@ -29,6 +29,14 @@
 // normalise.mjs, SC-023): the links, their order, labels and current-page state are checked, and
 // the shape of their URLs, which is routing (SC-003), is not.
 //
+// Four chrome cases draw a state only a page's script reaches (CLIENT_STATES, ID-4144, 3.1.0). An
+// implementation whose server render cannot draw one may meet it by a check after hydration
+// instead: --client-states names a file of results, each the DOM its own check left once script
+// brought the chrome to the case's state, named by that check. A case with a result is judged on it,
+// through hydratedOf (normalise.mjs), and is not sent to the adapter; a case without one is sent,
+// and a refusal fails it as before. A result for any other case is a usage error. One case is
+// WordPress's alone (PLATFORM_CASES): another platform's run leaves it out and names it.
+//
 // An implementation conforms only when all five ran for every section it ships and all pass
 // (SC-017): a run without a field snapshot or a stylesheet pin fails. A run that leaves a check or
 // a section out is allowed only with --partial, and its report says "partial, not conforming".
@@ -39,7 +47,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFi
 import { availableParallelism } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compare, pageOf, parse, routedOf } from './normalise.mjs'
+import { compare, hydratedOf, pageOf, parse, routedOf } from './normalise.mjs'
 import { checkPayloadSnapshot } from './emit/payload.mjs'
 import { checkAcfSnapshot } from './emit/acf.mjs'
 import { isMainModule } from './emit/_contract.mjs'
@@ -59,11 +67,18 @@ export const ROUTED = ['archive', 'search']
 export const REQUIRED_FILES = [...CHROME, 'post', 'service', 'case-study', 'archive', 'search', 'not-found', PAGE]
 /** The kind of a chrome, view or page file: chrome, page or view. */
 export const fileKind = (id) => (CHROME.includes(id) ? 'chrome' : id === PAGE ? 'page' : 'view')
+// The chrome cases whose state only a page's script reaches, which a check after hydration may
+// meet instead of the adapter (ID-4144): the open drawer, the open consent panel and the theme
+// toggle's button form, in the header and the footer.
+export const CLIENT_STATES = ['site-header/drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
+export const CLIENT_STATES_FORMAT = 'salt-client-states/1'
+// Cases only the named platforms run (ID-4144): maps is WordPress's own consent category (SC-030).
+export const PLATFORM_CASES = { 'site-footer/consent-panel-maps': ['wordpress'] }
 
 // ── Arguments ─────────────────────────────────────────────────────────────────────────────────
 
 const FLAGS = ['--platform', '--adapter', '--endpoint', '--payload-snapshot', '--acf-snapshot', '--fields-options',
-  '--styles', '--styles-url', '--sections', '--not-shipped', '--implementation-version', '--out', '--jobs', '--timeout']
+  '--styles', '--styles-url', '--sections', '--not-shipped', '--client-states', '--implementation-version', '--out', '--jobs', '--timeout']
 // Flags that take no value.
 const SWITCHES = ['--partial']
 
@@ -114,6 +129,7 @@ export function parseConformanceArguments(argv) {
     styles: values['--styles'] ? { file: values['--styles'] } : values['--styles-url'] ? { url: values['--styles-url'] } : undefined,
     sections: list(values['--sections']),
     notShipped: list(values['--not-shipped']),
+    clientStates: values['--client-states'],
     implementationVersion: values['--implementation-version'],
     partial: values['--partial'] === true,
     out: values['--out'],
@@ -495,12 +511,44 @@ async function pool(items, jobs, work) {
   return results
 }
 
+/**
+ * The post-hydration results in a --client-states file, by case: `{ format: 'salt-client-states/1',
+ * results: [{ case, check, html }] }`, where `case` is one of CLIENT_STATES, `check` names the
+ * implementation's own check that produced it, and `html` is the chrome's root element as that
+ * check left it, followed by any dialog its script moved to <body>. Anything else throws.
+ */
+export function readClientStates(file) {
+  let doc
+  try { doc = readJson(file) } catch (e) { throw new Error(`--client-states ${file} cannot be read as JSON: ${e.message}`) }
+  const bad = (why) => new Error(`--client-states ${file}: ${why}`)
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw bad('it is not an object')
+  for (const k of Object.keys(doc)) if (!['format', 'results'].includes(k)) throw bad(`unknown key ${k}`)
+  if (doc.format !== CLIENT_STATES_FORMAT) throw bad(`format must be ${CLIENT_STATES_FORMAT}`)
+  if (!Array.isArray(doc.results)) throw bad('results must be a list')
+  const results = new Map()
+  for (const [i, r] of doc.results.entries()) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) throw bad(`results[${i}] is not an object`)
+    for (const k of Object.keys(r)) if (!['case', 'check', 'html'].includes(k)) throw bad(`results[${i}] has an unknown key ${k}`)
+    for (const k of ['case', 'check', 'html']) if (typeof r[k] !== 'string' || r[k].trim() === '') throw bad(`results[${i}].${k} must be a string that is not empty`)
+    if (!CLIENT_STATES.includes(r.case)) throw bad(`${r.case} is not a case a check after hydration may meet; only ${CLIENT_STATES.join(', ')} are`)
+    if (results.has(r.case)) throw bad(`${r.case} is given twice`)
+    results.set(r.case, { check: r.check, html: r.html })
+  }
+  return results
+}
+
+/** The custom properties token-layer.json says the implementation's script measures and writes. */
+function scriptProperties(dir) {
+  return readJson(path.join(dir, 'contract', 'token-layer.json')).groups
+    .flatMap((g) => g.tokens ?? []).filter((t) => t.source === 'script').map((t) => t.name)
+}
+
 // ── The run ───────────────────────────────────────────────────────────────────────────────────
 
 /**
  * Run every check and return the report (the JSON written as conformance.json). Options are what
  * parseConformanceArguments returns: { platform, adapter: { command } | { endpoint }, fields?,
- * styles?, sections?, notShipped?, implementationVersion?, jobs?, timeout? }, plus `dir`, the
+ * styles?, sections?, notShipped?, clientStates?, implementationVersion?, jobs?, timeout? }, plus `dir`, the
  * contract package to run (this one), for tests.
  */
 export async function runConformance(options) {
@@ -544,14 +592,24 @@ export async function runConformance(options) {
       if (!notShipped.has(id) && fields.present && !fields.present.includes(id)) fields.bySection.set(id, [`${id} is not in the field snapshot`, ...(fields.bySection.get(id) ?? [])])
     }
   }
+  const clientStates = options.clientStates ? readClientStates(options.clientStates) : new Map()
   if (options.styles) refuseOwnStyles(options.styles, dir)
   const styles = options.styles ? await checkStyles(options.styles, pkg.version, dir, timeout) : null
   const render = options.adapter.command
     ? (input) => runCommand(options.adapter.command, input, timeout)
     : (input) => runEndpoint(options.adapter.endpoint, input, timeout)
 
-  const tasks = [...run, ...runFiles].filter((id) => !notShipped.has(id)).flatMap((section) => casesOf(dir, section).map((c) => ({ section, ...c })))
-  const outcomes = await pool(tasks, jobs, async (t) => ({ ...t, result: await render(t.input) }))
+  // A case another platform's alone is left out of this one's run, and named (PLATFORM_CASES).
+  const elsewhere = (t) => PLATFORM_CASES[`${t.section}/${t.name}`] && !PLATFORM_CASES[`${t.section}/${t.name}`].includes(options.platform)
+  const all = [...run, ...runFiles].filter((id) => !notShipped.has(id)).flatMap((section) => casesOf(dir, section).map((c) => ({ section, ...c })))
+  const tasks = all.filter((t) => !elsewhere(t))
+  const properties = scriptProperties(dir)
+  // A case with a post-hydration result is judged on it, and is not sent to the adapter.
+  const outcomes = await pool(tasks, jobs, async (t) => {
+    const hydrated = clientStates.get(`${t.section}/${t.name}`)
+    if (hydrated) return { ...t, result: { html: hydratedOf(hydrated.html, properties), stderr: '' }, check: hydrated.check }
+    return { ...t, result: await render(t.input) }
+  })
 
   // A section declared not shipped whose own classes the output draws is shipped after all.
   const owners = ownClasses(dir)
@@ -605,8 +663,13 @@ export async function runConformance(options) {
         }
       }
     }
+    // The cases met by a check after hydration, each with that check's name, and those left out
+    // as another platform's alone.
+    const afterHydration = mine.filter((o) => o.check).map((o) => ({ case: o.name, check: o.check }))
+    const otherPlatforms = all.filter((t) => t.section === id && elsewhere(t)).map((t) => ({ case: t.name, platforms: PLATFORM_CASES[`${t.section}/${t.name}`] }))
     return {
-      fixtures: { total: mine.length, passed: mine.length - failures.length, failed: failures.length, failures },
+      fixtures: { total: mine.length, passed: mine.length - failures.length, failed: failures.length, failures,
+        ...(afterHydration.length ? { afterHydration } : {}), ...(otherPlatforms.length ? { otherPlatforms } : {}) },
       classes: { status: unknown.size ? 'fail' : 'pass', unknown: [...unknown].sort().map(([name, cases]) => ({ class: name, cases })) },
       inlineStyles: { status: styled.length ? 'fail' : 'pass', cases: styled },
     }
@@ -717,6 +780,13 @@ export function renderMarkdown(report) {
     lines.push('', '## Run problems', '')
     for (const p of report.problems) lines.push(`- ${cell(p)}`)
   }
+  const hydrated = (report.files ?? []).flatMap((f) => (f.fixtures?.afterHydration ?? []).map((h) => ({ id: f.id, ...h })))
+  const elsewhere = (report.files ?? []).flatMap((f) => (f.fixtures?.otherPlatforms ?? []).map((h) => ({ id: f.id, ...h })))
+  if (hydrated.length || elsewhere.length) {
+    lines.push('', '## Client states', '')
+    for (const h of hydrated) lines.push(`- \`${h.id}/${h.case}\`: met after hydration by ${code(h.check)}, not by the adapter`)
+    for (const e of elsewhere) lines.push(`- \`${e.id}/${e.case}\`: not run, as it is ${e.platforms.join(' and ')}'s alone`)
+  }
   const failing = [...report.sections, ...(report.files ?? [])].filter((s) => s.status === 'fail')
   if (failing.length) lines.push('', '## Failures')
   for (const s of failing) {
@@ -735,7 +805,7 @@ export function renderMarkdown(report) {
 const USAGE = `usage: conformance.mjs --platform <name> (--adapter <command> | --endpoint <url>)
   [--payload-snapshot <file> | --acf-snapshot <file>] [--fields-options <options.json>]
   [--styles <file> | --styles-url <url>] [--sections <id,…>] [--not-shipped <id,…>]
-  [--implementation-version <version>] [--out <dir>] [--jobs <n>] [--timeout <ms>] [--partial]`
+  [--client-states <results.json>] [--implementation-version <version>] [--out <dir>] [--jobs <n>] [--timeout <ms>] [--partial]`
 
 if (isMainModule(import.meta.url)) {
   let options
