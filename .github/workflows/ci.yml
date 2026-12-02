@@ -71,3 +71,5 @@ jobs:
         run: npm run salt-fixtures
       - name: The conformance runner, against the reference adapter over every fixture
         run: npm run salt-conformance
+      - name: The parity matrix regenerates from the committed conformance reports
+        run: npm run salt-parity
