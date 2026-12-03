@@ -1,0 +1,10 @@
+{
+  "nextjs": {
+    "repository": "lightlysaltedhq/salt-nextjs",
+    "path": "packages/core/package.json"
+  },
+  "wordpress": {
+    "repository": "lightlysaltedhq/salt-wordpress",
+    "path": "package.json"
+  }
+}

@@ -21,7 +21,7 @@ export const PACKAGE_DIR = path.join(here, '..', 'salt-contract')
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
 
 const NAMES = { nextjs: 'Salt for Next.js', wordpress: 'Salt for WordPress' }
-const nameOf = (platform) => NAMES[platform] ?? platform
+export const nameOf = (platform) => NAMES[platform] ?? platform
 const SOURCE_KEYS = ['repository', 'commit', 'path']
 
 /** The parity directory's reports and sources, checked: one report per platform, each with its source. */
@@ -50,7 +50,8 @@ export function readParity(dir = PACKAGE_DIR) {
   return { contract: { package: pkg.name, version: pkg.version }, reports, sources }
 }
 
-const parse = (v) => {
+/** A version's numbers and any pre-release suffix; anything else throws. */
+export const parseVersion = (v) => {
   const m = /^(\d+)\.(\d+)\.(\d+)(-.+)?$/.exec(v)
   if (!m) throw new Error(`${v} is not a version`)
   return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]), pre: m[4] ?? '' }
@@ -65,8 +66,8 @@ export function lagOf(report, current) {
   const ran = report.contract.version
   if (ran === current) return null
   const who = `${nameOf(report.platform)} ${report.implementation?.version ?? '(no version)'} (${report.platform})`
-  const a = parse(ran)
-  const b = parse(current)
+  const a = parseVersion(ran)
+  const b = parseVersion(current)
   const older = a.major !== b.major ? a.major < b.major : a.minor !== b.minor ? a.minor < b.minor : a.patch !== b.patch ? a.patch < b.patch : a.pre !== '' && b.pre === ''
   if (!older) return `${who} ran against salt-contract ${ran}, which is not behind this contract's ${current}: its report names a version this contract has not released.`
   const head = `${who} is pinned to salt-contract ${ran}, behind ${current}`
