@@ -202,6 +202,16 @@ jobs:
         if: steps.registry.outputs.live == 'false'
         run: npm run salt-conformance
 
+      # Read live from each implementation's main, so a major cannot stage while the previous
+      # major is unadopted (RELEASE-POLICY section 5). salt-nextjs is private: without
+      # SALT_LAG_TOKEN this step fails rather than passing. Guarded like the gates above, so
+      # re-running a tag that is already live does not depend on the token.
+      - name: The lag rule holds against each implementation's pin on main
+        if: steps.registry.outputs.live == 'false'
+        env:
+          SALT_LAG_TOKEN: ${{ secrets.SALT_LAG_TOKEN }}
+        run: npm run salt-lag -- --live
+
       # Until the release pull request the package is `private`, and npm refuses to stage a private
       # package. That is deliberate: a drafting or release-candidate tree (1.0.0-rc.N, held under
       # SC-018 for an implementation's conformance run) can never reach the registry, even by
