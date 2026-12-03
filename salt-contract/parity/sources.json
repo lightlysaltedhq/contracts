@@ -1,7 +1,7 @@
 {
   "nextjs": {
     "repository": "lightlysaltedhq/salt-nextjs",
-    "commit": "7d4f75ec7f89f9e9e9ea0425039b07b08bfdc6fd",
+    "commit": "c22d6f7e9643e5976ce2ba1b1454bd51a506d4f7",
     "path": "docs/conformance/conformance.json"
   },
   "wordpress": {
