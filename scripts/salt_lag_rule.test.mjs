@@ -37,10 +37,11 @@ async function withFixture(contract, reported, fn) {
 const NEXT = 'Salt for Next.js 0.12.0 (nextjs)'
 const WP = 'Salt for WordPress 6.0.1 (wordpress)'
 
-test('the committed reports are within the rule, one minor behind each', async () => {
-  const { failures, warnings } = await checkLag()
+// How far behind each committed report is moves with every report copied in, so only the verdict
+// is asserted here; the fixture tests below pin the versions they reason about.
+test('the committed reports are within the rule', async () => {
+  const { failures } = await checkLag()
   assert.deepEqual(failures, [])
-  assert.equal(warnings.length, 2)
   const { stdout } = await promisify(execFile)(process.execPath, [path.join(here, 'salt_lag_rule.mjs')], { encoding: 'utf8' })
   assert.match(stdout, /^PASS/)
 })
@@ -87,7 +88,7 @@ test('--live reads each pin from main, warns on a stale committed report, and fa
     const body = packages[`${m[1]}/${m[2]}`]
     return { status: body ? 200 : 404, text: async () => JSON.stringify(body) }
   }
-  await withFixture('3.2.0', {}, async (dir) => {
+  await withFixture('3.2.0', { nextjs: '3.0.0', wordpress: '3.0.0' }, async (dir) => {
     const { failures, warnings } = await checkLag({ dir, live: true, fetch, token: 't' })
     assert.deepEqual(seen, ['Bearer t', 'Bearer t'])
     assert.deepEqual(failures, [`${WP} is pinned to salt-contract 3.0.0, against this contract's 3.2.0: 2 minors behind, where section 5 allows one`])
