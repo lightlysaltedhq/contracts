@@ -73,3 +73,5 @@ jobs:
         run: npm run salt-conformance
       - name: The parity matrix regenerates from the committed conformance reports
         run: npm run salt-parity
+      - name: The lag rule holds on the committed reports (RELEASE-POLICY section 5)
+        run: npm run salt-lag
