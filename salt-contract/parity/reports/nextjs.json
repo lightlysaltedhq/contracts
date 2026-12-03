@@ -2,7 +2,7 @@
   "format": "salt-conformance/1",
   "contract": {
     "package": "@lightlysaltedhq/salt-contract",
-    "version": "3.0.0"
+    "version": "3.1.0"
   },
   "platform": "nextjs",
   "implementation": {
@@ -12,7 +12,7 @@
     "kind": "command",
     "target": "node scripts/salt-adapter.mjs"
   },
-  "ok": false,
+  "ok": true,
   "partial": false,
   "problems": [],
   "summary": {
@@ -21,8 +21,8 @@
     "incomplete": 0,
     "notShipped": 2,
     "files": {
-      "pass": 7,
-      "fail": 2,
+      "pass": 9,
+      "fail": 0,
       "notShipped": 0
     }
   },
@@ -35,7 +35,7 @@
   "stylesheets": {
     "served": "apps/example/public/salt.css",
     "bundle": "styles/salt.css",
-    "contract": "3.0.0",
+    "contract": "3.1.0",
     "ok": true,
     "status": "identical"
   },
@@ -428,23 +428,20 @@
     {
       "id": "site-header",
       "kind": "chrome",
-      "status": "fail",
+      "status": "pass",
       "fixtures": {
         "total": 6,
-        "passed": 4,
-        "failed": 2,
-        "failures": [
+        "passed": 6,
+        "failed": 0,
+        "failures": [],
+        "afterHydration": [
           {
             "case": "drawer-open",
-            "kind": "adapter",
-            "error": "the adapter exited 1",
-            "stderr": "salt-adapter: the case draws the state drawerOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+            "check": "apps/example/conformance/client-states.tsx › site-header/drawer-open (Chrome, 390px: hydrated, then .salt-header__burger pressed with the mouse)"
           },
           {
             "case": "theme-toggle-button",
-            "kind": "adapter",
-            "error": "the adapter exited 1",
-            "stderr": "salt-adapter: the case draws the state themeScheme=\"dark\", which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+            "check": "apps/example/conformance/client-states.tsx › site-header/theme-toggle-button (Chrome, 390px: hydrated with salt-theme=dark stored)"
           }
         ]
       },
@@ -460,29 +457,28 @@
     {
       "id": "site-footer",
       "kind": "chrome",
-      "status": "fail",
+      "status": "pass",
       "fixtures": {
-        "total": 9,
-        "passed": 6,
-        "failed": 3,
-        "failures": [
-          {
-            "case": "consent-panel-maps",
-            "kind": "adapter",
-            "error": "the adapter exited 1",
-            "stderr": "salt-adapter: the case draws the state consentPanelOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
-          },
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "failures": [],
+        "afterHydration": [
           {
             "case": "consent-panel-open",
-            "kind": "adapter",
-            "error": "the adapter exited 1",
-            "stderr": "salt-adapter: the case draws the state consentPanelOpen=true, which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+            "check": "apps/example/conformance/client-states.tsx › site-footer/consent-panel-open (Chrome, 390px: hydrated, then .salt-footer__consent button pressed with the mouse)"
           },
           {
             "case": "theme-toggle-button",
-            "kind": "adapter",
-            "error": "the adapter exited 1",
-            "stderr": "salt-adapter: the case draws the state themeScheme=\"light\", which on salt-nextjs is a client island's own state: the server render starts every island closed and has no prop to open one, so this case cannot be rendered before script runs\n"
+            "check": "apps/example/conformance/client-states.tsx › site-footer/theme-toggle-button (Chrome, 390px: hydrated with salt-theme=light stored)"
+          }
+        ],
+        "otherPlatforms": [
+          {
+            "case": "consent-panel-maps",
+            "platforms": [
+              "wordpress"
+            ]
           }
         ]
       },
