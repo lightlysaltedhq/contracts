@@ -38,8 +38,11 @@ The following sections apply to `salt-contract/` only. Check the `salt-contract-
 
 ### Product orchestration
 
-- Only the product orchestrator writes this product's Notion records. Builders implement and test. Builders, reviewers and the PR merger send the orchestrator findings, Work Items, PRs, commits, checks and release evidence. The Space coordinates cross-product dependencies and raises decisions, blockers, release requests and unexpected failures with the owner.
-- Leave Rank, Priority, ownership and Epic links to the owner. Get specific approval for each push, PR, merge, tag, publication, migration and deployment. Approval does not override access restrictions.
+- Only the designated product orchestrator writes shared Notion progress. On start or resume, check the latest request and live record for the owner, outcome, evidence and next decision. Transfer ownership explicitly. If unclear, investigate and report without writing.
+- Give every worker, including nested agents, a brief with the role, outcome, source, scope, permissions, acceptance checks, stopping point and return route. Pass on the single-writer and no-merge rules. Builders and reviewers return revisions, checks, gaps and remaining work to the orchestrator.
+- The Space coordinates dependencies and raises blockers, decisions, approval requests and unexpected failures. Leave direction, Rank, Priority, ownership and Epic links to Ollie.
+- Push checked, in-scope work to the task's own feature branch without asking again. Respect explicit holds and stricter local restrictions. Never force-push or push product work directly to a base, protected or release branch.
+- Only Ollie merges, outside Amp. No Amp agent may merge, enable auto-merge, queue a merge or delegate merging. Get specific approval for each PR creation, tag, publication, migration and deployment.
 - Focus on one primary outcome. Follow explicit assignments; otherwise finish active work, then select ready work by open Epic Rank (lowest first) and Work Item Priority. Take prerequisites blocking another product first. Independent fixes and release checks can run alongside the main outcome. Use `next-work-units` for batches or plans.
 
 ### Delivery lifecycle
