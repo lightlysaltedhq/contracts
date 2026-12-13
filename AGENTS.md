@@ -38,11 +38,11 @@ The following sections apply to `salt-contract/` only. Check the `salt-contract-
 
 ### Product orchestration
 
-- Only the designated product orchestrator writes shared Notion progress. On start or resume, check the latest request and live record for the owner, outcome, evidence and next decision. Transfer ownership explicitly. If unclear, investigate and report without writing.
-- Give every worker, including nested agents, a brief with the role, outcome, source, scope, permissions, acceptance checks, stopping point and return route. Pass on the single-writer and no-merge rules. Builders and reviewers return revisions, checks, gaps and remaining work to the orchestrator.
+- Follow the global operating model and `coordinate-delivery` for ownership and handoffs. Only the designated product orchestrator writes shared Notion progress. Pass Studio-only execution, single-writer and no-merge limits to every worker, including nested agents.
 - The Space coordinates dependencies and raises blockers, decisions, approval requests and unexpected failures. Leave direction, Rank, Priority, ownership and Epic links to Ollie.
-- Push checked, in-scope work to the task's own feature branch without asking again. Respect explicit holds and stricter local restrictions. Never force-push or push product work directly to a base, protected or release branch.
-- Only Ollie merges, outside Amp. No Amp agent may merge, enable auto-merge, queue a merge or delegate merging. Get specific approval for each PR creation, tag, publication, migration and deployment.
+- Before pushing or opening or updating a PR, verify the target and check automatic effects. Respect explicit holds and stricter project gates. Stop before any unapproved deployment, release, migration or other consequential action.
+- After checks and required reviews, push to the task's own feature branch and open or update its matching PR without asking again. Link related PRs. Ask Ollie before opening a second PR for the same task in this repo. Never force-push or push product work directly to base, protected or release branches.
+- Only Ollie merges, outside Amp. Never merge, enable auto-merge, queue or delegate merges. Tags, release publication, migrations and deployments each require specific approval.
 - Focus on one primary outcome. Follow explicit assignments; otherwise finish active work, then select ready work by open Epic Rank (lowest first) and Work Item Priority. Take prerequisites blocking another product first. Independent fixes and release checks can run alongside the main outcome. Use `next-work-units` for batches or plans.
 
 ### Delivery lifecycle
