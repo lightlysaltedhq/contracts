@@ -15,13 +15,14 @@ version means.
 ## Plan and records
 
 - **Plan of record:** Lightly Salted's Notion, by the package's Product (Design System or Salt).
-  Epic Rank and Priority are the owner's.
 - **Decisions:** the private `lightlysaltedhq/docs` repository: `salt/DECISIONS.md` (SC-nnn) for the
   Salt contract. design-foundations' history cites design-system decisions (D-nnn), recorded in
   that private repository.
 
 ## Rules
 
+- Use branch names without `/` until you verify that `vercel.json` blocks previews for branches containing `/` with `"**": false`. `"*": false` is insufficient.
+- If 1Password times out, retry once. If it remains unavailable, stop and report the blocker. Never substitute another credential.
 - Nothing here may carry a brand's values. For design-foundations, `npm run foundations` (its
   `check_no_colours.py`, scoped to `foundations/`) and `npm run verify:foundations-pack` prove it
   of the tree and of the tarball. Each package carries its own colour gate; root files are prose
@@ -32,22 +33,26 @@ version means.
 - `npm run verify` runs every gate. Run it before review.
 - British English, DD/MM/YYYY.
 
-## Salt contract only
+## Delivery for both packages
 
-The following sections apply to `salt-contract/` only. Check the `salt-contract-v*` release tag and the published `@lightlysaltedhq/salt-contract` version independently. A foundations tag does not release Salt.
+Route `foundations/` to the Design System owner and `salt-contract/` to the Salt owner. The Salt Space coordinates Salt only. If the Design System owner is unclear, ask Ollie before starting a build. For each package, verify its own tag and published npm version separately using the table above. Neither tag releases the other package.
 
 ### Product orchestration
 
 - Follow the global operating model and `coordinate-delivery` for ownership and handoffs. Only the designated product orchestrator writes shared Notion progress. Pass Studio-only execution, single-writer and no-merge limits to every worker, including nested agents.
-- The Space coordinates dependencies and raises blockers, decisions, approval requests and unexpected failures. Leave direction, Rank, Priority, ownership and Epic links to Ollie.
+- Raise dependencies, blockers, decisions and approval requests through the Salt Space for Salt and Puck for Design System.
 - Before pushing or opening or updating a PR, verify the target and check automatic effects. Respect explicit holds and stricter project gates. Stop before any unapproved deployment, release, migration or other consequential action.
 - After checks and required reviews, push to the task's own feature branch and open or update its matching PR without asking again. Link related PRs. Ask Ollie before opening a second PR for the same task in this repo. Never force-push or push product work directly to base, protected or release branches.
 - Only Ollie merges, outside Amp. Never merge, enable auto-merge, queue or delegate merges. Tags, release publication, migrations and deployments each require specific approval.
-- Focus on one primary outcome. Follow explicit assignments; otherwise finish active work, then select ready work by open Epic Rank (lowest first) and Work Item Priority. Take prerequisites blocking another product first. Independent fixes and release checks can run alongside the main outcome. Use `next-work-units` for batches or plans.
+- Recheck the plan on start, resume, handoff and changes to work, dependencies, reviews, delivery or direction. Keep active work and its build and delivery prerequisites eligible even without Rank or Priority. Put prerequisites before dependent work, preserve unrelated order and remove finished work from the active sequence without rewriting history. Refer cross-product dependencies to their owners. Keep a blocked primary Epic visible and continue only safe independent work within that outcome. Ask Ollie before switching away from it.
+- Within authorised delivery, only the designated product orchestrator may make evidence-backed changes to unpinned Epic Rank within the product, Work Item Rank within its Epic or operational Work Item Priority. Where Work Item Rank is absent, use the existing plan. Priority reflects importance, never position.
+- Preserve Ollie's explicit or uncertain choices, including values he may have cleared, and protect Epic Priority, assignments, ownership, scope, commitments, acceptance and links. Escalate conflicts and cycles. Assessments, planning and reviews only propose changes.
+- Before writing order, reload `coordinate-delivery` and `notion-progress` and check the merged guidance on `main`. If any safeguards are missing or disagree, propose only. Reread values immediately before writing, record the smallest reversible change with evidence and before/after values, verify by readback and stop on drift or partial results. Report material moves to Ollie.
+- For build requests, use `drive-build`. On handoff, confirm the receiving thread knows the owner, mode, boundary, holds and next permitted action before it acts. Only Drive may advance to another in-scope Epic after verification and replanning.
 
 ### Delivery lifecycle
 
 - Use Backlog for retained work, To Do for selected ready work, In Progress when implementation starts, Blocked for a named prerequisite or decision, and In Review while review, release or verification remains.
-- A merge alone never closes release work. Before Done, verify that the release tag contains the change, all acceptance checks pass and any required publication, deployment and canary sign-off are confirmed.
+- Verify the agreed acceptance criteria before Done. For release work, also verify that the tag contains the change and confirm any required publication, deployment, adoption and canary sign-off. A merge alone is insufficient.
 - After each handoff, merge, tag or deployment, the orchestrator rereads Notion and verifies the evidence, including changes made elsewhere. Record each stage and remaining checks separately, say “CI not confirmed” when unavailable and read back each update.
-- Move a Backlog Epic to In progress when work starts. Return dormant scope with only Backlog follow-ups to Backlog. Close only when all required items and the Epic's own acceptance criteria are met. Ask before reopening Done or Parked Epics.
+- Follow `notion-progress`: move a Backlog, Discovery or Planned Epic to In progress when execution starts. Close it only when every required item is Done and the Epic's own criteria pass. Propose other transitions to Ollie, including returning dormant Epics to Backlog or reopening Done or Parked Epics. Do not apply them.
