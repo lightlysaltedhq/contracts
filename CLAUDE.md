@@ -15,7 +15,6 @@ version means.
 ## Plan and records
 
 - **Plan of record:** Lightly Salted's Notion, by the package's Product (Design System or Salt).
-  Epic Rank and Priority are the owner's.
 - **Decisions:** the private `lightlysaltedhq/docs` repository: `salt/DECISIONS.md` (SC-nnn) for the
   Salt contract. design-foundations' history cites design-system decisions (D-nnn), recorded in
   that private repository.
@@ -41,11 +40,13 @@ Route `foundations/` to the Design System owner and `salt-contract/` to the Salt
 ### Product orchestration
 
 - Follow the global operating model and `coordinate-delivery` for ownership and handoffs. Only the designated product orchestrator writes shared Notion progress. Pass Studio-only execution, single-writer and no-merge limits to every worker, including nested agents.
-- Raise dependencies, blockers, decisions and approval requests through the Salt Space for Salt and Puck for Design System. Leave direction, Rank, Priority, ownership and Epic links to Ollie.
+- Raise dependencies, blockers, decisions and approval requests through the Salt Space for Salt and Puck for Design System.
 - Before pushing or opening or updating a PR, verify the target and check automatic effects. Respect explicit holds and stricter project gates. Stop before any unapproved deployment, release, migration or other consequential action.
 - After checks and required reviews, push to the task's own feature branch and open or update its matching PR without asking again. Link related PRs. Ask Ollie before opening a second PR for the same task in this repo. Never force-push or push product work directly to base, protected or release branches.
 - Only Ollie merges, outside Amp. Never merge, enable auto-merge, queue or delegate merges. Tags, release publication, migrations and deployments each require specific approval.
-- Follow explicit assignments. Finish active work and its prerequisites first, then use open Epic Rank (lowest first) and existing Work Item Priority where set. Refer cross-product dependencies to their owners. A blocker does not authorise skipping to another Epic.
+- Recheck the plan on start, resume, handoff and changes to work, dependencies, reviews, delivery or direction. Keep active work and its build and delivery prerequisites visible even without Rank or Priority. Put prerequisites before dependent work, preserve unrelated order and remove finished work from the active sequence without rewriting history. Refer cross-product dependencies to their owners. Do not skip a blocked Epic.
+- Within authorised delivery, only the designated product orchestrator may make evidence-backed changes to unpinned Epic Rank within the product, Work Item Rank within its Epic or operational Work Item Priority. Where Work Item Rank is absent, use the existing plan. Priority reflects importance, never position.
+- Preserve Ollie's explicit or uncertain choices, Epic Priority, assignments, ownership, scope, commitments, acceptance and links. Escalate conflicts and cycles. Assessments, planning and reviews only propose changes. For ordering writes, require compatible `coordinate-delivery`, `notion-progress` and local safeguards or propose only. Recheck live values, record the smallest reversible change with evidence and before/after values, verify by readback and stop on drift or partial results.
 - For build requests, use `drive-build`. On handoff, confirm the receiving thread knows the owner, mode, boundary, holds and next permitted action before it acts. Only Drive may advance to another in-scope Epic after verification and replanning.
 
 ### Delivery lifecycle
