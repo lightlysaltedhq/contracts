@@ -22,6 +22,8 @@ version means.
 
 ## Rules
 
+- Use branch names without `/` until you verify that `vercel.json` blocks previews for branches containing `/` with `"**": false`. `"*": false` is insufficient.
+- If 1Password times out, retry once. If it remains unavailable, stop and report the blocker. Never substitute another credential.
 - Nothing here may carry a brand's values. For design-foundations, `npm run foundations` (its
   `check_no_colours.py`, scoped to `foundations/`) and `npm run verify:foundations-pack` prove it
   of the tree and of the tarball. Each package carries its own colour gate; root files are prose
