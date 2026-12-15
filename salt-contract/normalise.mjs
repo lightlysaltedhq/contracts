@@ -378,8 +378,8 @@ function maskPerRequest(el, insideForm = false) {
 
 /**
  * The part of a whole document a page fixture compares (SC-019): the head elements the contract
- * owns, the stylesheet link to salt.css and the noscript holding the header's scriptless style,
- * and the body, whole but for its own attributes and the script, style and link elements each
+ * owns, the stylesheet link to salt.css, the noscript holding the header's scriptless style and,
+ * where the body draws a filter, the noscript hiding it without script; and the body, whole but for its own attributes and the script, style and link elements each
  * platform delivers there (as the head's other content is); the contract's body markup draws none. The stylesheet's address is the platform's, so its href is reduced to the
  * file name; the conformance runner's stylesheet pin compares the bytes it serves. The html
  * element's attributes are the platform's too. Returns HTML for normalise() or compare().
@@ -391,9 +391,12 @@ export function pageOf(html) {
   const head = find(doc, 'head') ?? { children: [] }
   const body = find(doc, 'body') ?? { type: 'element', name: 'body', attrs: [], children: [] }
   const textOf = (el) => el.children.map((c) => (c.type === 'text' ? c.value : textOf(c))).join('')
+  const drawsFilter = (el) => el.children.some((c) => c.type === 'element' && (hasClass(c, 'salt-filter') || drawsFilter(c)))
+  const filter = drawsFilter(body)
   const owned = head.children.filter((c) => c.type === 'element' && (
     (c.name === 'link' && (attrOf(c, 'rel') ?? '').trim().toLowerCase() === 'stylesheet' && /(^|\/)salt\.css$/.test((attrOf(c, 'href') ?? '').replace(/[?#].*$/, ''))) ||
-    (c.name === 'noscript' && textOf(c).includes('--salt-header-phone'))))
+    (c.name === 'noscript' && textOf(c).includes('--salt-header-phone')) ||
+    (filter && c.name === 'noscript' && textOf(c).includes('--salt-filter-scriptless'))))
     // The link is its rel, its file name, and whatever changes whether it applies: a media other
     // than all (the default, which says nothing) and disabled. An id, a data-precedence or a ?ver=
     // the platform adds says nothing the contract owns.
