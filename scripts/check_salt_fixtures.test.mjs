@@ -1588,6 +1588,11 @@ test("ID-4468: a page drawing the filter hides it without script from its head, 
   expectFail(['page'], (io) => io.html('page/filter-showcase.html', noscript, ''), /filter-showcase\.html: the page draws a showcase's filter, so its head carries the filter's noscript style/)
   expectFail(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html: the page draws no showcase filter, so its head carries no filter noscript style/)
 })
+test("ID-4468: the script's All undoes each thing a term's choice does, by name (review of #44, F6)", () => {
+  const markup = JSON.parse(readFileSync(path.join(pkg, 'contract/markup/collection-showcase.json'), 'utf8'))
+  const all = markup.script.withScript.slice(markup.script.withScript.indexOf('Choosing All'))
+  for (const step of [/aria-pressed true on All and false on every other button/, /shows every item/, /removes data-filtered/, /removes \?show= from the address/, /restored count into the status/]) assert.match(all, step)
+})
 test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
   const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
   const field = fields.fields.find((f) => f.name === 'imageFallback')
