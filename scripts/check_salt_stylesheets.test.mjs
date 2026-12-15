@@ -2521,7 +2521,7 @@ describe('the token layer names exactly what the stylesheets read', () => {
     ['the token layer names a property the stylesheets declare', [tokenLayer((layer) => layer.groups[0].tokens.push({ name: '--salt-section-bg', meaning: 'The band.', source: 'salt' }))], 'names --salt-section-bg, which the stylesheets declare themselves'],
     ['a property read without a fallback is marked optional', [tokenLayer((layer) => { tokenNamed(layer, '--scrim-strong').optional = true })], 'marks --scrim-strong optional, but 1 of its 1 read(s) have no fallback'],
     ['a property with a fallback at every read is not marked optional', [tokenLayer((layer) => { delete tokenNamed(layer, '--salt-consent-banner-size').optional })], '--salt-consent-banner-size has a fallback at every read'],
-    ['a read loses its fallback', [['chrome.css', replacing('var(--duration-moderate, 200ms)', 'var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 1 read(s) have no fallback'],
+    ['a read loses its fallback', [['chrome.css', replacing('animation-duration: var(--duration-moderate, 200ms)', 'animation-duration: var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 2 read(s) have no fallback'],
     ['the token layer is not JSON', [['contract/token-layer.json', (text) => text.slice(1)]], 'contract/token-layer.json is missing or not JSON'],
     /* A property only a dial's rungs read passes unread while the dial lists it under requires. */
     ['a dial-required property the dial does not require', [['contract/dials.json', (text) => {

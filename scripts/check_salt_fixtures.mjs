@@ -731,6 +731,17 @@ function telHref(shown) {
 }
 const isButton = (c, el) => el.name === 'button'
 const isSpan = (c, el) => el.name === 'span'
+// A header menu item's mega layout (site-header.json): the entry whose label its link reads, when it
+// is set and has children, by the number of them; null when it draws none; undefined when the case
+// cannot say (no single entry has that label).
+function megaLayout(c, li) {
+  const link = elementsOf(li).find((k) => classesOf(k).includes('salt-nav__link'))
+  const entries = (c.input.site?.header?.menu ?? []).filter((m) => link && m?.label === textOf(link))
+  if (entries.length !== 1) return undefined
+  const n = Array.isArray(entries[0].children) ? entries[0].children.length : 0
+  if (entries[0].mega !== true || n === 0) return null
+  return n <= 2 ? 'cards' : n <= 4 ? 'grid' : 'rows'
+}
 const columnTitled = (c, el) => elementsOf(c.parents.get(el) ?? { children: [] }).some((k) => classesOf(k).includes('salt-footer__title'))
 const WHEN = {
   // SC-019: the submenu toggle and the theme toggle are a span before script and a button after;
@@ -746,6 +757,8 @@ const WHEN = {
   'site-footer:theme-toggle:aria-label': isButton,
   'site-footer:theme-toggle:aria-hidden': isSpan,
   'site-header:phone-icon:data-size': () => false,
+  // A mega menu's layout is drawn exactly when the entry is set and has children.
+  'site-header:item:data-mega': (c, el) => { const l = megaLayout(c, el); return l === undefined ? undefined : l !== null },
   // SC-024: the consent control is aria-disabled until script hydrates it, which the open consent
   // panel alone shows. No other state says anything of this control.
   'site-footer:consent-control:aria-disabled': (c) => c.input.state?.consentPanelOpen !== true,
@@ -833,6 +846,8 @@ const VALUE = {
   'collection-showcase:list:data-columns': field('columns'),
   'carousel:root:data-source': field('source'),
   'search-form:input:value': (c) => c.input.document?.query,
+  // The layout follows the number of links: cards for one or two, grid for three or four, rows beyond.
+  'site-header:item:data-mega': (c, el) => megaLayout(c, el) ?? undefined,
   // An untitled column's list takes the footer navigation's name.
   'site-footer:links:aria-label': (c, el) => { for (let p = c.parents.get(el); p; p = c.parents.get(p)) if (p.name === 'nav') return attr(p, 'aria-label') },
   'section:background:data-fit': (c) => c.settings?.backgroundImage?.fit ?? 'cover',

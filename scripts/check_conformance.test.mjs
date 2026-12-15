@@ -588,8 +588,8 @@ test('arguments: unknown, empty, duplicated or contradictory flags are refused w
 
 // ── Client states (ID-4144) ──────────────────────────────────────────────────────────────────
 
-const CLIENT_CASES = ['site-header/drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
-// The script-only states a server adapter refuses, as Salt for Next.js's does: the four client
+const CLIENT_CASES = ['site-header/drawer-open', 'site-header/mega-drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
+// The script-only states a server adapter refuses, as Salt for Next.js's does: the five client
 // states and the WordPress-only maps panel.
 const refusing = () => brokenAdapter(Object.fromEntries([...CLIENT_CASES, 'site-footer/consent-panel-maps']
   .map((c) => [c, { exit: 1, stderr: 'a client island\'s own state\n' }])))
@@ -601,8 +601,8 @@ const refusing = () => brokenAdapter(Object.fromEntries([...CLIENT_CASES, 'site-
  */
 function hydratedForm(name, drawerStyle = '--salt-drawer-toggle-block-start: 12px; --salt-drawer-toggle-inline-end: 16px') {
   let html = readFileSync(path.join(pkg, 'fixtures', `${name}.html`), 'utf8')
-  html = html.replace(/<li class="salt-nav__item">(\s*<span class="salt-nav__link"[^>]*>[^<]*<\/span>\s*)<span class="salt-nav__toggle" ([^>]*) aria-hidden="true">([\s\S]*?)<\/span>/g,
-    '<li class="salt-nav__item" data-enhanced>$1<button type="button" class="salt-nav__toggle" $2>$3</button>')
+  html = html.replace(/<li class="salt-nav__item"( data-mega="[a-z]+")?>(\s*<(a|span) class="salt-nav__link"[^>]*>[^<]*<\/\3>\s*)<span class="salt-nav__toggle" ([^>]*) aria-hidden="true">([\s\S]*?)<\/span>/g,
+    (_m, mega = '', link, _tag, attrs, caret) => `<li class="salt-nav__item"${mega} data-enhanced>${link}<button type="button" class="salt-nav__toggle" ${attrs}>${caret}</button>`)
   const dialog = /<dialog class="(?:salt-drawer|salt-consent-panel)"[\s\S]*?<\/dialog>\s*/.exec(html)?.[0]
   if (dialog) html = `${html.replace(dialog, '').trimEnd()}\n${dialog}`
   return html.replace('<dialog class="salt-drawer"', `<dialog class="salt-drawer" style="${drawerStyle}"`)
@@ -620,6 +620,7 @@ test('a refused client state fails the run without a post-hydration result, and 
   const drawer = hydratedForm('site-header/drawer-open')
   // The form given is the hydrated one, not the fixture's: so the runner, not the test, puts it back.
   assert.match(drawer, /<li class="salt-nav__item" data-enhanced>/)
+  assert.match(hydratedForm('site-header/mega-drawer-open'), /<li class="salt-nav__item" data-mega="rows" data-enhanced>/)
   assert.match(drawer, /<\/header>\n<dialog class="salt-drawer" style="--salt-drawer-toggle-block-start/)
   assert.match(hydratedForm('site-footer/consent-panel-open'), /<\/footer>\n<dialog class="salt-consent-panel"/)
   const adapter = refusing()
@@ -638,6 +639,7 @@ test('a refused client state fails the run without a post-hydration result, and 
     const footer = r.report.files.find((f) => f.id === 'site-footer')
     assert.deepEqual(header.fixtures.afterHydration, [
       { case: 'drawer-open', check: 'tests/client-states.test.tsx › site-header/drawer-open' },
+      { case: 'mega-drawer-open', check: 'tests/client-states.test.tsx › site-header/mega-drawer-open' },
       { case: 'theme-toggle-button', check: 'tests/client-states.test.tsx › site-header/theme-toggle-button' },
     ])
     assert.deepEqual(footer.fixtures.afterHydration.map((h) => h.case), ['consent-panel-open', 'theme-toggle-button'])
@@ -658,7 +660,7 @@ test('a post-hydration result is compared like any output: a wrong one fails, an
     { case: 'site-header/drawer-open', check: 'drawer', html: hydratedForm('site-header/drawer-open', '--salt-drawer-toggle-block-start: 12px; color: red') },
     // The toggle unpressed where the case stores dark.
     { case: 'site-header/theme-toggle-button', check: 'toggle', html: hydratedForm('site-header/theme-toggle-button').replace('aria-pressed="true"', 'aria-pressed="false"') },
-    ...resultsFor(['site-footer/consent-panel-open', 'site-footer/theme-toggle-button']),
+    ...resultsFor(['site-header/mega-drawer-open', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']),
   ])
   try {
     assert.match(hydratedForm('site-header/theme-toggle-button'), /aria-pressed="true"/)
@@ -675,7 +677,7 @@ test('a post-hydration result is compared like any output: a wrong one fails, an
   }
 })
 
-test('--client-states takes only the four client states, in its own format; anything else is a usage error (ID-4144)', async () => {
+test('--client-states takes only the five client states, in its own format; anything else is a usage error (ID-4144)', async () => {
   const bad = [
     resultsFor(['site-footer/consent-panel-maps']),
     resultsFor(['site-header/wordmark-only'], (c) => readFileSync(path.join(pkg, 'fixtures', `${c}.html`), 'utf8')),

@@ -4,6 +4,64 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## Unreleased
+
+**Semver call: MINOR, for ID-4466 (mega menus).** Under `RELEASE-POLICY.md` section 2 every part of
+it only adds something optional, and nothing an implementation conforming to 3.1.0 draws today
+changes: the header menu's data gains three optional keys, the markup a new optional data attribute
+(`data-mega`), new classes and optional elements drawn only inside an item that carries it, the
+image table three new slots and their placements, `chrome.css` new selectors that unchanged markup
+does not match (each names `data-mega` or one of the new classes), and the fixtures five new cases
+for the new feature. No existing fixture's input or expected HTML changes, no class, attribute,
+field or choice is renamed or removed, and no existing element moves, so it is not a MAJOR; it adds
+optional vocabulary, so it is not a PATCH. The stylesheet pin compares `styles/salt.css` byte for
+byte, so an implementation that takes this release copies the new bundle, as with any release that
+touches the stylesheets.
+
+What changes for a conforming implementation, so the call can be checked: a site with no item set
+draws byte for byte what it drew against 3.1.0. To pass the new cases an implementation draws the
+mega menu as `markup/site-header.json` now specifies, and Salt for Next.js, whose server render
+starts the drawer closed, may meet `site-header/mega-drawer-open` after hydration as it meets
+`site-header/drawer-open`.
+
+### Added
+
+- **Mega menus in the header** (`markup/site-header.json`; the owner's decisions of 15/12/2026).
+  An editor opts a top-level menu item in, one by one: `site.header.menu[].mega`, which takes
+  effect only on an entry with children. Each child gains an optional `description` (plain text,
+  one line) and `image` (the media id the picture rule resolves to). The item carries `data-mega`,
+  its layout by the number of links: `cards` for one or two (wide cards under the item),
+  `grid` for three or four (a row of cards across the header's measure), `rows` for five or more
+  (rows of a small picture, label and line, with a preview of the hovered or focused link's
+  picture from 64rem). Each link draws `span.salt-nav__media` (the decorative picture, `alt=""`,
+  lazy; drawn empty when there is none), `span.salt-nav__label` and, with a description,
+  `span.salt-nav__description`, inside the link, which names the label in `aria-labelledby` and
+  the line in `aria-describedby` (ids `site-header__submenu-<n>-label-<m>` and
+  `-description-<m>`, and the drawer's `site-header__drawer-submenu-…` copies; SC-012). Script
+  appends `li.salt-nav__preview` (`aria-hidden`) to a rows panel the first time it opens.
+- **The picture rule**, in the markup's notes: the linked document's featured image; otherwise
+  the first case study, in the collection's stored order, that points at it and has one; never
+  from an unpublished or password-protected document.
+- **Keyboard and hover intent**, as words in the markup's notes: the toggle opens and closes the
+  panel as every submenu's does, Escape returns focus to it and focus leaving the item closes it; a
+  mouse alone adds hover, on the bar only, 90ms to open, 150ms to swap, 250ms to close, and never
+  replaces or closes a panel opened by its toggle.
+- **The panel's rules** (`styles/chrome.css`): without script, and before it runs, a plain list of
+  names and lines with the pictures hidden; the three layouts from 48.01rem; rows of picture, label
+  and line in the drawer; the rows preview from 64rem; the picture's hover zoom only under
+  `prefers-reduced-motion: no-preference`. Colours are the header's roles (the brand tint behind a
+  hovered row, with the ink and muted ink the brand-tint band already pairs with it), the
+  description is set in `small` and the preview's caption in `caption`, on a solid inverse strip.
+  The stylesheet gate now holds both roles and the picture's fill.
+- **Three image slots** (`contract/image-sizes.json`): `menu-cards`, `menu-grid` and `menu-rows`,
+  placed on `.salt-nav__media img` by the item's `data-mega`, each 3.5rem below 48.01rem, where the
+  picture is a drawer row's tile.
+- **Fixtures** (`fixtures/site-header/`): `mega-cards`, `mega-grid`, `mega-rows`,
+  `mega-drawer-open` and `mega-without-script`. The fixtures gate fixes `data-mega` from the case,
+  so a wrong layout or a missing attribute fails.
+- `site-header/mega-drawer-open` joins `CLIENT_STATES` (`conformance.mjs`, README "Client
+  states"): its open drawer is a state only script reaches, as `site-header/drawer-open`'s is.
+
 ## 3.1.0 (01/12/2026)
 
 **Semver call: MINOR, for ID-4144.** The release owner ruled on 01/12/2026 (D1 = A) that an

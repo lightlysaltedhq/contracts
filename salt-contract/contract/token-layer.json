@@ -100,8 +100,8 @@
       "id": "motion",
       "what": "Timing for the little motion there is, all of it behind prefers-reduced-motion: no-preference.",
       "tokens": [
-        { "name": "--duration-moderate", "meaning": "The menu icon's morph.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
-        { "name": "--ease-in-out", "meaning": "The menu icon's morph curve.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
+        { "name": "--duration-moderate", "meaning": "The menu icon's morph, and a mega menu picture's zoom on hover.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
+        { "name": "--ease-in-out", "meaning": "The menu icon's morph curve, and a mega menu picture's zoom.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
       ]
     },
     {

@@ -1514,6 +1514,8 @@ const COMPONENT_ROLES = [
   { file: 'chrome.css', selector: '.salt-nav__link', role: 'label' },
   { file: 'chrome.css', selector: '.salt-nav__sublink', role: 'label' },
   { file: 'chrome.css', selector: '.salt-header__phone', role: 'label' },
+  { file: 'chrome.css', selector: '.salt-nav__description', role: 'small' },
+  { file: 'chrome.css', selector: '.salt-nav__preview-caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-gallery__caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-showcase__meta', role: 'small' },
   { file: 'blocks.css', selector: '.salt-showcase__quote .salt-showcase__text', role: 'quote' },
@@ -5868,6 +5870,7 @@ const CONTRACTS = [
         { file: 'views.css', image: '.salt-post__media > img', frame: '.salt-post__media', fit: 'cover' },
         { file: 'views.css', image: '.salt-archive__portrait > img', frame: '.salt-archive__portrait', fit: 'cover' },
         { file: 'views.css', image: '.salt-author-box__media > img', frame: '.salt-author-box__media', fit: 'cover' },
+        { file: 'chrome.css', image: '.salt-nav__media > img', frame: '.salt-nav__media', fit: 'cover' },
       ]
       const owning = (file, selector) =>
         (all.get(file) ?? []).filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(normalise(selector)))
