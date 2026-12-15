@@ -368,8 +368,12 @@ test('R3: a source-select section with none of its sources is left out, unless i
   const list = layoutsOf({ sources: {} })
   assert.ok(!list.some((l) => l.name === 'collection-showcase'), list.map((l) => l.name).join(', '))
   assert.throws(() => layoutsOf({ sources: {}, sections: ['collection-showcase'] }),
-    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors \(collection-showcase\.source\)/)
+    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
   assert.ok(layoutsOf({ sources: { team: {} } }).some((l) => l.name === 'collection-showcase'))
+  // Sectors installed with sector pages off lists nothing, and the message says why (review of #42, 3).
+  assert.throws(() => layoutsOf({ sources: { sectors: {} }, sections: ['collection-showcase'] }),
+    /needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
+  assert.ok(layoutsOf({ sources: { sectors: { pages: true } }, sections: ['collection-showcase'] }).some((l) => l.name === 'collection-showcase'))
   // The carousel's cards are written in place, so it stays, offering only that, with no query.
   const carousel = layout(list, 'carousel')
   assert.ok(carousel, 'carousel is kept')

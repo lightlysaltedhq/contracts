@@ -608,8 +608,12 @@ test('R3, S1: a source select none of whose options the site can satisfy leaves 
   const slugs = blocks({ sources: {} }).map((b) => b.slug)
   assert.ok(!slugs.includes('collection-showcase'), slugs.join(', '))
   assert.throws(() => blocks({ sources: {}, sections: ['collection-showcase'] }),
-    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors \(collection-showcase\.source\)/)
+    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
   assert.ok(blocks({ sources: { team: {} } }).some((b) => b.slug === 'collection-showcase'))
+  // Sectors installed with sector pages off lists nothing, and the message says why (review of #42, 3).
+  assert.throws(() => blocks({ sources: { sectors: {} }, sections: ['collection-showcase'] }),
+    /needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
+  assert.ok(blocks({ sources: { sectors: { pages: true } }, sections: ['collection-showcase'] }).some((b) => b.slug === 'collection-showcase'))
 })
 
 test('S1: with no sources the carousel keeps its inline cards and drops what only a source reaches', () => {
