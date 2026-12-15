@@ -1393,12 +1393,12 @@
 }
 
 .salt-showcase[data-card-style='caption'] .salt-card__link .salt-arrow {
-  opacity: var(--opacity-invisible);
+  opacity: var(--opacity-invisible, 0);
 }
 
 .salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,
 .salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {
-  opacity: var(--opacity-opaque);
+  opacity: var(--opacity-opaque, 1);
 }
 
 /*
@@ -1546,7 +1546,7 @@
 }
 
 .salt-block[data-filtered] .salt-showcase__meta {
-  opacity: var(--opacity-invisible);
+  opacity: var(--opacity-invisible, 0);
 }
 
 @media (prefers-reduced-motion: no-preference) {

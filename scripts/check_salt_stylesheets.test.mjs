@@ -2903,7 +2903,7 @@ describe('a caption card’s name takes the link route on hover', () => {
   const HOVER = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n  text-decoration-line: underline;\n"
   const without = (line) => replacing(HOVER, HOVER.replace(line, ''))
   const COLOUR = '  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n'
-  const ARROW = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {\n  opacity: var(--opacity-opaque);\n}"
+  const ARROW = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {\n  opacity: var(--opacity-opaque, 1);\n}"
   const CAPTION = 'a caption card’s name turns to the link role on hover, underlined, and its arrow fades in'
   itEach([
     ['the hover colour is dropped, as before the ruling', without(COLOUR), 'sets `color`, so the name keeps the band’s ink on hover'],
@@ -2926,6 +2926,33 @@ describe('a caption card’s name takes the link route on hover', () => {
     const { code, output } = gate('blocks.css', mutate)
     expect(output).toContain(contract)
     expect(code).toBe(1)
+  })
+})
+
+/*
+ * Review of #44, F8: neither Salt emits the two end opacity rungs yet, so each read carries the
+ * rung's own end as a fallback, keeping the arrow hidden at rest and the badge's fade.
+ */
+describe('the end opacity rungs fall back to their own ends', () => {
+  const REST = "  opacity: var(--opacity-invisible, 0);\n}\n\n.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow"
+  const BADGE = '.salt-block[data-filtered] .salt-showcase__meta {\n  opacity: var(--opacity-invisible, 0);'
+  const RADII = 'every corner radius and opacity reads a scale token'
+  itEach([
+    ['the arrow at rest loses its fallback', replacing(REST, REST.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible)')), 'marks --opacity-invisible optional, but 1 of its 2 read(s) have no fallback'],
+    ['the badge fades to a literal other than its end', replacing(BADGE, BADGE.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible, 0.4)')), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
+    ['another rung borrows the fallback', appending('.salt-note {\n  opacity: var(--opacity-medium, 0.5);\n}'), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+  it('names both rungs optional, with an owes line for each platform', () => {
+    const layer = JSON.parse(readFileSync(path.join(PACKAGE, 'contract', 'token-layer.json'), 'utf8'))
+    const tokens = layer.groups.flatMap((group) => group.tokens)
+    for (const name of ['--opacity-invisible', '--opacity-opaque']) {
+      expect(tokens.find((token) => token.name === name)?.optional).toBe(true)
+      for (const platform of ['nextjs', 'wordpress']) expect(layer.platforms[platform].owes.join(' ')).toContain(name)
+    }
   })
 })
 

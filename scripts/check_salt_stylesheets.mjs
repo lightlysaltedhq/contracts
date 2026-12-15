@@ -5595,7 +5595,16 @@ const CONTRACTS = [
               const component = themeValue(dialled[1] ?? '')
               if ('missing' in component) return `${where} reads \`${dialled[1] ?? ''}\`, and ${component.missing}`
             }
-            const token = /^var\(\s*(--[\w-]+)\s*\)$/i.exec(dialled === null ? value : (dialled[2] ?? ''))
+            /* The two end rungs may carry their own value as a fallback (review of #44, F8): neither
+               Salt emits them yet, and unset, a read without one makes the declaration invalid, so a
+               caption card's arrow would show at rest and a filter's badge never fade. Only the
+               rung's own end is accepted, so no other literal opacity slips in this way. */
+            const ENDS = { '--opacity-invisible': '0', '--opacity-opaque': '1' }
+            const ended = family === 'opacity' ? /^var\(\s*(--opacity-[\w-]+)\s*,\s*([^()]+?)\s*\)$/i.exec(value) : null
+            if (ended !== null && ENDS[ended[1] ?? ''] !== (ended[2] ?? '')) {
+              return `${where} writes \`${property}: ${value}\`; only \`--opacity-invisible\` and \`--opacity-opaque\` carry a fallback, and only their own end, \`0\` or \`1\``
+            }
+            const token = /^var\(\s*(--[\w-]+)\s*\)$/i.exec(ended !== null ? `var(${ended[1]})` : dialled === null ? value : (dialled[2] ?? ''))
             if (token === null || !(token[1] ?? '').startsWith(`--${family}-`)) {
               return `${where} writes \`${property}: ${value}\`; it reads a \`--${family}-*\` token, exactly \`var(--${family}-<rung>)\``
             }
@@ -6081,7 +6090,7 @@ const CONTRACTS = [
       if (!underline.some((value) => /\bunderline\b/i.test(value))) return `no unconditional \`${NAME}\` rule underlines the name, so where no \`link.hover\` is emitted the hover shows no change to the name`
       const ARROW = `${CARD} .salt-arrow`
       const shown = owner(ARROW, 'opacity').map((rule) => flat(rule.declarations['opacity']))
-      if (!shown.includes(flat('var(--opacity-opaque)'))) return `no unconditional \`${ARROW}\` rule writes \`opacity: var(--opacity-opaque)\`, so the arrow stays hidden on hover`
+      if (!shown.includes(flat('var(--opacity-opaque, 1)'))) return `no unconditional \`${ARROW}\` rule writes \`opacity: var(--opacity-opaque, 1)\`, so the arrow stays hidden on hover`
       return null
     },
   },

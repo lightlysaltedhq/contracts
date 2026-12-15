@@ -89,8 +89,8 @@
         { "name": "--color-shadow-sm", "meaning": "The smallest shadow's colour, which --shadow-sm's value references; emitted while the shadows dial is set, since no stylesheet reads it directly.", "source": "design-foundations", "ref": "vocabulary.json color.shadow.sm", "requiredBy": ["shadows"] },
         { "name": "--color-shadow-md", "meaning": "The mid shadow's colour, which --shadow-md's value references.", "source": "design-foundations", "ref": "vocabulary.json color.shadow.md", "requiredBy": ["shadows"] },
         { "name": "--color-shadow-lg", "meaning": "The largest shadow's colour, which the shadow family requires (scale-shape.json shadow requiresTokens).", "source": "design-foundations", "ref": "vocabulary.json color.shadow.lg", "requiredBy": ["shadows"] },
-        { "name": "--opacity-invisible", "meaning": "A caption card's arrow at rest, and a filter's badge once a term is chosen.", "source": "design-foundations", "ref": "scale-shape.json opacity invisible" },
-        { "name": "--opacity-opaque", "meaning": "A caption card's arrow on hover and focus.", "source": "design-foundations", "ref": "scale-shape.json opacity opaque" },
+        { "name": "--opacity-invisible", "meaning": "A caption card's arrow at rest, and a filter's badge once a term is chosen. Every read falls back to 0, the rung's own end, since neither Salt emits it yet (platforms below).", "source": "design-foundations", "ref": "scale-shape.json opacity invisible", "optional": true },
+        { "name": "--opacity-opaque", "meaning": "A caption card's arrow on hover and focus. Every read falls back to 1, the rung's own end, since neither Salt emits it yet (platforms below).", "source": "design-foundations", "ref": "scale-shape.json opacity opaque", "optional": true },
         { "name": "--opacity-medium", "meaning": "A carousel control at the end of its track.", "source": "design-foundations", "ref": "scale-shape.json opacity medium" },
         { "name": "--opacity-heavy", "meaning": "A disabled button.", "source": "design-foundations", "ref": "scale-shape.json opacity heavy" },
         { "name": "--scrim-subtle", "meaning": "The subtle scrim's alpha, which sections.css sets from the scrim's data-strength.", "source": "salt" },
@@ -132,5 +132,17 @@
         { "name": "--salt-mega-inline-start", "meaning": "A cards mega menu item's inline offset from the header's inline start, written on the item as its panel opens and removed as it closes, so the panel opens under it; chrome.css clamps it to the header's measure.", "source": "script", "optional": true }
       ]
     }
-  ]
+  ],
+  "platforms": {
+    "nextjs": {
+      "owes": [
+        "Emit --opacity-invisible and --opacity-opaque from design-foundations' scale-shape.json opacity rungs (ID-4468); until then the stylesheets' fallbacks, 0 and 1, hold."
+      ]
+    },
+    "wordpress": {
+      "owes": [
+        "Emit --opacity-invisible and --opacity-opaque from design-foundations' scale-shape.json opacity rungs (ID-4468); until then the stylesheets' fallbacks, 0 and 1, hold."
+      ]
+    }
+  }
 }
