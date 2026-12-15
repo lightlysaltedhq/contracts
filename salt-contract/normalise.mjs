@@ -91,6 +91,7 @@ export const CONTAINERS = new Set([
   'salt-display-preferences__group',
   'salt-drawer__close',
   'salt-drawer__panel',
+  'salt-filter',
   'salt-footer__base',
   'salt-footer__inner',
   'salt-footer__link',

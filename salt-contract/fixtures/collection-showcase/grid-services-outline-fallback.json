@@ -1,0 +1,111 @@
+{
+  "section": "collection-showcase",
+  "$comment": "Outline cards with the image fallback on (ID-4468). Planting design has its own image. Meadow sowing has none, so its card borrows the featured image of its first published case study that is not password-protected, in the case studies' stored order: private-meadow comes first but is protected, so hill-school-meadow's meadow is drawn, with that image's own alt text. Tree surgery has no image and no case study, so it draws none; the stylesheet keeps the photograph's place as a pale tile. No icons are stored, so none is drawn. The borrowing is the card's only: the service's record keeps no image.",
+  "summary": "Services as outline cards with the image fallback on: one own image, one borrowed from the first unprotected case study, one with none.",
+  "values": {
+    "heading": "What we do",
+    "source": "services",
+    "layout": "grid",
+    "columns": "3",
+    "cardStyle": "outline",
+    "imageFallback": true,
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "services"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "media": {
+    "borders": {
+      "url": "https://uploads.example/borders-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A long herbaceous border in late summer"
+    },
+    "gated": {
+      "url": "https://uploads.example/gated-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A meadow seen through a locked gate"
+    },
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "green": {
+      "url": "https://uploads.example/green-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A village green edged with wildflowers"
+    }
+  },
+  "collections": {
+    "services": [
+      {
+        "id": "planting-design",
+        "title": "Planting design",
+        "href": "/services/planting-design/",
+        "image": "borders",
+        "text": "Borders planned for every season."
+      },
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/",
+        "text": "Native seed mixes, sown and managed."
+      },
+      {
+        "id": "tree-surgery",
+        "title": "Tree surgery",
+        "href": "/services/tree-surgery/",
+        "text": "Pruning and felling by qualified climbers."
+      }
+    ],
+    "case-studies": [
+      {
+        "id": "private-meadow",
+        "title": "A meadow behind a gate",
+        "href": "/work/private-meadow/",
+        "image": "gated",
+        "services": [
+          "meadow-sowing"
+        ],
+        "protected": true
+      },
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "services": [
+          "meadow-sowing"
+        ]
+      },
+      {
+        "id": "village-green",
+        "title": "The village green",
+        "href": "/work/village-green/",
+        "image": "green",
+        "services": [
+          "meadow-sowing",
+          "planting-design"
+        ]
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→"
+  }
+}

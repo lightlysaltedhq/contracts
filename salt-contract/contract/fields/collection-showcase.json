@@ -324,6 +324,210 @@
       }
     },
     {
+      "name": "cardStyle",
+      "type": "select",
+      "label": "Card style",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard (a framed card)"
+        },
+        {
+          "value": "caption",
+          "label": "Caption (the photo, then its name)"
+        },
+        {
+          "value": "outline",
+          "label": "Outline (a plain card whose edge strengthens on hover)"
+        }
+      ],
+      "default": "standard",
+      "description": "Standard is the card as it has always been drawn. Caption suits case studies, sectors and features; Outline suits services.",
+      "condition": [
+        {
+          "field": "source",
+          "in": [
+            "services",
+            "case-studies",
+            "posts",
+            "team",
+            "sectors"
+          ]
+        },
+        {
+          "field": "layout",
+          "in": [
+            "grid",
+            "featured",
+            "list"
+          ]
+        }
+      ],
+      "platforms": {
+        "nextjs": {
+          "owes": "the field, a visual treatment of the generic card kept apart from the carousel's stored cardStyle (SHOWCASE_CARD_STYLES, BD-073), so that list neither widens nor needs a migration"
+        },
+        "wordpress": {
+          "owes": "the field"
+        }
+      }
+    },
+    {
+      "name": "filter",
+      "type": "select",
+      "label": "Filter",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "sectors",
+          "label": "By sector"
+        },
+        {
+          "value": "services",
+          "label": "By service"
+        }
+      ],
+      "default": "none",
+      "description": "Buttons above the cards that show one sector's or one service's case studies in place, without a reload. With a filter on, every case study the query selects is drawn on the one page: the count is not applied. By sector is offered only while the site has sectors on.",
+      "condition": [
+        {
+          "field": "source",
+          "equals": "case-studies"
+        },
+        {
+          "field": "layout",
+          "in": [
+            "grid",
+            "list"
+          ]
+        }
+      ],
+      "platforms": {
+        "nextjs": {
+          "owes": "the field, a server-rendered full list and a small client script for the buttons"
+        },
+        "wordpress": {
+          "owes": "the field, the one-page query and a small deferred script for the buttons"
+        }
+      }
+    },
+    {
+      "name": "cardLine",
+      "type": "select",
+      "label": "Line under each title",
+      "options": [
+        {
+          "value": "client",
+          "label": "Client"
+        },
+        {
+          "value": "sectors",
+          "label": "Sector"
+        },
+        {
+          "value": "services",
+          "label": "Services"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "client",
+      "description": "What each case study's card says under its title. Sector is offered only while the site has sectors on. With a filter on, the line is always the filter's own (its sector, or its services).",
+      "condition": [
+        {
+          "field": "source",
+          "equals": "case-studies"
+        },
+        {
+          "field": "layout",
+          "in": [
+            "grid",
+            "featured",
+            "list",
+            "accordion"
+          ]
+        },
+        {
+          "field": "filter",
+          "equals": "none"
+        }
+      ],
+      "platforms": {
+        "nextjs": {
+          "owes": "the field; the line is the client today"
+        },
+        "wordpress": {
+          "owes": "the field; the line is the client today"
+        }
+      }
+    },
+    {
+      "name": "showCount",
+      "type": "boolean",
+      "label": "Show each sector's project count",
+      "default": false,
+      "description": "How many published case studies are in the sector, counted when the page is drawn and never stored. A sector with none shows no count.",
+      "condition": [
+        {
+          "field": "source",
+          "equals": "sectors"
+        },
+        {
+          "field": "layout",
+          "in": [
+            "grid",
+            "featured",
+            "list"
+          ]
+        }
+      ],
+      "platforms": {
+        "nextjs": {
+          "owes": "the field"
+        },
+        "wordpress": {
+          "owes": "the field"
+        }
+      }
+    },
+    {
+      "name": "imageFallback",
+      "type": "boolean",
+      "label": "Borrow a case study's photo where an item has none",
+      "default": false,
+      "description": "A sector or service with no featured image of its own shows the featured image of its first published case study that is not password-protected. Only on the page: the item's own record, and the image a share or a search result uses, are unchanged.",
+      "condition": [
+        {
+          "field": "source",
+          "in": [
+            "services",
+            "sectors"
+          ]
+        },
+        {
+          "field": "layout",
+          "in": [
+            "grid",
+            "featured",
+            "list"
+          ]
+        }
+      ],
+      "platforms": {
+        "nextjs": {
+          "owes": "the field, applied in the showcase's data loader"
+        },
+        "wordpress": {
+          "owes": "the field, applied on the front end only (post_thumbnail_id), never in the admin or on save"
+        }
+      }
+    },
+    {
       "name": "viewAll",
       "type": "boolean",
       "label": "Link to the full list",

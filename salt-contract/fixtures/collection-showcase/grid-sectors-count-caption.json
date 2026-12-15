@@ -1,0 +1,101 @@
+{
+  "section": "collection-showcase",
+  "$comment": "Sectors as caption cards with the project count and the image fallback on (ID-4468; the owner's ruling of 15/12/2026 on sectors: the count is derived from published case studies whose sectorRecord is the sector, never stored). Education has two case studies (labels.projectCount), hospitality one (labels.projectCountOne) and healthcare none, so it shows no count. Hospitality has no image of its own and borrows its one case study's; healthcare has no case study to borrow from, so it draws no image. The count is the card's meta line, before its summary.",
+  "summary": "Sectors as caption cards with project counts of 2, 1 and none, and one image borrowed from a case study.",
+  "values": {
+    "heading": "Sectors we work in",
+    "source": "sectors",
+    "layout": "grid",
+    "columns": "3",
+    "cardStyle": "caption",
+    "showCount": true,
+    "imageFallback": true,
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "sectors"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-3",
+    "index": 2
+  },
+  "media": {
+    "schools": {
+      "url": "https://uploads.example/schools-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A school playground planted with native hedging"
+    },
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "courtyard": {
+      "url": "https://uploads.example/courtyard-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A hotel courtyard with clipped box and olive trees"
+    }
+  },
+  "collections": {
+    "sectors": [
+      {
+        "id": "education",
+        "title": "Education",
+        "href": "/sectors/education/",
+        "image": "schools",
+        "text": "Grounds for schools and colleges."
+      },
+      {
+        "id": "healthcare",
+        "title": "Healthcare",
+        "href": "/sectors/healthcare/",
+        "text": "Calm, easy-care gardens for clinics."
+      },
+      {
+        "id": "hospitality",
+        "title": "Hospitality",
+        "href": "/sectors/hospitality/",
+        "text": "Courtyards and terraces for hotels."
+      }
+    ],
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "sector": "education"
+      },
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "sector": "education"
+      },
+      {
+        "id": "harbour-hotel",
+        "title": "The Harbour Hotel courtyard",
+        "href": "/work/harbour-hotel/",
+        "image": "courtyard",
+        "sector": "hospitality"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "projectCount": "{n} projects",
+      "projectCountOne": "{n} project"
+    }
+  }
+}

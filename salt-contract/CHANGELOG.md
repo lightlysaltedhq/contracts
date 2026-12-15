@@ -69,6 +69,90 @@ new bundle.
   switch-off output, is unchanged. The fixtures gate checks the sector page's summary, picture and
   case studies against the case, and the aside's sector link against `sectorHref`.
 
+### Collection filter, card styles, card line and photo fallbacks
+
+**Semver call: MINOR, for ID-4468.** Every addition is optional and off, or at today's value, by
+default, so under `RELEASE-POLICY.md` section 1 no implementation that conformed to 3.1.0 stops
+conforming on the content it had: a showcase that never sets the new fields, and a site that never
+switches related case studies on, emit and draw exactly what they did, and no existing fixture's
+input or expected HTML changes. Each piece by section 2: five new optional fields with defaults
+(MINOR); new optional data attributes `data-card-style`, `data-filter`, `data-filtered`,
+`data-terms` and `data-term` (MINOR); new classes `salt-filter` and `salt-filter__button` (MINOR);
+stylesheet rules that match only the new attributes and classes (MINOR); a new view prop on the
+shared card (`terms`, a list, empty unless a filter is drawn) and new showcase props (MINOR); and
+new fixtures for the new features (MINOR). Two rows read stricter, recorded here for the release
+owner to confirm at release, as the sectors entry above records its own. *Element order* makes any
+change MAJOR: the showcase gains the filter's group and status between the intro and the list, and
+the case-study view gains the related list after the article, but no element 3.1.0 drew moves, and
+the new ones are drawn only under the new settings. And the showcase's `script` moves from `none` to
+`progressive`, which only a drawn filter uses.
+
+What changes for a conforming implementation, so the call can be checked. Seven cases are new, all
+in files every implementation runs: `collection-showcase/grid-case-studies-filter-caption`,
+`grid-services-outline-fallback`, `grid-sectors-count-caption`, `list-case-studies-line-services`,
+`grid-case-studies-outline-no-line-inverse`, and `case-study/related-shared-sector` and
+`related-mixed`. A case study item in a fixture may now carry `sector`, `services` and `protected`
+(README, "Fixtures"), which an adapter passes on. `normalise.mjs` lists `salt-filter` among its
+flex containers, which changes nothing for markup without it. The stylesheet pin changes:
+`styles/salt.css` gains the rules below, so an implementation that takes this release copies the
+new bundle.
+
+#### Added
+
+- **Card style** (`contract/fields/collection-showcase.json`, `cardStyle`): standard (the default,
+  today's framed card, which writes nothing), caption (no frame, a 4:3 photograph, then the name)
+  and outline (a plain card on the band, the photograph across its top, a pale tile where there is
+  none), written on the list as `data-card-style`. The owner's choice of 15/12/2026: caption for case
+  studies and sectors, outline for services. Hover and focus take the band's own roles, never the
+  brand: the title's underline and the arrow fading in for caption, the edge turning to the band's
+  control line (`--salt-section-boundary`) for outline, so both stay legible on an inverse band.
+  The photograph's zoom and every fade run only under `prefers-reduced-motion: no-preference`.
+- **The filter** (`filter`: none, sectors, services; case studies in the grid or list layout), by the
+  owner's decisions of 15/12/2026, chosen on SEO grounds. One page: with a filter on, every case
+  study the query selects is drawn and the count is not applied. Buttons (`div.salt-filter`, drawn
+  `hidden` with `role="group"`, and an empty `p.salt-sr-only` status) filter in place; without the
+  script every card shows and no button does. The markup's `script` states the behaviour each
+  platform's script owes: the chosen term in `?show=`, `aria-pressed`, the `hidden` items,
+  `data-filtered` on the root, the list fading out over 160ms and the shown cards rising in 35ms
+  apart, staggering only those in the viewport, and a cut under reduced motion. The server never
+  draws a chosen state. The script stays small, is deferred, and loads only where a filter is drawn.
+  Routing stays each platform's (SC-003): a case-study index drawn as a filtered showcase redirects
+  its paginated addresses (`/page/N/`) to the index. On All each card's line is its term; over a
+  caption card's photograph it is a badge, the surface's ink on the surface, and it fades once a
+  term is chosen.
+- **The case study's card line** (`cardLine`: client, the default and today's line; sectors;
+  services; none). With a filter on, the line is always the filter's own.
+- **A sector's project count** (`showCount`, off by default): the number of published case studies
+  whose `sectorRecord` is the sector, derived when drawn and never stored (the owner's ruling of
+  15/12/2026 on sectors), as the card's line (`labels.projectCount`, `labels.projectCountOne`); none
+  for a sector with no case study.
+- **The image fallback** (`imageFallback`, off by default): a service or sector with no featured
+  image shows, on its card only, the featured image of its first published, unprotected case study,
+  in the case studies' stored order. The record and its share image are untouched.
+- **Related case studies** (`contract/markup/case-study.json`, `related`): up to three other
+  published case studies sharing the sector or a service, after the article, in the service page's
+  related list, drawn only while the site sets `site.caseStudy.related` (off by default). When every
+  one shares the case study's sector the heading names it once (`labels.relatedSector`, with
+  `{sector}`) and no card carries a line; otherwise `labels.related` and each card's client.
+- Styles (`styles/blocks.css`, `styles/primitives.css`, `styles/views.css`): the two card styles, the
+  filter's buttons and badge, the focus ring on a filter button (in both of the ring's lists), and the
+  related list's measure on the case-study view. The token layer adds `--duration-slow`,
+  `--opacity-invisible` and `--opacity-opaque`, all from design-foundations.
+- Gates: the fixtures gate checks each new case against its input (every case study drawn while a
+  filter is on, each card's line, terms and borrowed image, the buttons, the project count and the
+  related heading and lines), each check proved able to fail.
+
+#### Not in this release
+
+- A caption style for the features section (a numbered, frameless card), which is a features field, not
+  a showcase's.
+- A brand-coloured hover. The brand as text is proved on no tone, and a link role derived to meet
+  the text obligation is BD-028's; core emits none, so hover is told without colour.
+- A fixture for a chosen filter. It is a state only the script reaches, and the runner's client
+  states are the chrome's alone (`CLIENT_STATES`); adding one would turn every implementation
+  without a post-hydration check red, which section 2's *Fixtures* row makes MAJOR. The markup's
+  `script` states the chosen state exactly instead.
+
 ## 3.1.0 (01/12/2026)
 
 **Semver call: MINOR, for ID-4144.** The release owner ruled on 01/12/2026 (D1 = A) that an

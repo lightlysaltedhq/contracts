@@ -901,7 +901,7 @@ test('sc-034: the case-study image is drawn between the challenge and the soluti
   }, /fixtures\/case-study\/full\.html: .*<div\.salt-case-study-view__flow-media> where the markup has gallery \(section\)/)
   // The removed aside markup is refused.
   expectFail(['case-study'], (io) => io.html('case-study/full.html', '<article class="salt-case-study-view">', '<article class="salt-case-study-view" data-media="aside" data-aside-rows="4">'), /<article\.salt-case-study-view> carries data-media, which the markup does not declare/)
-  expectFail(['case-study'], (io) => io.json('case-study/full.json', (d) => { d.site.caseStudy = { media: 'aside' } }), /site\.caseStudy is \{ header, headerTone, headerToneDark \}/)
+  expectFail(['case-study'], (io) => io.json('case-study/full.json', (d) => { d.site.caseStudy = { media: 'aside' } }), /site\.caseStudy is \{ header, headerTone, headerToneDark, related \}/)
 })
 test('sc-036: the story images take the story slot, and a gallery frame a column of its grid, with or without the aside', () => {
   // The old content slot, and the story slot on a gallery frame, are refused.
@@ -1476,4 +1476,34 @@ test('sectors ruling: the sector page draws its summary, picture and case studie
   expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { delete d.document.featuredImage }), /sector\/full\.html: media is drawn, but the markup draws it only when the featured image resolves/)
   expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { d.document.caseStudies = [] }), /sector\/full\.html: case-studies is drawn, but the markup draws it only when a published case study's sectorRecord is this sector/)
   expectFail(['sector'], (io) => io.json('sector/minimal.json', (d) => { d.document.summary = 'Shops and showrooms.' }), /sector\/minimal\.html: summary is not drawn, but summary is set/)
+})
+test('ID-4468: the showcase draws its filter, card style, line, count and borrowed image as the case gives them', () => {
+  const FILTER = 'collection-showcase/grid-case-studies-filter-caption'
+  // With a filter on every case study is drawn, whatever the count.
+  expectFail(['collection-showcase'], (io) => {
+    const t = io.read(`${FILTER}.html`)
+    const start = t.lastIndexOf('        <li data-terms=""')
+    io.write(`fixtures/${FILTER}.html`, t.slice(0, start) + t.slice(t.indexOf('        </li>\n', start) + '        </li>\n'.length))
+  }, /grid-case-studies-filter-caption\.html: 3 card\(s\) drawn; with a filter on every case study the query selects is drawn, 4 here/)
+  // The line is the filter's term, whatever cardLine holds, and each item carries its terms.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<p class="salt-showcase__meta">Hospitality</p>', '<p class="salt-showcase__meta">Harbour Hotels</p>'), /card 2's line reads "Harbour Hotels"; the case gives "Hospitality"/)
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<li data-terms="hospitality">', '<li data-terms="education">'), /card 2's data-terms is "education"; the case gives "hospitality"/)
+  // A term no card carries has no button; with fewer than two terms there is no filter at all.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'data-term="hospitality">Hospitality<', 'data-term="healthcare">Healthcare<'), /filter button 3 is "Healthcare" \(data-term "healthcare", aria-pressed false\); the case gives "Hospitality" \("hospitality"\)/)
+  expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.collections['case-studies'][1].sector = 'education' }), /grid-case-studies-filter-caption\.html: .*(data-filter|filter button|data-terms)/)
+  // The group is drawn hidden; the card style is written only for caption and outline.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'aria-label="Filter projects by sector" hidden>', 'aria-label="Filter projects by sector">'), /<div\.salt-filter> lacks hidden/)
+  expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.values.cardStyle = 'standard' }), /data-card-style/)
+  // The project count, and the borrowed image: the first unprotected case study's.
+  expectFail(['collection-showcase'], (io) => io.html('collection-showcase/grid-sectors-count-caption.html', '>1 project<', '>1 projects<'), /card 3's line reads "1 projects"; the case gives "1 project"/)
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/grid-services-outline-fallback.json', (d) => { delete d.collections['case-studies'][0].protected }), /card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows private-meadow's image/)
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/grid-services-outline-fallback.json', (d) => { d.values.imageFallback = false }), /card 2|imageFallback|meadow/)
+  // The line chosen by cardLine, in the services' stored order.
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/list-case-studies-line-services.json', (d) => { d.values.cardLine = 'client' }), /card 1's line reads "Meadow sowing"; the case gives "Hill School"/)
+})
+test('ID-4468: related case studies follow the article only while the site has them on, naming a shared sector once', () => {
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = false }), /related-mixed\.json: document\.related is given, but the site has related case studies off/)
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = 'yes' }), /site\.caseStudy is .*related true or false/)
+  expectFail(['case-study'], (io) => io.html('case-study/related-shared-sector.html', '>More Education projects<', '>Related projects<'), /related-shared-sector\.html: the related heading reads "Related projects"; the case gives "More Education projects"/)
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.document.related[1].sector = 'Education' }), /related-mixed\.html: the related heading reads "Related projects"; the case gives "More Education projects"/)
 })

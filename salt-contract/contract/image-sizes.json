@@ -283,6 +283,13 @@
       "when": "the sector's featured image"
     },
     {
+      "markup": "case-study",
+      "image": ".salt-related__list .salt-showcase__media img",
+      "slot": "card",
+      "band": true,
+      "when": "a related case study's card: the view's .salt-grid, three columns, in the full band, as the service page's related cards"
+    },
+    {
       "markup": "sector",
       "image": ".salt-related__list .salt-showcase__media img",
       "slot": "card",

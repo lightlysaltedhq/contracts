@@ -242,17 +242,19 @@ function checkSiteAndMedia(c) {
   const h = input.site?.logoHeight
   if (h !== undefined && !(Number.isInteger(h) && h > 0)) fail(`${at}.json: site.logoHeight is the logo's drawn height, a whole number of px`)
   // The case study view's layout, set once by the site rather than stored per case study
-  // (case-study.json): whether its header is a band, with the band's tones. The view has no
+  // (case-study.json): whether its header is a band, with the band's tones, and whether related
+  // case studies are drawn after the article (ID-4468, off by default). The view has no
   // aside, so the site sets nothing about where its images go (SC-034).
   const cs = input.site?.caseStudy
   if (cs !== undefined) {
     const tones = settingsFile.fields.find((f) => f.name === 'tone').options.map((o) => o.value)
     const band = cs?.header === 'band'
-    if (!(isObject(cs) && Object.keys(cs).every((k) => ['header', 'headerTone', 'headerToneDark'].includes(k)) &&
+    if (!(isObject(cs) && Object.keys(cs).every((k) => ['header', 'headerTone', 'headerToneDark', 'related'].includes(k)) &&
+      (cs.related === undefined || typeof cs.related === 'boolean') &&
       ['plain', 'band'].includes(cs.header ?? 'plain') &&
       (band ? tones.includes(cs.headerTone) : cs.headerTone === undefined) &&
       (cs.headerToneDark === undefined || (band && tones.includes(cs.headerToneDark))))) {
-      fail(`${at}.json: site.caseStudy is { header, headerTone, headerToneDark }: header plain or band; and with a band only, its tone and optionally its dark tone, each one of ${tones.join(', ')}`)
+      fail(`${at}.json: site.caseStudy is { header, headerTone, headerToneDark, related }: header plain or band; and with a band only, its tone and optionally its dark tone, each one of ${tones.join(', ')}; related true or false (ID-4468)`)
     }
   }
   // The consent mechanism the site has wired (site-footer.json, SC-030): its boxes, one per WP
@@ -732,7 +734,26 @@ function telHref(shown) {
 const isButton = (c, el) => el.name === 'button'
 const isSpan = (c, el) => el.name === 'span'
 const columnTitled = (c, el) => elementsOf(c.parents.get(el) ?? { children: [] }).some((k) => classesOf(k).includes('salt-footer__title'))
+// The showcase's filter (ID-4468): drawn when filter is sectors or services and the drawn cards
+// carry two or more of its terms. A case study's terms are its sector (its sectorRecord, given as
+// the sector's id) or its services (their ids), each resolved in the case's own collection of that
+// source, in that collection's stored order. null when no filter is drawn.
+function termsOf(c, item, kind) {
+  const ids = kind === 'sectors' ? (typeof item.sector === 'string' ? [item.sector] : []) : arr(item.services)
+  return (c.input.collections?.[kind] ?? []).filter((t) => ids.includes(t.id))
+}
+function showcaseFilter(c) {
+  if (c.sectionId !== 'collection-showcase' || effective(c, 'source') !== 'case-studies') return null
+  const kind = effective(c, 'filter')
+  if (!['sectors', 'services'].includes(kind)) return null
+  const carried = new Set((c.input.collections?.['case-studies'] ?? []).flatMap((item) => termsOf(c, item, kind).map((t) => t.id)))
+  const terms = (c.input.collections?.[kind] ?? []).filter((t) => carried.has(t.id))
+  return terms.length >= 2 ? { kind, terms } : null
+}
 const WHEN = {
+  'collection-showcase:list:data-card-style': (c) => !['standard', undefined].includes(effective(c, 'cardStyle')),
+  'collection-showcase:root:data-filter': (c) => c.sectionId === 'collection-showcase' && showcaseFilter(c) !== null,
+  'collection-showcase:item:data-terms': (c) => c.sectionId === 'collection-showcase' && showcaseFilter(c) !== null,
   // SC-019: the submenu toggle and the theme toggle are a span before script and a button after;
   // each form carries its own attributes.
   'site-header:toggle:type': isButton,
@@ -831,6 +852,9 @@ const VALUE = {
   'gallery:list:data-columns': field('columns'),
   'collection-showcase:root:data-source': field('source'),
   'collection-showcase:list:data-columns': field('columns'),
+  // The card style (ID-4468): standard, the default, writes no attribute.
+  'collection-showcase:list:data-card-style': (c) => { const v = effective(c, 'cardStyle'); return v && v !== 'standard' ? v : undefined },
+  'collection-showcase:root:data-filter': (c) => (showcaseFilter(c) ? effective(c, 'filter') : undefined),
   'carousel:root:data-source': field('source'),
   'search-form:input:value': (c) => c.input.document?.query,
   // An untitled column's list takes the footer navigation's name.
@@ -1239,6 +1263,90 @@ function checkMarkup(c) {
         const want = img && record && imageTable ? sourcesOf(imageTable, record, attr(img, 'sizes') ?? '').src : null
         if (imageTable && (!img || attr(img, 'src') !== want)) fail(`${at}.html: the case study's ${role} draws ${img ? attr(img, 'src') : 'no img'}; it draws the media item ${JSON.stringify(id)} (case-study.json, SC-034)`)
       }
+    }
+  }
+
+  // The showcase's card work (ID-4468): with a case-studies or sectors or services source in a card
+  // layout, each drawn card is its collection item in order, and its line, terms and image follow
+  // the section's choices. Every item is drawn while a filter is on (count is not applied).
+  if (c.sectionId === 'collection-showcase' && ['grid', 'list', 'featured'].includes(effective(c, 'layout'))) {
+    const source = effective(c, 'source')
+    const items = c.input.collections?.[source] ?? []
+    const list = every().find((e) => e.name === 'ul' && classesOf(e).includes('salt-showcase'))
+    const lis = list ? elementsOf(list) : []
+    const filter = showcaseFilter(c)
+    const labels = c.input.site?.labels ?? {}
+    const caseStudies = (c.input.collections?.['case-studies'] ?? []).filter((cs) => cs.protected !== true)
+    if (filter && lis.length !== items.length) fail(`${at}.html: ${lis.length} card(s) drawn; with a filter on every case study the query selects is drawn, ${items.length} here (collection-showcase.json, count is not applied)`)
+    lis.forEach((li, k) => {
+      const item = items[k]
+      if (!item) return
+      const card = elementsOf(li)[0] ?? { children: [] }
+      const parts = elementsOf(card)
+      const metas = parts.filter((e) => classesOf(e).includes('salt-showcase__meta'))
+      const line = metas.length ? textOf(metas[0]) : null
+      let want
+      if (source === 'case-studies') {
+        const kind = filter ? filter.kind : effective(c, 'cardLine')
+        if (kind === 'client' || kind === undefined) want = typeof item.meta === 'string' ? item.meta : null
+        else if (kind === 'none') want = null
+        else want = termsOf(c, item, kind).map((t) => t.title).join(', ') || null
+        const terms = filter ? termsOf(c, item, filter.kind).map((t) => t.id).join(' ') : undefined
+        if (attr(li, 'data-terms') !== terms) fail(`${at}.html: card ${k + 1}'s data-terms is ${JSON.stringify(attr(li, 'data-terms'))}; the case gives ${JSON.stringify(terms)} (its ${filter?.kind ?? 'terms'}, only while the filter is drawn)`)
+      } else if (source === 'sectors' && effective(c, 'showCount') === true) {
+        const n = caseStudies.filter((cs) => cs.sector === item.id).length
+        const label = n === 1 ? labels.projectCountOne : labels.projectCount
+        want = n > 0 && typeof label === 'string' ? label.replace('{n}', String(n)) : n > 0 ? line : null
+      } else want = line
+      if (line !== want) fail(`${at}.html: card ${k + 1}'s line reads ${JSON.stringify(line)}; the case gives ${JSON.stringify(want)} (collection-showcase.json: cardLine, the filter's terms, or a sector's project count)`)
+      // The image fallback: a service or sector with no image of its own borrows the first published,
+      // unprotected case study's that points at it, in the case studies' stored order.
+      // With the fallback off, or an image of its own, a card draws its own image or none.
+      if (['services', 'sectors'].includes(source) && !isImage(c, item.image)) {
+        const on = effective(c, 'imageFallback') === true
+        const from = on ? caseStudies.find((cs) => isImage(c, cs.image) && (source === 'sectors' ? cs.sector === item.id : arr(cs.services).includes(item.id))) : undefined
+        const img = descendants(card).find((e) => e.name === 'img')
+        const record = from ? c.input.media[from.image] : null
+        const wantSrc = img && record && imageTable ? sourcesOf(imageTable, record, attr(img, 'sizes') ?? '').src : null
+        if (from ? !img || (imageTable && attr(img, 'src') !== wantSrc) || attr(img, 'alt') !== record.alt : img) fail(`${at}.html: card ${k + 1} ${img ? `draws ${attr(img, 'src')}` : 'draws no image'}; ${from ? `it borrows ${from.id}'s image, the first unprotected case study pointing at it` : on ? 'no unprotected case study pointing at it has an image, so it draws none' : 'it has no image and imageFallback is off, so it draws none'} (collection-showcase.json, imageFallback)`)
+      }
+    })
+    // The filter's buttons: All, then each term some card carries, in the term collection's order.
+    const buttons = every().filter((e) => classesOf(e).includes('salt-filter__button'))
+    const wantButtons = filter ? [['', labels.filterAll], ...filter.terms.map((t) => [t.id, t.title])] : []
+    if (buttons.length !== wantButtons.length) fail(`${at}.html: ${buttons.length} filter button(s) drawn; the case gives ${wantButtons.length} (All, then each term a card carries)`)
+    buttons.forEach((b, k) => {
+      const [term, name] = wantButtons[k] ?? []
+      if (attr(b, 'data-term') !== term || (typeof name === 'string' && textOf(b) !== name) || attr(b, 'aria-pressed') !== String(k === 0)) fail(`${at}.html: filter button ${k + 1} is "${textOf(b)}" (data-term ${JSON.stringify(attr(b, 'data-term'))}, aria-pressed ${attr(b, 'aria-pressed')}); the case gives "${name}" (${JSON.stringify(term)}), pressed only on All`)
+    })
+    const group = every().find((e) => classesOf(e).includes('salt-filter'))
+    const wantGroup = filter ? labels[filter.kind === 'sectors' ? 'filterSectors' : 'filterServices'] : undefined
+    if (group && typeof wantGroup === 'string' && attr(group, 'aria-label') !== wantGroup) fail(`${at}.html: the filter is named "${attr(group, 'aria-label')}"; the case gives "${wantGroup}"`)
+    const status = every().find((e) => attr(e, 'role') === 'status' && classesOf(e).includes('salt-sr-only'))
+    if (status && textOf(status) !== '') fail(`${at}.html: the filter's status is drawn empty; only the script writes it`)
+  }
+  // Related case studies after the article (ID-4468): drawn only while the site has them on, each
+  // card a related case study in order, up to three; when every one shares this case study's sector
+  // the heading names it once (labels.relatedSector) and no card carries a line.
+  if (caseStudy) {
+    const on = c.input.site?.caseStudy?.related === true
+    const related = (caseStudy.related ?? []).slice(0, 3)
+    const section = every().find((e) => e.name === 'section' && classesOf(e).includes('salt-related'))
+    if (!on && (caseStudy.related ?? []).length) fail(`${at}.json: document.related is given, but the site has related case studies off`)
+    if ((on && related.length > 0) !== Boolean(section)) fail(`${at}.html: the related case studies are ${section ? '' : 'not '}drawn; they are drawn exactly when site.caseStudy.related is on and another case study shares the sector or a service`)
+    if (section) {
+      const shared = filledText(caseStudy.sector) && related.every((r) => r.sector === caseStudy.sector)
+      const labels = c.input.site?.labels ?? {}
+      const heading = elementsOf(section).find((e) => e.name === 'h2')
+      const want = shared ? labels.relatedSector?.replace('{sector}', caseStudy.sector) : labels.related
+      if (typeof want === 'string' && textOf(heading ?? { children: [] }) !== want) fail(`${at}.html: the related heading reads "${heading ? textOf(heading) : ''}"; the case gives "${want}" (${shared ? 'every card shares the sector' : 'not every card shares the sector'})`)
+      const cards = descendants(section).filter((e) => classesOf(e).includes('salt-card'))
+      if (cards.length !== related.length) fail(`${at}.html: ${cards.length} related card(s) drawn; the case gives ${related.length} (at most three)`)
+      cards.forEach((card, k) => {
+        const meta = elementsOf(card).find((e) => classesOf(e).includes('salt-showcase__meta'))
+        const wantMeta = shared ? null : related[k]?.meta ?? null
+        if ((meta ? textOf(meta) : null) !== wantMeta) fail(`${at}.html: related card ${k + 1}'s line reads ${JSON.stringify(meta ? textOf(meta) : null)}; ${shared ? 'every card shares the sector, which the heading names, so no card carries a line' : `the case gives ${JSON.stringify(wantMeta)}`}`)
+      })
     }
   }
 

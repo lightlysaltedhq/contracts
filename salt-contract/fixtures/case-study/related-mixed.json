@@ -1,0 +1,56 @@
+{
+  "$comment": "Related case studies on (site.caseStudy.related, ID-4468): the village green shares only a service (meadow sowing), not the sector, so the heading is labels.related and each card carries its client as its line, as a case study's card does by default.",
+  "view": "case-study",
+  "summary": "A case study with two related case studies, one sharing its sector and one only a service: the general heading, and each card's client as its line.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/work/school-meadow/"
+  },
+  "site": {
+    "arrow": "→",
+    "caseStudy": {
+      "related": true
+    },
+    "labels": {
+      "results": "The project in numbers",
+      "challenge": "The challenge",
+      "solution": "What we did",
+      "gallery": "Gallery",
+      "liveSite": "Visit the site",
+      "services": "Services delivered",
+      "details": "Project details",
+      "client": "Client",
+      "sector": "Sector",
+      "related": "Related projects",
+      "relatedSector": "More {sector} projects"
+    }
+  },
+  "document": {
+    "title": "A meadow for the school",
+    "sector": "Education",
+    "challenge": "<p>The school wanted a margin of its sports field the pupils could survey each summer.</p>",
+    "services": [
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ],
+    "related": [
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "meta": "Orchard Primary",
+        "sector": "Education"
+      },
+      {
+        "id": "village-green",
+        "title": "The village green",
+        "href": "/work/village-green/",
+        "meta": "Ashby Parish Council",
+        "sector": "Community"
+      }
+    ]
+  }
+}

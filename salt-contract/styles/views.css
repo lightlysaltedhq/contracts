@@ -243,6 +243,13 @@ main > a {
   inline-size: min(100% - 2 * var(--space-gutter), var(--container-5xl));
 }
 
+/* A case study's related cards (ID-4468) follow its article in main, centred at the same measure. */
+.salt-case-study-view ~ .salt-related {
+  box-sizing: border-box;
+  inline-size: min(100% - 2 * var(--space-gutter), var(--container-5xl));
+  margin-inline: auto;
+}
+
 .salt-post__header,
 .salt-service__header,
 .salt-sector__header {

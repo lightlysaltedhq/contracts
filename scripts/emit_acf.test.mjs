@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { isFilled, loadContract, siblingValue } from '../salt-contract/emit/_contract.mjs'
+import { DEFAULT_SOURCES, isFilled, loadContract, siblingValue, withinSources } from '../salt-contract/emit/_contract.mjs'
 import { toPayloadBlocks } from '../salt-contract/emit/payload.mjs'
 import { acfSlugRegistry, acfSnapshot, checkAcfSnapshot, conditionalLogic, toAcfFieldGroups } from '../salt-contract/emit/acf.mjs'
 
@@ -407,7 +407,10 @@ test('R6: no field loses its provenance or its condition on the way into the sna
     }
   }
   for (const l of snap) {
-    const { fields, settings } = { fields: contract.fields[l.name].fields, settings: l.sub_fields.find((f) => f.name === 'settings') }
+    // The fields the plan keeps for the snapshot's sources: one shown only for a source the snapshot
+    // leaves out (a sector's project count) is left out with it, as planSections leaves it out.
+    const kept = withinSources(contract.fields[l.name].fields, new Set(DEFAULT_SOURCES))
+    const { fields, settings } = { fields: kept, settings: l.sub_fields.find((f) => f.name === 'settings') }
     walk(fields, l.sub_fields, l.name)
     if (settings) walk(contract.settings.filter((d) => settings.sub_fields.some((f) => f.name === d.name)), settings.sub_fields, `${l.name}.settings`)
   }

@@ -87,6 +87,8 @@
         { "name": "--color-shadow-sm", "meaning": "The smallest shadow's colour, which --shadow-sm's value references; emitted while the shadows dial is set, since no stylesheet reads it directly.", "source": "design-foundations", "ref": "vocabulary.json color.shadow.sm", "requiredBy": ["shadows"] },
         { "name": "--color-shadow-md", "meaning": "The mid shadow's colour, which --shadow-md's value references.", "source": "design-foundations", "ref": "vocabulary.json color.shadow.md", "requiredBy": ["shadows"] },
         { "name": "--color-shadow-lg", "meaning": "The largest shadow's colour, which the shadow family requires (scale-shape.json shadow requiresTokens).", "source": "design-foundations", "ref": "vocabulary.json color.shadow.lg", "requiredBy": ["shadows"] },
+        { "name": "--opacity-invisible", "meaning": "A caption card's arrow at rest, and a filter's badge once a term is chosen.", "source": "design-foundations", "ref": "scale-shape.json opacity invisible" },
+        { "name": "--opacity-opaque", "meaning": "A caption card's arrow on hover and focus.", "source": "design-foundations", "ref": "scale-shape.json opacity opaque" },
         { "name": "--opacity-medium", "meaning": "A carousel control at the end of its track.", "source": "design-foundations", "ref": "scale-shape.json opacity medium" },
         { "name": "--opacity-heavy", "meaning": "A disabled button.", "source": "design-foundations", "ref": "scale-shape.json opacity heavy" },
         { "name": "--scrim-subtle", "meaning": "The subtle scrim's alpha, which sections.css sets from the scrim's data-strength.", "source": "salt" },
@@ -100,8 +102,9 @@
       "id": "motion",
       "what": "Timing for the little motion there is, all of it behind prefers-reduced-motion: no-preference.",
       "tokens": [
-        { "name": "--duration-moderate", "meaning": "The menu icon's morph.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
-        { "name": "--ease-in-out", "meaning": "The menu icon's morph curve.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
+        { "name": "--duration-moderate", "meaning": "The menu icon's morph, and a showcase card's and filter badge's fades.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
+        { "name": "--duration-slow", "meaning": "A caption card's photograph zooming on hover.", "source": "design-foundations", "ref": "scale-shape.json duration slow", "optional": true },
+        { "name": "--ease-in-out", "meaning": "The curve of that motion: the menu icon's morph and the showcase's fades and zoom.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
       ]
     },
     {

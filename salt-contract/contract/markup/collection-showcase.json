@@ -20,6 +20,17 @@
           "team",
           "sectors"
         ]
+      },
+      "data-filter": {
+        "enum": [
+          "sectors",
+          "services"
+        ],
+        "when": "the filter is drawn"
+      },
+      "data-filtered": {
+        "value": "",
+        "when": "a term is chosen: set and cleared by the script, never drawn by the server"
       }
     }
   },
@@ -51,6 +62,59 @@
       "when": "intro is set"
     },
     {
+      "role": "filter",
+      "element": "div",
+      "classes": [
+        "salt-filter"
+      ],
+      "attributes": {
+        "role": "group",
+        "aria-label": "from:labels.filterSectors or labels.filterServices",
+        "hidden": ""
+      },
+      "optional": true,
+      "when": "the filter is drawn: filter is sectors or services and the cards carry two or more of its terms",
+      "children": [
+        {
+          "role": "filter-button",
+          "element": "button",
+          "classes": [
+            "salt-filter__button"
+          ],
+          "attributes": {
+            "type": "button",
+            "aria-pressed": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "note": "true on All and false on every term, as drawn; the script moves it."
+            },
+            "data-term": "from:term.slug, empty on All"
+          },
+          "text": "from:labels.filterAll, then each term's name",
+          "repeat": {
+            "from": "All, then each term the cards carry, in the term collection's stored order",
+            "min": 3
+          }
+        }
+      ],
+      "note": "Drawn hidden: every button needs the script, which removes hidden when it starts. Without it the group stays hidden and every card shows. The terms are only those some drawn card carries."
+    },
+    {
+      "role": "filter-status",
+      "element": "p",
+      "classes": [
+        "salt-sr-only"
+      ],
+      "attributes": {
+        "role": "status"
+      },
+      "optional": true,
+      "when": "the filter is drawn: filter is sectors or services and the cards carry two or more of its terms",
+      "note": "Empty as drawn, so the live region exists before it speaks; the script writes labels.filterShowing or labels.filterShowingOne into it after each choice."
+    },
+    {
       "role": "list",
       "element": "ul",
       "classes": [
@@ -73,6 +137,13 @@
             "4"
           ],
           "when": "not list"
+        },
+        "data-card-style": {
+          "enum": [
+            "caption",
+            "outline"
+          ],
+          "when": "card style is caption or outline"
         }
       },
       "children": [
@@ -83,6 +154,10 @@
             "data-featured": {
               "value": "true",
               "when": "featured layout, first item"
+            },
+            "data-terms": {
+              "value": "from:the card's term slugs, space-separated",
+              "when": "the filter is drawn"
             }
           },
           "repeat": {
@@ -93,7 +168,7 @@
             {
               "role": "card",
               "component": "card",
-              "note": "Quote style for testimonials, generic otherwise; the featured case study's lead card carries results."
+              "note": "Quote style for testimonials, generic otherwise; the featured case study's lead card carries results. A case study's meta line is cardLine's: the client (the default, as before), its sector's name, its services' names joined by a comma and a space, or none; with the filter drawn it is the filter's own (the sector, or the services) whatever cardLine holds. A sector card with showCount on takes as its meta line its project count, labels.projectCount or, for one, labels.projectCountOne, with {n} the number of published case studies whose sectorRecord is the sector, derived when drawn and never stored; with none, no line. With imageFallback on, a service or sector with no featured image takes, for its card only, the featured image of the first published case study that is not password-protected and points at it (its services, or its sectorRecord), in the case studies' stored order."
             }
           ]
         }
@@ -450,10 +525,53 @@
         "true"
       ],
       "when": "featured, first item"
+    },
+    {
+      "name": "data-filter",
+      "on": "root",
+      "values": [
+        "sectors",
+        "services"
+      ],
+      "when": "the filter is drawn"
+    },
+    {
+      "name": "data-filtered",
+      "on": "root",
+      "values": [
+        ""
+      ],
+      "when": "a term is chosen: the script's, never drawn"
+    },
+    {
+      "name": "data-card-style",
+      "on": "list",
+      "values": [
+        "caption",
+        "outline"
+      ],
+      "when": "card style is caption or outline"
+    },
+    {
+      "name": "data-terms",
+      "on": "item",
+      "values": [
+        "the card's term slugs"
+      ],
+      "when": "the filter is drawn"
+    },
+    {
+      "name": "data-term",
+      "on": "filter-button",
+      "values": [
+        "a term's slug, or empty for All"
+      ]
     }
   ],
   "script": {
-    "kind": "none"
+    "kind": "progressive",
+    "withoutScript": "Every card, and no filter: the group stays hidden.",
+    "withScript": "With the filter drawn: the script removes hidden from the group and reads ?show= from the address. Choosing a term sets aria-pressed true on its button and false on the rest, hides each item whose data-terms lacks the term (the hidden attribute), sets data-filtered on the root, writes the status, and writes ?show=<slug> into the address with history.replaceState; choosing All clears all three. A ?show= naming no drawn term is read as All. The swap fades the list out over 160ms, then the shown items rise into place one after another, 35ms apart, counting only items in the viewport (the rest rise with the last of them); a choice made during the fade replaces it. Under prefers-reduced-motion: reduce the swap is a cut, with no fade and no rise. The first read of ?show= on load is applied at once, with no motion and no status."
   },
   "uses": [
     "section",
@@ -489,6 +607,22 @@
     {
       "topic": "ruling",
       "text": "Order (SC-023): a query in its automatic mode and default order draws the items in the collection's stored order, for team as for every other source. The contract names no sort. A fixture's collections give each source already in that order, and an adapter passes the items through as given, never sorting them; how an implementation orders a collection on a real site is its own."
+    },
+    {
+      "topic": "ruling",
+      "text": "The filter (owner's decisions of 15/12/2026, chosen on SEO grounds): one page, every case study the query selects in the HTML (count is not applied while a filter is on), and buttons that filter in place. The chosen term lives in ?show=, never in a path or a sector's own query name, so no filtered address competes with a sector page; the page's canonical address carries no ?show=. A filtered state is never drawn by the server: a page asked for with ?show= is drawn as All and the script applies it."
+    },
+    {
+      "topic": "ruling",
+      "text": "Routing is each platform's own (SC-003). Where a case-study index draws a filtered showcase, its paginated addresses (WordPress's /page/N/, or the platform's equivalent) redirect permanently to the index, so no second page of a one-page list is ever served."
+    },
+    {
+      "topic": "ruling",
+      "text": "The badge: on All each card's meta line is the filter's term, and with caption cards over a photo it sits on the photo's corner (blocks.css). Once a term is chosen (data-filtered) every shown card shares it, so the line fades out; with reduced motion it is hidden at once."
+    },
+    {
+      "topic": "ruling",
+      "text": "The filter's script stays small, is deferred, and loads only on a page where a showcase draws a filter. It sets only hidden, aria-pressed, data-filtered, the status text and the address, and animates with the Web Animations API (opacity and transform only), so no style attribute is written (section#no-inline-style)."
     }
   ],
   "platforms": {
@@ -506,7 +640,8 @@
         }
       ],
       "owes": [
-        "data-block collection-showcase."
+        "data-block collection-showcase.",
+        "The card style, filter, card line, project count and image fallback fields; the filter as a small client script over the server-rendered list."
       ]
     },
     "wordpress": {
@@ -594,7 +729,8 @@
         "Drop Tailwind utility classes from the markup; the shared stylesheets style the salt-* classes.",
         "One section in place of services, work, team, testimonials and blog_teaser; ul/li in every layout; a flat featured list; the accordion and index layouts.",
         "Write the accordion layout's group name showcase-<section index> on each details only, never on div.salt-accordion, with the index counted from 0 (plan.index).",
-        "The index layout as the tree gives it: the ungrouped index is one ul.salt-showcase__index with no group wrapper or heading."
+        "The index layout as the tree gives it: the ungrouped index is one ul.salt-showcase__index with no group wrapper or heading.",
+        "The card style, filter, card line, project count and image fallback fields, with the one-page query and the /page/N/ redirect while a filter is on."
       ]
     }
   }

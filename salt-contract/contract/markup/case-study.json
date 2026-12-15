@@ -430,6 +430,60 @@
           ]
         }
       ]
+    },
+    {
+      "role": "related",
+      "element": "section",
+      "classes": [
+        "salt-related"
+      ],
+      "attributes": {
+        "aria-labelledby": "case-study__related-heading"
+      },
+      "optional": true,
+      "when": "the site has related case studies on (site.caseStudy.related) and another published case study shares this one's sector or a service",
+      "children": [
+        {
+          "role": "related-heading",
+          "element": "h2",
+          "attributes": {
+            "id": "case-study__related-heading"
+          },
+          "text": "from:labels.relatedSector with {sector} the sector's name when every card shares this case study's sector, labels.related otherwise"
+        },
+        {
+          "role": "related-list",
+          "element": "ul",
+          "classes": [
+            "salt-grid",
+            "salt-showcase",
+            "salt-related__list"
+          ],
+          "attributes": {
+            "role": "list",
+            "data-layout": "grid"
+          },
+          "children": [
+            {
+              "role": "related-item",
+              "element": "li",
+              "repeat": {
+                "from": "related",
+                "min": 1,
+                "max": 3
+              },
+              "children": [
+                {
+                  "role": "related-card",
+                  "component": "card",
+                  "note": "Generic style, title at h3; a case study's card as contract/collections/case-studies.json maps it, never the priority image. Its meta line is the client, except when every card shares this case study's sector: the heading names the sector once and no card carries a line."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Up to three other published case studies that share this one's sector or at least one of its services (the owner's request of 15/12/2026), in the case studies' stored order, after the article and outside it, so the story's grid is unchanged."
     }
   ],
   "variants": [
@@ -547,7 +601,8 @@
     "stat",
     "media",
     "rich-text-body",
-    "button"
+    "button",
+    "card"
   ],
   "ruleRefs": [
     "section#landmarks",
@@ -601,6 +656,10 @@
     {
       "topic": "ruling",
       "text": "The header, the story and the aside (SC-036). The article's first row is the header: the back link, the title and the summary, across the width the story and the aside span below it. Then the story column holds the hero image, the challenge, the case-study image, the solution, the results, the gallery and the live-site link; the aside holds the project details, then the client, the sector and the delivered services, each only when it has a value, a service a link only to its own public page. The aside starts beside the story, never beside the title. Nothing appears in both: the header draws no client line, results or details, and no service cards are drawn. From 64rem the aside sits to the story's right, and the header puts the back link on its own line above the title, on its left edge, with the title and the summary side by side below it; with no back link no line is kept for it. Narrower, the aside follows the story and the header's lines stack, the hero reading as the header's last line, inside a band's tone. The story is capped at --container-2xl in either case, and the aside is --container-2xs."
+    },
+    {
+      "topic": "ruling",
+      "text": "Related case studies are the site's to switch on (site.caseStudy.related, off by default, set once as the header is), so a site that conformed before draws nothing new. When every related card shares this case study's sector the heading names it once (labels.relatedSector, such as \"More {sector} projects\") and the cards carry no line, in place of a \"Same sector\" line on each card."
     }
   ],
   "platforms": {
