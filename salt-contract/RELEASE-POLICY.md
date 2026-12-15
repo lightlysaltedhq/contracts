@@ -17,16 +17,25 @@ The test for every change below is the same: could an implementation that confor
 | Field choices | Removing or renaming a choice value; changing the default | New choice appended | Choice label text |
 | Field limits (length, count, ranges) | Tightening a limit; adding a limit that did not exist | Loosening a limit | None |
 | Field targets (`target`) | None | Adding or removing a target; turning a limit into one | Changing a target's numbers |
-| Element order in markup | Any change | None | None |
+| Element order in markup | Any change but an opt-in addition (below) | A new element drawn only by an opt-in addition | None |
 | Classes (`salt-*` vocabulary) | Rename or removal of a class; moving a class to another element | New class | None |
-| Data attributes | Rename, removal, or a changed value vocabulary | New optional attribute | None |
+| Data attributes | Rename, removal, or a changed value vocabulary (a value renamed or removed, or a new value an input valid against the previous release can produce) | New optional attribute; a new value drawn only by an opt-in addition | None |
+| Script (`script` in `contract/markup/`) | Any change to `kind`, but an opt-in addition's | `kind` moving from `none` to `progressive` where the script acts only on what an opt-in addition draws | Wording of `withoutScript` or `withScript` only |
 | Heading rules | Any change to level, element or the rule for choosing it | None | Wording of the rule only |
 | Stylesheets (`styles/*.css`) | Any change that alters rendered output for unchanged markup, or removes a selector or custom property that markup or an implementation uses | New selector or property that unchanged markup does not match | Changes with byte-identical rendered output (comments, formatting, rebuild) |
 | Fixtures | Any change that could turn a conforming implementation red, even with the same shape and counts (Foundations) | New fixture for a new optional feature | A change no previously passing implementation can fail |
 | Extension points, view props, replaced-logic declarations | Rename, removal, retype, or a removed declaration | New optional dial, prop or declaration | Description text |
 | Schema (`schema/field-definition.schema.json`) | Tightening it so a valid field file becomes invalid, or removing a keyword | Loosening it, or a new optional keyword | Description text |
 
-Two rules come straight from the WP policy. Markup structure change is MAJOR, and the fixture diff in the PR is the semver evidence, as the snapshot diff is there (WP policy, FLEET01). Adding an optional argument with a default is MINOR, which is why a new optional view prop is MINOR and a retyped one is MAJOR. Where a change fits two rows, the stricter applies.
+Two rules come straight from the WP policy. Markup structure change is MAJOR, but for an opt-in addition (below), and the fixture diff in the PR is the semver evidence, as the snapshot diff is there (WP policy, FLEET01). Adding an optional argument with a default is MINOR, which is why a new optional view prop is MINOR and a retyped one is MAJOR. Where a change fits two rows, the stricter applies.
+
+An opt-in addition is markup drawn only when an editor chooses something new (the release owner's ruling of 15/12/2026). It is MINOR by section 1's test, because no implementation that conformed before can stop conforming, and it is one only when all three of these hold:
+
+1. Every input valid against the previous release still produces byte-identical expected HTML and markup. No existing fixture's input or expected output changes; the addition brings its own fixtures and edits none.
+2. The addition is drawn only under a new optional field, a new choice appended to a field, or a value of a new optional setting other than its default: something no input valid against the previous release can hold. A new field's default draws nothing new.
+3. No existing element moves, is renamed or is removed, and no existing class, data attribute or attribute value is renamed or removed. The new markup sits beside what was there (between two existing elements, or after the last), and an existing element keeps its place, its classes and its attributes.
+
+A change that fails any of the three is not an opt-in addition, and the rows above govern it as written. The fixture diff is the evidence here as everywhere: existing fixtures unchanged, a new fixture for each addition. The release's `CHANGELOG.md` entry names each opt-in addition and the field, choice or setting that draws it.
 
 Every field's numbers are held by one rule, the limits rule (ID-3968; the founder's rulings of 18/11/2026, and of 19/11/2026 on which numbers stay limits and on the cases below):
 
