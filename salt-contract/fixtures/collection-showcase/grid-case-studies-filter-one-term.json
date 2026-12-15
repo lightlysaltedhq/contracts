@@ -1,0 +1,73 @@
+{
+  "section": "collection-showcase",
+  "$comment": "A filter by sector that is not on (ID-4468, review of #44, F4). Filter is set to sectors in the grid layout, but the case studies the query selects carry only one sector (education; the riverside garden has none), and the filter is on only when they carry two or more of its terms. So no group, no status, no data-filter and no data-terms are drawn, the count of 2 applies, and each card's line is the card line's (its default, the client), not the sector.",
+  "summary": "Case studies in a grid with filter set to sectors but only one sector carried: no filter is drawn, the count of 2 applies and each line is the client.",
+  "values": {
+    "heading": "Our projects",
+    "source": "case-studies",
+    "layout": "grid",
+    "columns": "3",
+    "filter": "sectors",
+    "query": {
+      "mode": "automatic",
+      "count": 2
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "projects"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "meta": "Hill School",
+        "sector": "education",
+        "text": "A sports-field margin sown as a meadow."
+      },
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "meta": "Orchard Primary",
+        "sector": "education",
+        "text": "Twelve heritage apples planted with the year six class."
+      },
+      {
+        "id": "riverside-garden",
+        "title": "A garden by the river",
+        "href": "/work/riverside-garden/",
+        "meta": "Private client",
+        "text": "A private garden with no sector."
+      }
+    ],
+    "sectors": [
+      {
+        "id": "education",
+        "title": "Education",
+        "href": "/sectors/education/"
+      },
+      {
+        "id": "hospitality",
+        "title": "Hospitality",
+        "href": "/sectors/hospitality/"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "filterAll": "All projects",
+      "filterSectors": "Filter projects by sector"
+    }
+  }
+}

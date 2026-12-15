@@ -80,7 +80,7 @@
       "nullable": true,
       "from": "logic",
       "field": "filter",
-      "description": "The filter, when filter is sectors or services and the cards carry two or more of its terms; null otherwise, and then no card carries terms."
+      "description": "The filter, only while it is on: filter is sectors or services, the layout is grid or list, and the case studies the query selects carry two or more of its terms (markup collection-showcase.json, the group's when). null otherwise, and then no card carries terms and the count applies."
     },
     {
       "name": "cards",

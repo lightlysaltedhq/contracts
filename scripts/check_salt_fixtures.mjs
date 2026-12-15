@@ -745,10 +745,11 @@ function megaLayout(c, li) {
   return n <= 2 ? 'cards' : n <= 4 ? 'grid' : 'rows'
 }
 const columnTitled = (c, el) => elementsOf(c.parents.get(el) ?? { children: [] }).some((k) => classesOf(k).includes('salt-footer__title'))
-// The showcase's filter (ID-4468): drawn when filter is sectors or services and the drawn cards
-// carry two or more of its terms. A case study's terms are its sector (its sectorRecord, given as
+// The showcase's filter (ID-4468): on only when filter is sectors or services, the layout is grid
+// or list (a value kept under featured is not on), and the case studies the query selects carry two
+// or more of its terms (review of #44, F4). A case study's terms are its sector (its sectorRecord, given as
 // the sector's id) or its services (their ids), each resolved in the case's own collection of that
-// source, in that collection's stored order. null when no filter is drawn.
+// source, in that collection's stored order. null when the filter is not on.
 function termsOf(c, item, kind) {
   const ids = kind === 'sectors' ? (typeof item.sector === 'string' ? [item.sector] : []) : arr(item.services)
   return (c.input.collections?.[kind] ?? []).filter((t) => ids.includes(t.id))
@@ -756,7 +757,7 @@ function termsOf(c, item, kind) {
 function showcaseFilter(c) {
   if (c.sectionId !== 'collection-showcase' || effective(c, 'source') !== 'case-studies') return null
   const kind = effective(c, 'filter')
-  if (!['sectors', 'services'].includes(kind)) return null
+  if (!['sectors', 'services'].includes(kind) || !['grid', 'list'].includes(effective(c, 'layout'))) return null
   const carried = new Set((c.input.collections?.['case-studies'] ?? []).flatMap((item) => termsOf(c, item, kind).map((t) => t.id)))
   const terms = (c.input.collections?.[kind] ?? []).filter((t) => carried.has(t.id))
   return terms.length >= 2 ? { kind, terms } : null
@@ -1292,7 +1293,9 @@ function checkMarkup(c) {
     const filter = showcaseFilter(c)
     const labels = c.input.site?.labels ?? {}
     const caseStudies = (c.input.collections?.['case-studies'] ?? []).filter((cs) => cs.protected !== true)
-    if (filter && lis.length !== items.length) fail(`${at}.html: ${lis.length} card(s) drawn; with a filter on every case study the query selects is drawn, ${items.length} here (collection-showcase.json, count is not applied)`)
+    if (filter && lis.length !== items.length) fail(`${at}.html: ${lis.length} card(s) drawn; with the filter on every case study the query selects is drawn, ${items.length} here (collection-showcase.json, count is not applied)`)
+    const count = c.values?.query?.count
+    if (!filter && Number.isInteger(count) && lis.length > count) fail(`${at}.html: ${lis.length} card(s) drawn; the filter is not on, so the count applies: at most ${count} (collection-showcase.json, the filter group's when)`)
     lis.forEach((li, k) => {
       const item = items[k]
       if (!item) return

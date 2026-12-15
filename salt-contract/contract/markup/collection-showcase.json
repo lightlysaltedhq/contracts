@@ -26,7 +26,7 @@
           "sectors",
           "services"
         ],
-        "when": "the filter is drawn"
+        "when": "the filter is on (the group's when)"
       },
       "data-filtered": {
         "value": "",
@@ -73,7 +73,7 @@
         "hidden": ""
       },
       "optional": true,
-      "when": "the filter is drawn: filter is sectors or services and the cards carry two or more of its terms",
+      "when": "the filter is on: filter is sectors or services, the layout is grid or list, and the case studies the query selects carry two or more of its terms. Only then is every case study the query selects drawn, count not applied; otherwise count applies and neither the group nor the status is drawn",
       "children": [
         {
           "role": "filter-button",
@@ -111,7 +111,7 @@
         "role": "status"
       },
       "optional": true,
-      "when": "the filter is drawn: filter is sectors or services and the cards carry two or more of its terms",
+      "when": "the filter is on (the group's when)",
       "note": "Empty as drawn, so the live region exists before it speaks; the script writes labels.filterShowing or labels.filterShowingOne into it after each choice."
     },
     {
@@ -157,7 +157,7 @@
             },
             "data-terms": {
               "value": "from:the card's term slugs, space-separated",
-              "when": "the filter is drawn"
+              "when": "the filter is on (the group's when)"
             }
           },
           "repeat": {
@@ -168,7 +168,7 @@
             {
               "role": "card",
               "component": "card",
-              "note": "Quote style for testimonials, generic otherwise; the featured case study's lead card carries results. A case study's meta line is cardLine's: the client (the default, as before), its sector's name, its services' names joined by a comma and a space, or none; with the filter drawn it is the filter's own (the sector, or the services) whatever cardLine holds. A sector card with showCount on takes as its meta line its project count, labels.projectCount or, for one, labels.projectCountOne, with {n} the number of published case studies whose sectorRecord is the sector, derived when drawn and never stored; with none, no line. With imageFallback on, a service or sector with no featured image takes, for its card only, the featured image of the first published case study that is not password-protected and points at it (its services, or its sectorRecord), in the case studies' stored order."
+              "note": "Quote style for testimonials, generic otherwise; the featured case study's lead card carries results. A case study's meta line is cardLine's: the client (the default, as before), its sector's name, its services' names joined by a comma and a space, or none; while the filter is on it is the filter's own (the sector, or the services) whatever cardLine holds. A sector card with showCount on takes as its meta line its project count, labels.projectCount or, for one, labels.projectCountOne, with {n} the number of published case studies whose sectorRecord is the sector, derived when drawn and never stored; with none, no line. With imageFallback on, a service or sector with no featured image takes, for its card only, the featured image of the first published case study that is not password-protected and points at it (its services, or its sectorRecord), in the case studies' stored order."
             }
           ]
         }
@@ -533,7 +533,7 @@
         "sectors",
         "services"
       ],
-      "when": "the filter is drawn"
+      "when": "the filter is on (the group's when)"
     },
     {
       "name": "data-filtered",
@@ -558,7 +558,7 @@
       "values": [
         "the card's term slugs"
       ],
-      "when": "the filter is drawn"
+      "when": "the filter is on (the group's when)"
     },
     {
       "name": "data-term",
@@ -571,7 +571,7 @@
   "script": {
     "kind": "progressive",
     "withoutScript": "Every card, and no filter: the group stays hidden.",
-    "withScript": "With the filter drawn: the script removes hidden from the group and reads ?show= from the address. Choosing a term sets aria-pressed true on its button and false on the rest, hides each item whose data-terms lacks the term (the hidden attribute), sets data-filtered on the root, writes the status, and writes ?show=<slug> into the address with history.replaceState; choosing All clears all three. A ?show= naming no drawn term is read as All. The swap fades the list out over 160ms, then the shown items rise into place one after another, 35ms apart, counting only items in the viewport (the rest rise with the last of them); a choice made during the fade replaces it. Under prefers-reduced-motion: reduce the swap is a cut, with no fade and no rise. The first read of ?show= on load is applied at once, with no motion and no status."
+    "withScript": "With the filter on: the script removes hidden from the group and reads ?show= from the address. Choosing a term sets aria-pressed true on its button and false on the rest, hides each item whose data-terms lacks the term (the hidden attribute), sets data-filtered on the root, writes the status, and writes ?show=<slug> into the address with history.replaceState; choosing All clears all three. A ?show= naming no drawn term is read as All. The swap fades the list out over 160ms, then the shown items rise into place one after another, 35ms apart, counting only items in the viewport (the rest rise with the last of them); a choice made during the fade replaces it. Under prefers-reduced-motion: reduce the swap is a cut, with no fade and no rise. The first read of ?show= on load is applied at once, with no motion and no status."
   },
   "uses": [
     "section",
@@ -610,7 +610,7 @@
     },
     {
       "topic": "ruling",
-      "text": "The filter (owner's decisions of 15/12/2026, chosen on SEO grounds): one page, every case study the query selects in the HTML (count is not applied while a filter is on), and buttons that filter in place. The chosen term lives in ?show=, never in a path or a sector's own query name, so no filtered address competes with a sector page; the page's canonical address carries no ?show=. A filtered state is never drawn by the server: a page asked for with ?show= is drawn as All and the script applies it."
+      "text": "The filter (owner's decisions of 15/12/2026, chosen on SEO grounds): one page, every case study the query selects in the HTML (count is not applied while the filter is on, as the group's when defines it), and buttons that filter in place. The chosen term lives in ?show=, never in a path or a sector's own query name, so no filtered address competes with a sector page; the page's canonical address carries no ?show=. A filtered state is never drawn by the server: a page asked for with ?show= is drawn as All and the script applies it."
     },
     {
       "topic": "ruling",
@@ -730,7 +730,7 @@
         "One section in place of services, work, team, testimonials and blog_teaser; ul/li in every layout; a flat featured list; the accordion and index layouts.",
         "Write the accordion layout's group name showcase-<section index> on each details only, never on div.salt-accordion, with the index counted from 0 (plan.index).",
         "The index layout as the tree gives it: the ungrouped index is one ul.salt-showcase__index with no group wrapper or heading.",
-        "The card style, filter, card line, project count and image fallback fields, with the one-page query and the /page/N/ redirect while a filter is on."
+        "The card style, filter, card line, project count and image fallback fields, with the one-page query and the /page/N/ redirect while the filter is on."
       ]
     }
   }

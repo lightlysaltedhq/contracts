@@ -1548,7 +1548,7 @@ test('ID-4468: the showcase draws its filter, card style, line, count and borrow
     const t = io.read(`${FILTER}.html`)
     const start = t.lastIndexOf('        <li data-terms=""')
     io.write(`fixtures/${FILTER}.html`, t.slice(0, start) + t.slice(t.indexOf('        </li>\n', start) + '        </li>\n'.length))
-  }, /grid-case-studies-filter-caption\.html: 3 card\(s\) drawn; with a filter on every case study the query selects is drawn, 4 here/)
+  }, /grid-case-studies-filter-caption\.html: 3 card\(s\) drawn; with the filter on every case study the query selects is drawn, 4 here/)
   // The line is the filter's term, whatever cardLine holds, and each item carries its terms.
   expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<p class="salt-showcase__meta">Hospitality</p>', '<p class="salt-showcase__meta">Harbour Hotels</p>'), /card 2's line reads "Harbour Hotels"; the case gives "Hospitality"/)
   expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<li data-terms="hospitality">', '<li data-terms="education">'), /card 2's data-terms is "education"; the case gives "hospitality"/)
@@ -1564,6 +1564,17 @@ test('ID-4468: the showcase draws its filter, card style, line, count and borrow
   expectFail(['collection-showcase'], (io) => io.json('collection-showcase/grid-services-outline-fallback.json', (d) => { d.values.imageFallback = false }), /card 2|imageFallback|meadow/)
   // The line chosen by cardLine, in the services' stored order.
   expectFail(['collection-showcase'], (io) => io.json('collection-showcase/list-case-studies-line-services.json', (d) => { d.values.cardLine = 'client' }), /card 1's line reads "Meadow sowing"; the case gives "Hill School"/)
+})
+test('ID-4468: the filter is on only in grid or list with two or more terms carried; otherwise the count applies and nothing is drawn (review of #44, F4)', () => {
+  const ONE = 'collection-showcase/grid-case-studies-filter-one-term'
+  const KEPT = 'collection-showcase/featured-case-studies-filter-kept'
+  // One term carried: not on, so the count applies.
+  expectFail(['collection-showcase'], (io) => io.json(`${ONE}.json`, (d) => { d.values.query.count = 1 }), /grid-case-studies-filter-one-term\.html: 2 card\(s\) drawn; the filter is not on, so the count applies: at most 1/)
+  // A second term carried turns it on: every case study drawn, and the group with it.
+  expectFail(['collection-showcase'], (io) => io.json(`${ONE}.json`, (d) => { d.collections['case-studies'][2].sector = 'hospitality' }), /grid-case-studies-filter-one-term\.html: .*lacks data-filter, which the markup requires when the filter is on/)
+  // A value kept under featured is not on, though two services are carried.
+  expectFail(['collection-showcase'], (io) => io.json(`${KEPT}.json`, (d) => { d.values.query.count = 1 }), /featured-case-studies-filter-kept\.html: 2 card\(s\) drawn; the filter is not on, so the count applies: at most 1/)
+  expectFail(['collection-showcase'], (io) => io.html(`${KEPT}.html`, '<div class="salt-block" data-block="collection-showcase" data-source="case-studies">', '<div class="salt-block" data-block="collection-showcase" data-source="case-studies" data-filter="services">'), /featured-case-studies-filter-kept\.html: .*data-filter/)
 })
 test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
   const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
