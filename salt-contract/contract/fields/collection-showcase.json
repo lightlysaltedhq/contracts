@@ -520,10 +520,10 @@
       ],
       "platforms": {
         "nextjs": {
-          "owes": "the field, applied in the showcase's data loader"
+          "owes": "the field, applied only when the showcase's own cards are built (its data loader fills the card's image prop), never by changing the item's stored image, so the item's own view, its JSON-LD and its share image are unchanged"
         },
         "wordpress": {
-          "owes": "the field, applied on the front end only (post_thumbnail_id), never in the admin or on save"
+          "owes": "the field, applied only when the showcase's own cards are built (the card's image is chosen in the showcase's render), never by changing the item's thumbnail: no post_thumbnail_id or get_post_metadata filter, since either is site-wide and would change the item's own view, its JSON-LD and an SEO plugin's og:image"
         }
       }
     },

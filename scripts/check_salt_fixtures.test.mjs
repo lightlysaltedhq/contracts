@@ -1565,6 +1565,16 @@ test('ID-4468: the showcase draws its filter, card style, line, count and borrow
   // The line chosen by cardLine, in the services' stored order.
   expectFail(['collection-showcase'], (io) => io.json('collection-showcase/list-case-studies-line-services.json', (d) => { d.values.cardLine = 'client' }), /card 1's line reads "Meadow sowing"; the case gives "Hill School"/)
 })
+test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
+  const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
+  const field = fields.fields.find((f) => f.name === 'imageFallback')
+  for (const [platform, { owes }] of Object.entries(field.platforms)) {
+    assert.match(owes, /only when the showcase's own cards are built/, `${platform}'s owes`)
+    assert.match(owes, /never by changing the item's/, `${platform}'s owes`)
+    // A thumbnail filter is site-wide: owing one would change the item's own view and share image.
+    assert.doesNotMatch(owes.replace(/no post_thumbnail_id or get_post_metadata filter/, ''), /post_thumbnail_id/, `${platform}'s owes`)
+  }
+})
 test('ID-4468: related case studies follow the article only while the site has them on, naming a shared sector once', () => {
   expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = false }), /related-mixed\.json: document\.related is given, but the site has related case studies off/)
   expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = 'yes' }), /site\.caseStudy is .*related true or false/)
