@@ -2541,7 +2541,7 @@ describe('the parse is whole, across every stylesheet in styles/', () => {
   itEach([
     ['a stylesheet the contracts are written against is missing', [removeFile('sections.css')], 'styles/sections.css is missing'],
     /* An unclosed string ends at its line, as in a browser, so the rules after it are still read. */
-    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 132 rules from blocks.css but the source contains 134 declaration blocks'],
+    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 160 rules from blocks.css but the source contains 162 declaration blocks'],
     ['a rule nested inside another, which the parse cannot read', [['blocks.css', appending('.salt-note {\n  .salt-x {\n    margin: 0;\n  }\n}')]], 'The parse is dropping rules'],
     ['a declaration written straight into a media block', [['blocks.css', appending('@media (min-width: 48rem) {\n  margin: 0;\n}')]], "directly in an at-rule's block"],
     ['a new stylesheet that drops a focus outline, which a contract sweeping every file reads', [addFile('extra.css', '.salt-button {\n  outline: none;\n}\n')], 'extra.css .salt-button outline: declared outside the focus rules'],
@@ -2570,7 +2570,7 @@ describe('the token layer names exactly what the stylesheets read', () => {
     ['the token layer names a property the stylesheets declare', [tokenLayer((layer) => layer.groups[0].tokens.push({ name: '--salt-section-bg', meaning: 'The band.', source: 'salt' }))], 'names --salt-section-bg, which the stylesheets declare themselves'],
     ['a property read without a fallback is marked optional', [tokenLayer((layer) => { tokenNamed(layer, '--scrim-strong').optional = true })], 'marks --scrim-strong optional, but 1 of its 1 read(s) have no fallback'],
     ['a property with a fallback at every read is not marked optional', [tokenLayer((layer) => { delete tokenNamed(layer, '--salt-consent-banner-size').optional })], '--salt-consent-banner-size has a fallback at every read'],
-    ['a read loses its fallback', [['chrome.css', replacing('animation-duration: var(--duration-moderate, 200ms)', 'animation-duration: var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 2 read(s) have no fallback'],
+    ['a read loses its fallback', [['chrome.css', replacing('animation-duration: var(--duration-moderate, 200ms)', 'animation-duration: var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 5 read(s) have no fallback'],
     ['the token layer is not JSON', [['contract/token-layer.json', (text) => text.slice(1)]], 'contract/token-layer.json is missing or not JSON'],
     /* A property only a dial's rungs read passes unread while the dial lists it under requires. */
     ['a dial-required property the dial does not require', [['contract/dials.json', (text) => {
@@ -2892,6 +2892,131 @@ describe('the brand text roles are routed through the tones', () => {
     const { code, output } = gate(file, mutate)
     expect(output).toContain('PASS: ')
     expect(code).toBe(0)
+  })
+})
+
+/*
+ * The owner's ruling of 15/12/2026: a caption card's name turns brand on hover, through the band's
+ * link route. Each case is the stylesheet before the ruling or a way of undoing it.
+ */
+describe('a caption card’s name takes the link route on hover and on keyboard focus', () => {
+  const HOVER = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link,\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible {\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n  text-decoration-line: underline;\n"
+  const without = (line) => replacing(HOVER, HOVER.replace(line, ''))
+  const COLOUR = '  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n'
+  const FOCUS_SELECTOR = ",\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible {"
+  const ARROW = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {\n  opacity: var(--opacity-opaque, 1);\n}"
+  const CAPTION = 'a caption card’s name turns to the link role on hover and on keyboard focus, underlined, and its arrow fades in'
+  itEach([
+    ['the hover colour is dropped, as before the ruling', without(COLOUR), 'sets `color`, so the name keeps the band’s ink on hover'],
+    ['the name takes the band’s ink on hover', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--salt-section-ink, var(--color-ink));\n')), 'writes `color: var(--salt-section-ink, var(--color-ink))`; write `color: var(--salt-section-link-hover'],
+    ['the hover colour goes `!important`', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink))) !important;\n')), 'as `!important`'],
+    ['a second rule sets the hovered name’s colour', appending(".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {\n  color: var(--salt-section-ink, var(--color-ink));\n}"), 'sets `color` in 2 rules'],
+    ['the underline is dropped', without('  text-decoration-line: underline;\n'), 'rule underlines the name'],
+    ['the arrow no longer fades in', replacing(ARROW, ''), 'so the arrow stays hidden on hover'],
+    ['keyboard focus no longer draws as the hover does (R2)', replacing(HOVER, HOVER.replace(FOCUS_SELECTOR, ' {')), 'so the name keeps the band’s ink on keyboard focus'],
+    ['keyboard focus no longer shows the arrow (R2)', replacing(ARROW, ARROW.replace(",\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow", '')), 'so the arrow stays hidden on keyboard focus'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(CAPTION)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the hover reads the brand seed', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--color-brand);\n')), 'the brand seed is never a text colour'],
+    ['the hover reads `link.hover` directly, around the tones', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--color-link-hover, var(--color-ink));\n')), 'every tone routes the brand text roles onto a ground they are measured on'],
+  ])('fails another contract when %s', (_case, mutate, contract) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(contract)
+    expect(code).toBe(1)
+  })
+})
+
+/*
+ * The owner's rulings of 15/12/2026, R1 and R2: an outline card's edge and a 1px ring turn to the
+ * link route on hover and on keyboard focus. Each case is the stylesheet before the ruling or a way
+ * of undoing it.
+ */
+describe('an outline card’s edge takes the link route on hover and on keyboard focus', () => {
+  const READ = 'var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))))'
+  const CARD = ".salt-showcase[data-card-style='outline'] > li > .salt-card"
+  const HOVER = `${CARD}:hover {\n  border-color: ${READ};\n  outline: 1px solid ${READ};\n}`
+  const FOCUS = `${CARD}:has(.salt-card__link:focus-visible) {\n  border-color: ${READ};\n  outline: 1px solid ${READ};\n}`
+  const OUTLINE = 'an outline card’s edge and a 1px ring turn to the link role on hover and on keyboard focus'
+  const BEFORE = 'var(--salt-section-boundary, var(--color-border-strong))'
+  itEach([
+    ['the edge keeps the control line on hover, as before the ruling', replacing(HOVER, `${CARD}:hover {\n  border-color: ${BEFORE};\n}`), 'write `border-color: var(--salt-section-link-hover'],
+    ['the ring is dropped on hover', replacing(HOVER, HOVER.replace(`  outline: 1px solid ${READ};\n`, '')), 'so the edge has no ring on hover'],
+    ['keyboard focus no longer draws as the hover does', replacing(FOCUS, ''), 'so the edge does not turn on keyboard focus'],
+    ['the ring is dropped on keyboard focus', replacing(FOCUS, FOCUS.replace(`  outline: 1px solid ${READ};\n`, '')), 'so the edge has no ring on keyboard focus'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(OUTLINE)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the edge reads the route with the ink as its page fallback', replacing(HOVER, HOVER.replaceAll(READ, 'var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)))')), 'every tone routes the brand text roles onto a ground they are measured on'],
+    ['the edge reads `link.hover` directly, around the tones', replacing(HOVER, HOVER.replaceAll(READ, 'var(--color-link-hover, var(--color-border-strong))')), 'every tone routes the brand text roles onto a ground they are measured on'],
+    ['a ring is added to the card at rest', appending(`${CARD} {\n  outline: 1px solid ${READ};\n}`), 'nothing outside the focus rules declares an outline or a box-shadow'],
+  ])('fails another contract when %s', (_case, mutate, contract) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(contract)
+    expect(code).toBe(1)
+  })
+})
+
+/*
+ * Review of #44, F8: neither Salt emits the two end opacity rungs yet, so each read carries the
+ * rung's own end as a fallback, keeping the arrow hidden at rest and the badge's fade.
+ */
+describe('the end opacity rungs fall back to their own ends', () => {
+  const REST = "  opacity: var(--opacity-invisible, 0);\n}\n\n.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow"
+  const BADGE = '.salt-block[data-filtered] .salt-showcase__meta {\n  opacity: var(--opacity-invisible, 0);'
+  const RADII = 'every corner radius and opacity reads a scale token'
+  itEach([
+    ['the arrow at rest loses its fallback', replacing(REST, REST.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible)')), 'marks --opacity-invisible optional, but 1 of its 2 read(s) have no fallback'],
+    ['the badge fades to a literal other than its end', replacing(BADGE, BADGE.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible, 0.4)')), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
+    ['another rung borrows the fallback', appending('.salt-note {\n  opacity: var(--opacity-medium, 0.5);\n}'), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+  it('names both rungs optional, with an owes line for each platform', () => {
+    const layer = JSON.parse(readFileSync(path.join(PACKAGE, 'contract', 'token-layer.json'), 'utf8'))
+    const tokens = layer.groups.flatMap((group) => group.tokens)
+    for (const name of ['--opacity-invisible', '--opacity-opaque']) {
+      expect(tokens.find((token) => token.name === name)?.optional).toBe(true)
+      for (const platform of ['nextjs', 'wordpress']) expect(layer.platforms[platform].owes.join(' ')).toContain(name)
+    }
+  })
+})
+
+/*
+ * Review of #44, F7: the filter's no-JS rules, each removed or weakened.
+ */
+describe('the filter’s no-JS rules hold', () => {
+  const GROUP = '.salt-block > .salt-filter {\n  display: var(--salt-filter-scriptless, flex);\n}'
+  const ITEM = '.salt-showcase > li[hidden] {\n  display: none;\n}'
+  const BADGE = '.salt-block[data-filtered] .salt-showcase__meta {\n  opacity: var(--opacity-invisible, 0);\n}'
+  const EASE = '  .salt-block[data-filter] .salt-showcase__meta {\n    transition: opacity var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);\n  }'
+  const HIDDEN = 'a showcase’s filter group is hidden without script through the head’s noscript property'
+  const LEFT_OUT = 'a showcase item the chosen term leaves out is not drawn'
+  const FADE = 'a filter’s badge fades out once a term is chosen'
+  itEach([
+    ['the scriptless rule is dropped', replacing(GROUP, ''), HIDDEN, 'so the head’s noscript style hides nothing'],
+    ['the scriptless rule loses its fallback', replacing(GROUP, GROUP.replace(', flex', '')), HIDDEN, 'with the group’s own display as its fallback'],
+    ['the hidden item rule is dropped', replacing(ITEM, ''), LEFT_OUT, 'stays drawn'],
+    ['the hidden item is drawn as a block', replacing(ITEM, ITEM.replace('none', 'block')), LEFT_OUT, 'write `display: none`'],
+    ['the badge fade is dropped', replacing(BADGE, ''), FADE, 'so the badge stays once a term is chosen'],
+    ['the badge’s transition is dropped', replacing(EASE, ''), FADE, 'so the badge cuts out for every reader'],
+  ])('fails when %s', (_case, mutate, contract, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(contract)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
   })
 })
 

@@ -11,6 +11,23 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "platformOwes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owes"
+      ],
+      "properties": {
+        "owes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
@@ -102,6 +119,19 @@
     },
     "$comment": {
       "type": "string"
+    },
+    "platforms": {
+      "description": "What each implementation owes to emit the names above, where it does not yet.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nextjs": {
+          "$ref": "#/$defs/platformOwes"
+        },
+        "wordpress": {
+          "$ref": "#/$defs/platformOwes"
+        }
+      }
     },
     "groups": {
       "type": "array",

@@ -1,0 +1,66 @@
+{
+  "section": "collection-showcase",
+  "$comment": "cardLine none on outline cards, on the inverse band (ID-4468): no card carries a line, though each case study has a client. The outline's hover and focus take the band's own control line (--salt-section-boundary), never the brand, so they stay legible on the inverse band.",
+  "summary": "Two case studies as outline cards on the inverse band, in two columns, with no line under each title.",
+  "values": {
+    "heading": "Selected projects",
+    "source": "case-studies",
+    "layout": "grid",
+    "columns": "2",
+    "cardStyle": "outline",
+    "cardLine": "none",
+    "query": {
+      "mode": "automatic",
+      "count": 2
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "selected",
+      "tone": "surface-inverse"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-5",
+    "index": 4
+  },
+  "media": {
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "courtyard": {
+      "url": "https://uploads.example/courtyard-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A hotel courtyard with clipped box and olive trees"
+    }
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "meta": "Hill School",
+        "text": "A sports-field margin sown as a meadow."
+      },
+      {
+        "id": "harbour-hotel",
+        "title": "The Harbour Hotel courtyard",
+        "href": "/work/harbour-hotel/",
+        "image": "courtyard",
+        "meta": "Harbour Hotels",
+        "text": "Clipped box and olives in a sheltered courtyard."
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→"
+  }
+}

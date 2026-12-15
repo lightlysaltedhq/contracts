@@ -325,7 +325,8 @@
           "kind": "object",
           "of": "image",
           "nullable": true,
-          "from": "logic"
+          "from": "logic",
+          "description": "The item's own image, or with imageFallback on, a service's or sector's borrowed case-study image."
         },
         {
           "name": "icon",
@@ -337,7 +338,7 @@
           "name": "meta",
           "kind": "text",
           "nullable": true,
-          "description": "A role, a client or a byline, by source.",
+          "description": "A role, a client or a byline, by source; for a case study, the line cardLine chooses (or the filter's terms); for a sector with showCount on, its project count.",
           "from": "logic"
         },
         {
@@ -393,6 +394,13 @@
           "kind": "list",
           "of": "tag",
           "from": "logic"
+        },
+        {
+          "name": "terms",
+          "kind": "list",
+          "of": "term",
+          "description": "The filter's terms this card carries (its sector, or its services), when its showcase draws a filter; empty otherwise.",
+          "from": "logic"
         }
       ]
     },
@@ -443,6 +451,22 @@
           ],
           "nullable": true,
           "description": "The social glyph the address matches, from the chrome icon names; null when none does, which draws the name as text.",
+          "from": "logic"
+        }
+      ]
+    },
+    "term": {
+      "description": "A sector or a service as a filter names it.",
+      "props": [
+        {
+          "name": "slug",
+          "kind": "text",
+          "from": "logic",
+          "description": "The term's slug: its data-term and data-terms value and its ?show= value."
+        },
+        {
+          "name": "name",
+          "kind": "text",
           "from": "logic"
         }
       ]

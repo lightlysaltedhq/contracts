@@ -1,0 +1,73 @@
+{
+  "section": "collection-showcase",
+  "$comment": "cardLine services (ID-4468): each case study's line is its services' names in the services' stored order, joined by a comma and a space, in place of the client; a case study with no service carries no line. No card style is chosen, so the list carries no data-card-style and draws as it always has.",
+  "summary": "Case studies in the list layout with each card's line set to its services: one service, two services, and none.",
+  "values": {
+    "heading": "Recent work",
+    "source": "case-studies",
+    "layout": "list",
+    "cardLine": "services",
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "recent-work"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-4",
+    "index": 3
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "meta": "Hill School",
+        "services": [
+          "meadow-sowing"
+        ],
+        "text": "A sports-field margin sown as a meadow."
+      },
+      {
+        "id": "village-green",
+        "title": "The village green",
+        "href": "/work/village-green/",
+        "meta": "Ashby Parish Council",
+        "services": [
+          "meadow-sowing",
+          "planting-design"
+        ],
+        "text": "Wildflower edges around a cricket square."
+      },
+      {
+        "id": "riverside-garden",
+        "title": "A garden by the river",
+        "href": "/work/riverside-garden/",
+        "meta": "Private client",
+        "text": "A private garden with no services recorded."
+      }
+    ],
+    "services": [
+      {
+        "id": "planting-design",
+        "title": "Planting design",
+        "href": "/services/planting-design/"
+      },
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→"
+  }
+}

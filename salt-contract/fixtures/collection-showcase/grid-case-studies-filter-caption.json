@@ -1,0 +1,137 @@
+{
+  "section": "collection-showcase",
+  "$comment": "A filter by sector over caption cards (ID-4468, the owner's decisions of 15/12/2026). The query's count is 3, and all four case studies are drawn: with a filter on, count is not applied, so every case study the query selects is on the one page. A case study's sector is its sectorRecord, given here as the sector's id in collections.sectors; the filter's buttons are All, then each sector some card carries, in the sectors' stored order (healthcare is carried by none, so it has no button). Each card's line is its sector's name, whatever cardLine holds; the third card has no image, so its line stays in the card's flow; the fourth has no sector, so it carries no line and an empty data-terms and shows only on All. The group is drawn visible, so a page with script never shifts when the script starts (the page's head noscript style hides it without script, page.json), and the status empty; a chosen term (data-filtered, aria-pressed, hidden items, ?show=) is the script's alone, never drawn by the server.",
+  "summary": "Case studies as caption cards in a three-column grid with a filter by sector: a group of All and two sector buttons, drawn visible, an empty status, every case study despite a count of 3, each card's sector as its line and its data-terms.",
+  "values": {
+    "heading": "Our projects",
+    "source": "case-studies",
+    "layout": "grid",
+    "columns": "3",
+    "cardStyle": "caption",
+    "filter": "sectors",
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "projects"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "media": {
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "courtyard": {
+      "url": "https://uploads.example/courtyard-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A hotel courtyard with clipped box and olive trees"
+    },
+    "river": {
+      "url": "https://uploads.example/river-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A lawn running down to a river"
+    }
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "meta": "Hill School",
+        "sector": "education",
+        "services": [
+          "meadow-sowing"
+        ],
+        "text": "A sports-field margin sown as a meadow."
+      },
+      {
+        "id": "harbour-hotel",
+        "title": "The Harbour Hotel courtyard",
+        "href": "/work/harbour-hotel/",
+        "image": "courtyard",
+        "meta": "Harbour Hotels",
+        "sector": "hospitality",
+        "services": [
+          "planting-design"
+        ],
+        "text": "Clipped box and olives in a sheltered courtyard."
+      },
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "meta": "Orchard Primary",
+        "sector": "education",
+        "services": [
+          "planting-design"
+        ],
+        "text": "Twelve heritage apples planted with the year six class."
+      },
+      {
+        "id": "riverside-garden",
+        "title": "A garden by the river",
+        "href": "/work/riverside-garden/",
+        "image": "river",
+        "meta": "Private client",
+        "services": [
+          "planting-design"
+        ],
+        "text": "A private garden with no sector."
+      }
+    ],
+    "sectors": [
+      {
+        "id": "education",
+        "title": "Education",
+        "href": "/sectors/education/"
+      },
+      {
+        "id": "healthcare",
+        "title": "Healthcare",
+        "href": "/sectors/healthcare/"
+      },
+      {
+        "id": "hospitality",
+        "title": "Hospitality",
+        "href": "/sectors/hospitality/"
+      }
+    ],
+    "services": [
+      {
+        "id": "planting-design",
+        "title": "Planting design",
+        "href": "/services/planting-design/"
+      },
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "filterSectors": "Filter projects by sector",
+      "filterServices": "Filter projects by service",
+      "filterAll": "All projects",
+      "filterShowing": "Showing {n} projects",
+      "filterShowingOne": "Showing {n} project"
+    }
+  }
+}

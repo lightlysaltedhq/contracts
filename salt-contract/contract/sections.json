@@ -1441,7 +1441,8 @@
             {
               "name": "CaseStudyView"
             }
-          ]
+          ],
+          "owes": "related case studies after the article, drawn only while the site has them on (site.caseStudy.related)"
         },
         "wordpress": {
           "status": "ships",
@@ -1449,7 +1450,8 @@
             {
               "name": "single-work.php"
             }
-          ]
+          ],
+          "owes": "related case studies after the article in single-work.php, drawn only while the site has them on (site.caseStudy.related, an ACF options setting beside the header's)"
         }
       }
     },

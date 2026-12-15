@@ -270,6 +270,21 @@ test('a page is compared through pageOf: the platform\'s head and body scripts p
   }
 })
 
+test('a page drawing a filter is compared with its head\'s filter noscript: a dropped one fails (review of #44, N1)', async () => {
+  const adapter = brokenAdapter({
+    'page/filter-showcase': { from: '<noscript>\\s*<style>\\.salt-filter[\\s\\S]*?</noscript>', to: '' },
+  })
+  try {
+    const r = await run(['--platform', 'broken', '--adapter', adapter.command, ...withFields, ...withStyles])
+    assert.equal(r.code, 1, r.out)
+    const page = r.report.files.find((f) => f.id === 'page')
+    assert.deepEqual(page.fixtures.failures.map((f) => [f.case, f.kind, f.difference]), [['filter-showcase', 'mismatch', 'missing']])
+    assert.match(page.fixtures.failures[0].path, /^html > head > noscript/)
+  } finally {
+    rmSync(adapter.dir, { recursive: true, force: true })
+  }
+})
+
 test('a framework\'s own attributes on an image fail the case: the runner masks neither data-nimg nor an inline style (SC-024, SC-029)', async () => {
   const adapter = brokenAdapter({
     'hero/split-image-left': { from: ' fetchpriority="high" decoding="async">', to: ' fetchpriority="high" decoding="async" data-nimg="1">' },

@@ -63,6 +63,26 @@
       "field": "columns"
     },
     {
+      "name": "cardStyle",
+      "kind": "enum",
+      "values": [
+        "standard",
+        "caption",
+        "outline"
+      ],
+      "from": "field",
+      "field": "cardStyle"
+    },
+    {
+      "name": "filter",
+      "kind": "object",
+      "of": "filter",
+      "nullable": true,
+      "from": "logic",
+      "field": "filter",
+      "description": "The filter, only while it is on: filter is sectors or services, the layout is grid or list, and the case studies the query selects carry two or more of its terms (markup collection-showcase.json, the group's when). null otherwise, and then no card carries terms and the count applies."
+    },
+    {
       "name": "cards",
       "kind": "list",
       "of": "card",
@@ -130,6 +150,26 @@
           "name": "label",
           "kind": "text",
           "from": "logic"
+        }
+      ]
+    },
+    "filter": {
+      "props": [
+        {
+          "name": "kind",
+          "kind": "enum",
+          "values": [
+            "sectors",
+            "services"
+          ],
+          "from": "logic"
+        },
+        {
+          "name": "terms",
+          "kind": "list",
+          "of": "term",
+          "from": "logic",
+          "description": "Each term some card carries, in the term collection's stored order; All is the view's own first button."
         }
       ]
     }

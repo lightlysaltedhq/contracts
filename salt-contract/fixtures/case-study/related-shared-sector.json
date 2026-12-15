@@ -1,0 +1,72 @@
+{
+  "$comment": "Related case studies on (site.caseStudy.related, ID-4468): up to three other published case studies sharing this one's sector or a service, in the case studies' stored order, resolved for the view as document.related, each as its card with its sector's name. All three share this case study's sector, so the heading names it once (labels.relatedSector with {sector}) and no card carries a line, though each has a client. The list follows the article, outside it. The sector is plain text: sector pages are off.",
+  "view": "case-study",
+  "summary": "A case study with three related case studies that all share its sector: the heading names the sector and the cards carry no line.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/work/school-meadow/"
+  },
+  "site": {
+    "arrow": "→",
+    "caseStudy": {
+      "related": true
+    },
+    "labels": {
+      "results": "The project in numbers",
+      "challenge": "The challenge",
+      "solution": "What we did",
+      "gallery": "Gallery",
+      "liveSite": "Visit the site",
+      "services": "Services delivered",
+      "details": "Project details",
+      "client": "Client",
+      "sector": "Sector",
+      "related": "Related projects",
+      "relatedSector": "More {sector} projects"
+    }
+  },
+  "media": {
+    "orchard": {
+      "url": "https://uploads.example/orchard-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "Young apple trees in a school orchard"
+    }
+  },
+  "document": {
+    "title": "A meadow for the school",
+    "sector": "Education",
+    "challenge": "<p>The school wanted a margin of its sports field the pupils could survey each summer.</p>",
+    "services": [
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ],
+    "related": [
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "image": "orchard",
+        "meta": "Orchard Primary",
+        "sector": "Education"
+      },
+      {
+        "id": "college-courtyard",
+        "title": "A courtyard for the college",
+        "href": "/work/college-courtyard/",
+        "meta": "Bridge College",
+        "sector": "Education"
+      },
+      {
+        "id": "nursery-garden",
+        "title": "A garden for the nursery",
+        "href": "/work/nursery-garden/",
+        "meta": "Little Acorns",
+        "sector": "Education"
+      }
+    ]
+  }
+}

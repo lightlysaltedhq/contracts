@@ -901,7 +901,7 @@ test('sc-034: the case-study image is drawn between the challenge and the soluti
   }, /fixtures\/case-study\/full\.html: .*<div\.salt-case-study-view__flow-media> where the markup has gallery \(section\)/)
   // The removed aside markup is refused.
   expectFail(['case-study'], (io) => io.html('case-study/full.html', '<article class="salt-case-study-view">', '<article class="salt-case-study-view" data-media="aside" data-aside-rows="4">'), /<article\.salt-case-study-view> carries data-media, which the markup does not declare/)
-  expectFail(['case-study'], (io) => io.json('case-study/full.json', (d) => { d.site.caseStudy = { media: 'aside' } }), /site\.caseStudy is \{ header, headerTone, headerToneDark \}/)
+  expectFail(['case-study'], (io) => io.json('case-study/full.json', (d) => { d.site.caseStudy = { media: 'aside' } }), /site\.caseStudy is \{ header, headerTone, headerToneDark, related \}/)
 })
 test('sc-036: the story images take the story slot, and a gallery frame a column of its grid, with or without the aside', () => {
   // The old content slot, and the story slot on a gallery frame, are refused.
@@ -1102,6 +1102,16 @@ test('pageOf: WordPress-shaped body attributes and footer delivery do not count 
   // next/font's className on body too; a real body element still counts.
   same(pageOf(ours), pageOf(ours.replace('<body>', '<body class="__variable_a1b2">')))
   differ(pageOf(ours), pageOf(wp.replace('</main>', '</main><p>Extra</p>')))
+})
+
+test("pageOf: the filter's noscript counts only on a page that draws a filter (review of #44, N1, N2)", async () => {
+  const { pageOf } = await import('../salt-contract/normalise.mjs')
+  const noscript = '<noscript><style>.salt-filter{--salt-filter-scriptless:none}</style></noscript>'
+  const page = (head, body) => `<html><head><link rel="stylesheet" href="/salt.css">${head}</head><body>${body}</body></html>`
+  const filterless = '<main id="main"></main>'
+  same(pageOf(page('', filterless)), pageOf(page(noscript, filterless)))
+  const filtered = '<main id="main"><div class="salt-filter" role="group"></div></main>'
+  differ(pageOf(page(noscript, filtered)), pageOf(page('', filtered)))
 })
 
 test('pageOf: the stylesheet link is its rel and its file name only (review of #14, 3)', async () => {
@@ -1541,6 +1551,92 @@ test('sectors ruling: the sector page draws its summary, picture and case studie
   expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { d.document.caseStudies = [] }), /sector\/full\.html: case-studies is drawn, but the markup draws it only when a published case study's sectorRecord is this sector/)
   expectFail(['sector'], (io) => io.json('sector/minimal.json', (d) => { d.document.summary = 'Shops and showrooms.' }), /sector\/minimal\.html: summary is not drawn, but summary is set/)
 })
+test('ID-4468: the showcase draws its filter, card style, line, count and borrowed image as the case gives them', () => {
+  const FILTER = 'collection-showcase/grid-case-studies-filter-caption'
+  // With a filter on every case study is drawn, whatever the count.
+  expectFail(['collection-showcase'], (io) => {
+    const t = io.read(`${FILTER}.html`)
+    const start = t.lastIndexOf('        <li data-terms=""')
+    io.write(`fixtures/${FILTER}.html`, t.slice(0, start) + t.slice(t.indexOf('        </li>\n', start) + '        </li>\n'.length))
+  }, /grid-case-studies-filter-caption\.html: 3 card\(s\) drawn; with the filter on every case study the query selects is drawn, 4 here/)
+  // The line is the filter's term, whatever cardLine holds, and each item carries its terms.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<p class="salt-showcase__meta">Hospitality</p>', '<p class="salt-showcase__meta">Harbour Hotels</p>'), /card 2's line reads "Harbour Hotels"; the case gives "Hospitality"/)
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, '<li data-terms="hospitality">', '<li data-terms="education">'), /card 2's data-terms is "education"; the case gives "hospitality"/)
+  // A term no card carries has no button; with fewer than two terms there is no filter at all.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'data-term="hospitality">Hospitality<', 'data-term="healthcare">Healthcare<'), /filter button 3 is "Healthcare" \(data-term "healthcare", aria-pressed false\); the case gives "Hospitality" \("hospitality"\)/)
+  expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.collections['case-studies'][1].sector = 'education' }), /grid-case-studies-filter-caption\.html: .*(data-filter|filter button|data-terms)/)
+  // The group is drawn visible (review of #44, F2); the card style is written only for caption and outline.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'aria-label="Filter projects by sector">', 'aria-label="Filter projects by sector" hidden>'), /<div\.salt-filter>.*hidden/)
+  expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.values.cardStyle = 'standard' }), /data-card-style/)
+  // The project count, and the borrowed image: the first unprotected case study's.
+  expectFail(['collection-showcase'], (io) => io.html('collection-showcase/grid-sectors-count-caption.html', '>1 project<', '>1 projects<'), /card 3's line reads "1 projects"; the case gives "1 project"/)
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/grid-services-outline-fallback.json', (d) => { delete d.collections['case-studies'][0].protected }), /card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows private-meadow's image/)
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/grid-services-outline-fallback.json', (d) => { d.values.imageFallback = false }), /card 2|imageFallback|meadow/)
+  // The line chosen by cardLine, in the services' stored order.
+  expectFail(['collection-showcase'], (io) => io.json('collection-showcase/list-case-studies-line-services.json', (d) => { d.values.cardLine = 'client' }), /card 1's line reads "Meadow sowing"; the case gives "Hill School"/)
+})
+test('ID-4468: the filter is on only in grid or list with two or more terms carried; otherwise the count applies and nothing is drawn (review of #44, F4)', () => {
+  const ONE = 'collection-showcase/grid-case-studies-filter-one-term'
+  const KEPT = 'collection-showcase/featured-case-studies-filter-kept'
+  // One term carried: not on, so the count applies.
+  expectFail(['collection-showcase'], (io) => io.json(`${ONE}.json`, (d) => { d.values.query.count = 1 }), /grid-case-studies-filter-one-term\.html: 2 card\(s\) drawn; the filter is not on, so the count applies: at most 1/)
+  // A second term carried turns it on: every case study drawn, and the group with it.
+  expectFail(['collection-showcase'], (io) => io.json(`${ONE}.json`, (d) => { d.collections['case-studies'][2].sector = 'hospitality' }), /grid-case-studies-filter-one-term\.html: .*lacks data-filter, which the markup requires when the filter is on/)
+  // A value kept under featured is not on, though two services are carried.
+  expectFail(['collection-showcase'], (io) => io.json(`${KEPT}.json`, (d) => { d.values.query.count = 1 }), /featured-case-studies-filter-kept\.html: 2 card\(s\) drawn; the filter is not on, so the count applies: at most 1/)
+  expectFail(['collection-showcase'], (io) => io.html(`${KEPT}.html`, '<div class="salt-block" data-block="collection-showcase" data-source="case-studies">', '<div class="salt-block" data-block="collection-showcase" data-source="case-studies" data-filter="services">'), /featured-case-studies-filter-kept\.html: .*data-filter/)
+})
+test('ID-4468: the project count leaves out a protected case study, and the fallback passes over one with no image (review of #44, F5)', () => {
+  const COUNT = 'collection-showcase/grid-sectors-count-caption'
+  const FALLBACK = 'collection-showcase/grid-services-outline-fallback'
+  expectFail(['collection-showcase'], (io) => io.json(`${COUNT}.json`, (d) => { delete d.collections['case-studies'].find((cs) => cs.id === 'private-school-garden').protected }), /grid-sectors-count-caption\.html: card 1's line reads "2 projects"; the case gives "3 projects"/)
+  // The first published, unprotected case study has no image, so the next one lends its own.
+  expectFail(['collection-showcase'], (io) => io.json(`${FALLBACK}.json`, (d) => { d.collections['case-studies'].find((cs) => cs.id === 'sown-verge').image = 'gated' }), /grid-services-outline-fallback\.html: card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows sown-verge's image/)
+})
+test("ID-4468: a page drawing the filter hides it without script from its head; any other page may carry the style too (review of #44, F2, N2)", () => {
+  const noscript = '    <noscript>\n      <style>.salt-filter{--salt-filter-scriptless:none}</style>\n    </noscript>\n'
+  expectFail(['page'], (io) => io.html('page/filter-showcase.html', noscript, ''), /filter-showcase\.html: the page draws a showcase's filter, so its head carries the filter's noscript style/)
+  // Salt for WordPress cannot always know before wp_head that a showcase will draw a filter (one
+  // inside a synced pattern, template part or widget area), and the style hides nothing elsewhere.
+  expectNoComplaint(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html/)
+})
+test("ID-4468: the outline card's edge falls back to the tone's ink inside a band, and to the boundary only outside every band (review of #44, N3)", () => {
+  // sections.css routes --salt-section-link-hover to var(--color-link-hover, var(--color-ink)) on
+  // every tone, so the boundary in blocks.css's fallback is reached only outside every band.
+  const sections = readFileSync(path.join(pkg, 'styles/sections.css'), 'utf8')
+  assert.match(sections, /--salt-section-link-hover: var\(--color-link-hover, var\(--color-ink\)\);/)
+  const tokens = JSON.parse(readFileSync(path.join(pkg, 'contract/token-layer.json'), 'utf8'))
+  const meaning = JSON.stringify(tokens).match(/"name":"--color-link-hover","meaning":"([^"]*)"/)[1]
+  assert.match(meaning, /inside every band the edge takes the tone's ink/)
+  assert.doesNotMatch(meaning, /falling back to the band's boundary/)
+  const blocks = readFileSync(path.join(pkg, 'styles/blocks.css'), 'utf8')
+  assert.doesNotMatch(blocks, /falling back to the band's control line where no `link\.hover` is emitted/)
+  assert.match(blocks, /only outside every band does it fall back to the page's control/)
+  const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
+  const outline = fields.fields.find((f) => f.name === 'cardStyle').options.find((o) => o.value === 'outline')
+  assert.doesNotMatch(outline.label, /turns brand/)
+})
+test("ID-4468: the script's All undoes each thing a term's choice does, by name (review of #44, F6)", () => {
+  const markup = JSON.parse(readFileSync(path.join(pkg, 'contract/markup/collection-showcase.json'), 'utf8'))
+  const all = markup.script.withScript.slice(markup.script.withScript.indexOf('Choosing All'))
+  for (const step of [/aria-pressed true on All and false on every other button/, /shows every item/, /removes data-filtered/, /removes \?show= from the address/, /restored count into the status/]) assert.match(all, step)
+})
+test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
+  const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
+  const field = fields.fields.find((f) => f.name === 'imageFallback')
+  for (const [platform, { owes }] of Object.entries(field.platforms)) {
+    assert.match(owes, /only when the showcase's own cards are built/, `${platform}'s owes`)
+    assert.match(owes, /never by changing the item's/, `${platform}'s owes`)
+    // A thumbnail filter is site-wide: owing one would change the item's own view and share image.
+    assert.doesNotMatch(owes.replace(/no post_thumbnail_id or get_post_metadata filter/, ''), /post_thumbnail_id/, `${platform}'s owes`)
+  }
+})
+test('ID-4468: related case studies follow the article only while the site has them on, naming a shared sector once', () => {
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = false }), /related-mixed\.json: document\.related is given, but the site has related case studies off/)
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.site.caseStudy.related = 'yes' }), /site\.caseStudy is .*related true or false/)
+  expectFail(['case-study'], (io) => io.html('case-study/related-shared-sector.html', '>More Education projects<', '>Related projects<'), /related-shared-sector\.html: the related heading reads "Related projects"; the case gives "More Education projects"/)
+  expectFail(['case-study'], (io) => io.json('case-study/related-mixed.json', (d) => { d.document.related[1].sector = 'Education' }), /related-mixed\.html: the related heading reads "Related projects"; the case gives "More Education projects"/)
+})
 test("images: a sector page's picture takes the story slot, since views.css caps the view's column at --container-2xl (review of #42, 1)", async () => {
   const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
   const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
@@ -1550,6 +1646,21 @@ test("images: a sector page's picture takes the story slot, since views.css caps
   assert.equal(sizesOf(table, placed), '(min-width: 44rem) 42rem, calc(100vw - 2rem)')
   // The content slot's 60rem over-declares by half again, and the fixture is held to the slot.
   expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 44rem) 42rem, calc(100vw - 2rem)"', 'sizes="(min-width: 64rem) 60rem, 100vw"'), /sector\/full\.html: .* sizes="\(min-width: 64rem\) 60rem, 100vw"; its slot \(story\) gives/)
+})
+test("images: a case study's related card takes the related-card slot, since views.css caps the list after the article at --container-5xl (review of #44, F1)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const list = { name: 'ul', attrs: [['class', 'salt-grid salt-showcase salt-related__list']], children: [] }
+  const media = { name: 'div', attrs: [['class', 'salt-showcase__media']], children: [] }
+  const related = { name: 'section', attrs: [['class', 'salt-related']], children: [] }
+  const main = { name: 'main', attrs: [], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media, list, related, main], 'case-study', () => undefined)
+  assert.deepEqual(placed, { slot: 'related-card', band: false })
+  const placement = table.placements.find((p) => p.markup === 'case-study' && p.image === '.salt-related__list .salt-showcase__media img')
+  assert.equal(placement.slot, 'related-card')
+  assert.equal(placement.band, false)
+  // The full band's third over-declares past 64rem; the fixture is held to the capped slot.
+  expectFail(['case-study'], (io) => io.html('case-study/related-shared-sector.html', `sizes="${sizesOf(table, placed)}"`, `sizes="${table.slots.card.bands.full['3']}"`), /related-shared-sector\.html: .* its slot \(related-card\) gives/)
 })
 test("images: a sector page's case study card takes the related-card slot, sized for the list's --container-5xl cap (review of #42, 2)", async () => {
   const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')

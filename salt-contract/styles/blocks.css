@@ -1355,6 +1355,222 @@
 }
 
 /*
+ * ── Card styles: caption and outline (ID-4468) ──────────────────────────────────
+ *
+ * A showcase's `cardStyle` (the owner's choice of 15/12/2026), written on the list as
+ * `data-card-style`; standard writes nothing, so a showcase that never chose draws as before.
+ *
+ * No colour below is the brand seed, which is proved as text on no tone (the `link` button's note
+ * in `primitives.css`: 1.715:1 at worst on an inverse band). The caption card's name turns brand
+ * on hover (the owner's ruling of 15/12/2026) through the band's `--salt-section-link-hover`, the
+ * `link.hover` role routed by its tone onto a ground it is measured against, falling back to the
+ * page's route outside every band; an implementation that emits no `link.hover` draws the tone's
+ * ink, as before. The hover is also told by its underline, the arrow and the photograph's slow
+ * zoom, none of which needs a colour to be seen.
+ *
+ * Caption: no frame (the shadows dial, which owns every card's box-shadow, still applies), the photograph in a 4:3 frame of its own, then the name, left-aligned, the
+ * band's ink, its arrow hidden until the card is hovered or its link focused.
+ */
+.salt-showcase[data-card-style='caption'] > li > .salt-card {
+  padding: 0;
+  border: 0;
+}
+
+.salt-showcase[data-card-style='caption'] .salt-showcase__media {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+}
+
+.salt-showcase[data-card-style='caption'] .salt-card__link {
+  color: var(--salt-section-ink, var(--color-ink));
+  text-decoration-line: none;
+}
+
+.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link,
+.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible {
+  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+.salt-showcase[data-card-style='caption'] .salt-card__link .salt-arrow {
+  opacity: var(--opacity-invisible, 0);
+}
+
+.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,
+.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {
+  opacity: var(--opacity-opaque, 1);
+}
+
+/*
+ * Outline: a plain card on the band whose edge takes the band's link hover colour on hover and
+ * while its link has keyboard focus (the owner's rulings of 15/12/2026, R1 and R2): the border and a 1px ring outside it read the
+ * `link.hover` role through the band's `--salt-section-link-hover`, as the caption card's name does.
+ * Where no `link.hover` is emitted, a band's route falls back to its tone's ink (sections.css), so
+ * the edge darkens to the ink; only outside every band does it fall back to the page's control
+ * line, `--color-border-strong`. `link.hover` is held to
+ * 4.5:1 against the surface tones, more than WCAG 1.4.11's 3:1 for a boundary; the brand-tint tone
+ * routes `on-brand-tint`, measured against its own ground, and the inverse tone and a band over a
+ * photograph its ink. The ring is an outline, so the shadows dial keeps the card's box-shadow, and the
+ * focused link's own focus ring is drawn as well. The photograph fills the card's top edge
+ * at 4:3 and the words sit inside a padding of their own; a card with no photograph keeps the
+ * photograph's place as a pale tile, so a row of services lines up. The tile is decorative and
+ * carries no text, so it has no contrast to meet.
+ */
+.salt-showcase[data-card-style='outline'] > li > .salt-card {
+  padding: 0;
+}
+
+.salt-showcase[data-card-style='outline'] > li > .salt-card > :not(.salt-showcase__media) {
+  padding-inline: 1.25rem;
+}
+
+.salt-showcase[data-card-style='outline'] > li > .salt-card > :last-child {
+  padding-block-end: 1.25rem;
+}
+
+.salt-showcase[data-card-style='outline'] .salt-showcase__media {
+  aspect-ratio: 4 / 3;
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+
+.salt-showcase[data-card-style='outline'] > li > .salt-card:not(:has(> .salt-showcase__media))::before {
+  content: "";
+  aspect-ratio: 4 / 3;
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  background: var(--color-brand-tint);
+}
+
+.salt-showcase[data-card-style='outline'] > li > .salt-card:not(:has(> .salt-showcase__media)) > :first-child {
+  padding-block-start: var(--space-card-media);
+}
+
+.salt-showcase[data-card-style='outline'] .salt-card__link {
+  color: var(--salt-section-ink, var(--color-ink));
+  text-decoration-line: none;
+}
+
+.salt-showcase[data-card-style='outline'] > li > .salt-card:hover {
+  border-color: var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+  outline: 1px solid var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+}
+
+/* Keyboard focus draws as the hover does (R2), in a rule of its own so the focus rules own it. */
+.salt-showcase[data-card-style='outline'] > li > .salt-card:has(.salt-card__link:focus-visible) {
+  border-color: var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+  outline: 1px solid var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+}
+
+/*
+ * The motion, only for a reader who has not asked for less: the caption's arrow fades in, its
+ * photograph zooms a little inside its frame (which clips it), and the outline's edge eases. With
+ * reduced motion each change is a cut.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .salt-showcase[data-card-style='caption'] .salt-arrow {
+    transition: opacity var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);
+  }
+
+  .salt-showcase[data-card-style='caption'] .salt-showcase__media > img {
+    transition: transform var(--duration-slow, 600ms) var(--ease-in-out, ease-in-out);
+  }
+
+  .salt-showcase[data-card-style='caption'] .salt-card:hover .salt-showcase__media > img {
+    transform: scale(1.04);
+  }
+
+  .salt-showcase[data-card-style='outline'] > li > .salt-card {
+    transition: border-color var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);
+  }
+}
+
+/*
+ * ── The filter (ID-4468) ────────────────────────────────────────────────────────
+ *
+ * A row of pill buttons above the cards, drawn visible so a page with script lays out once and
+ * never shifts when the script starts (review of #44, F2). Without script nothing could run the
+ * buttons, so the page's head noscript style (page.json, filter-scriptless) sets
+ * `--salt-filter-scriptless` to `none`, read here as the scriptless phone header reads its own.
+ * The pressed button is the band's ink as a fill, with the other pole on it, the pair the focus
+ * ring's note measures at 12.197:1 at worst; the rest are outlined in the band's control line, which
+ * clears WCAG 1.4.11's 3:1 on every tone.
+ */
+.salt-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 2rem;
+}
+
+/* The scriptless override sits in a rule of its own, so the bare rule above still names the group
+   a flex container for the normaliser (scripts/salt_normalise_containers.mjs). */
+.salt-block > .salt-filter {
+  display: var(--salt-filter-scriptless, flex);
+}
+
+.salt-filter__button {
+  min-block-size: 2.5rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--salt-section-boundary, var(--color-border-strong));
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--salt-section-ink, var(--color-ink));
+  cursor: pointer;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+  font-family: var(--text-label--font-family);
+}
+
+.salt-filter__button:hover {
+  border-color: var(--salt-section-ink, var(--color-ink));
+}
+
+.salt-filter__button[aria-pressed='true'] {
+  border-color: var(--salt-section-ink, var(--color-ink));
+  background: var(--salt-section-ink, var(--color-ink));
+  color: var(--salt-section-ink-contra, var(--color-ink-inverse));
+}
+
+/* A card the chosen term leaves out. */
+.salt-showcase > li[hidden] {
+  display: none;
+}
+
+/*
+ * The badge: with a filter drawn, a caption card's line sits on its photograph's corner, the
+ * surface's ink on the surface whatever the band, the pair design-foundations proves at 4.5:1 in
+ * both modes. Its block offset is 0.5rem plus the title join the card's rhythm already gives the
+ * line (`--space-card-title`), which is not overridden here. A card with no photograph keeps the
+ * line in its flow. Once a term is chosen
+ * (`data-filtered`, which only the script sets) every shown card shares it, so the line fades out.
+ */
+.salt-block[data-filter] .salt-showcase[data-card-style='caption'] .salt-card:has(> .salt-showcase__media) > .salt-showcase__meta {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.75rem;
+  max-inline-size: calc(100% - 1.5rem);
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  pointer-events: none;
+}
+
+.salt-block[data-filtered] .salt-showcase__meta {
+  opacity: var(--opacity-invisible, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salt-block[data-filter] .salt-showcase__meta {
+    transition: opacity var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);
+  }
+}
+
+/*
  * ── The accordion and the index ─────────────────────────────────────────────────
  *
  * The accordion is the shared `.salt-accordion`, styled in `primitives.css`; all this adds is the

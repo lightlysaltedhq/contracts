@@ -1,0 +1,78 @@
+{
+  "section": "collection-showcase",
+  "$comment": "A filter value kept under a layout that does not offer it (ID-4468, review of #44, F4). Filter was set to services in the grid layout, then the layout changed to featured, where the field is hidden; the stored value stays. The filter is on only in the grid or list layout, so it is not on here even though the case studies carry two services: no group, no status, no data-filter and no data-terms are drawn, the count of 2 applies, and each card's line is the client.",
+  "summary": "Case studies in the featured layout with filter set to services from an earlier layout: no filter is drawn and the count of 2 applies.",
+  "values": {
+    "heading": "Recent work",
+    "source": "case-studies",
+    "layout": "featured",
+    "columns": "2",
+    "filter": "services",
+    "query": {
+      "mode": "automatic",
+      "count": 2
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "recent-work"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "meta": "Hill School",
+        "services": [
+          "meadow-sowing"
+        ],
+        "text": "A sports-field margin sown as a meadow."
+      },
+      {
+        "id": "village-green",
+        "title": "The village green",
+        "href": "/work/village-green/",
+        "meta": "Ashby Parish Council",
+        "services": [
+          "meadow-sowing",
+          "planting-design"
+        ],
+        "text": "Wildflower edges around a cricket square."
+      },
+      {
+        "id": "riverside-garden",
+        "title": "A garden by the river",
+        "href": "/work/riverside-garden/",
+        "meta": "Private client",
+        "text": "A private garden with no services recorded."
+      }
+    ],
+    "services": [
+      {
+        "id": "planting-design",
+        "title": "Planting design",
+        "href": "/services/planting-design/"
+      },
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "filterAll": "All projects",
+      "filterServices": "Filter projects by service"
+    }
+  }
+}
