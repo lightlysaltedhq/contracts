@@ -5563,6 +5563,58 @@ const CONTRACTS = [
     },
   },
   {
+    file: 'primitives.css',
+    what: 'the text arrow is spaced from its label as the icon arrow is',
+    why:
+      'the contract’s default arrow is the text `&#x2060;→`, and only `.salt-arrow > .salt-icon` had a ' +
+      'gap, so the glyph touched the last letter of every button and card link on both Salts (ID-4470, ' +
+      '15/12/2026). Deleting the rule leaves every test of the markup green.',
+    check: (rules) => {
+      const wanted = [
+        { selector: '.salt-arrow:not(:has(> .salt-icon))', gap: '0.3em' },
+        { selector: '.salt-button .salt-arrow:not(:has(> .salt-icon))', gap: '0.5em' },
+      ]
+      for (const { selector, gap } of wanted) {
+        const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selectors.includes(normalise(selector)))
+        if (rule === undefined) return `no unconditional \`${selector}\` rule in primitives.css`
+        const margin = declarationsOf(rule, new Set(['margin-inline-start']))
+        if (margin.length !== 1 || margin[0].value.trim() !== gap) {
+          return `\`${selector}\` must set \`margin-inline-start: ${gap}\` once, a logical gap so right-to-left text keeps it on the arrow’s other side`
+        }
+      }
+      return null
+    },
+  },
+  {
+    file: 'chrome.css',
+    what: 'a current submenu link is drawn on the brand tint in ink, with no underline',
+    why:
+      'an underline ran under every line of a submenu label that wraps or carries a second line ' +
+      '(ID-4467, JHA staging, 15/12/2026). The owner ruled on 15/12/2026 that the current link takes the ' +
+      'tint instead. Its ink is `ink`, the one text colour design-foundations proves on `brand.tint` in ' +
+      'both modes; the brand fill on the tint is proved in neither.',
+    check: (rules) => {
+      const selector = normalise(".salt-nav__sublink[aria-current='page']")
+      const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selectors.includes(selector))
+      if (rule === undefined) return 'no unconditional `.salt-nav__sublink[aria-current=\'page\']` rule in chrome.css'
+      const expect = { background: 'var(--color-brand-tint)', color: 'var(--color-ink)', 'text-decoration': 'none' }
+      for (const [property, value] of Object.entries(expect)) {
+        const written = declarationsOf(rule, new Set([property]))
+        if (written.length !== 1 || written[0].value.trim() !== value) {
+          return `the current submenu link must set \`${property}: ${value}\` once`
+        }
+      }
+      const underlined = rules.some(
+        (other) =>
+          other !== rule &&
+          other.selectors.includes(selector) &&
+          declarationsOf(other, new Set(['text-decoration', 'text-decoration-line'])).some((d) => /underline/.test(d.value)),
+      )
+      if (underlined) return 'another rule underlines the current submenu link'
+      return null
+    },
+  },
+  {
     file: 'blocks.css',
     what: 'the arrow after a linked card title takes its words’ colour',
     why:

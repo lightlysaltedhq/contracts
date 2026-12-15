@@ -453,11 +453,28 @@ button.salt-theme-toggle {
  * ruling of 28/09/2026 (BD-185); it was semibold beside regular links until the links took the
  * role, and a current item drawn heavier than the rest is not the menu's design.
  */
-.salt-nav__link[aria-current='page'],
-.salt-nav__sublink[aria-current='page'] {
+.salt-nav__link[aria-current='page'] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
+}
+
+/*
+ * A current submenu link is drawn on the brand-tint wash instead, with no underline (the owner's
+ * ruling of 15/12/2026, ID-4467). The rule ran under every line of a label that wraps or carries a
+ * second line, as a mega-menu description does. The ink is `ink`, the one text colour
+ * design-foundations proves on `brand.tint` (4.5:1, light and dark, its `[ink, brand.tint]` rule)
+ * and the brand-tint tone's own; the brand fill on that wash is proved in neither mode. The header
+ * and the drawer draw on `surface`, so these are the roles a submenu link sits on in both.
+ *
+ * No submenu needs a pointer bridge for this. Salt's submenu opens on its toggle or on focus,
+ * never on hover, and it starts at the item's own edge (`inset-block-start: 100%`), so there is no
+ * gap for the pointer to cross.
+ */
+.salt-nav__sublink[aria-current='page'] {
+  background: var(--color-brand-tint);
+  color: var(--color-ink);
+  text-decoration: none;
 }
 
 /*
