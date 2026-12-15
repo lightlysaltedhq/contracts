@@ -453,11 +453,47 @@ button.salt-theme-toggle {
  * ruling of 28/09/2026 (BD-185); it was semibold beside regular links until the links took the
  * role, and a current item drawn heavier than the rest is not the menu's design.
  */
-.salt-nav__link[aria-current='page'],
-.salt-nav__sublink[aria-current='page'] {
+.salt-nav__link[aria-current='page'] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
+}
+
+/*
+ * A current submenu link is drawn on the brand-tint wash instead, with no underline (the owner's
+ * ruling of 15/12/2026, ID-4467). The rule ran under every line of a label that wraps or carries a
+ * second line, as a mega-menu description does. The label is `on-brand-tint`, routed as the
+ * brand-tint tone routes it in `sections.css`, `var(--color-on-brand-tint, var(--color-ink))`: the
+ * role design-foundations measures against `brand.tint`, and `ink` (its `[ink, brand.tint]` rule,
+ * light and dark) for an implementation that does not emit the role. It is written here rather than
+ * read through `--salt-section-on-brand-tint` because this rule paints the tint itself, so the pair
+ * is the same whatever tone sits around it; the brand seed on that wash is proved in neither mode.
+ *
+ * Colour alone is not enough (WCAG 1.4.1): the wash measures about 1.2 to 1.8:1 against the panel,
+ * and under forced colours the browser drops it altogether. So the label is also one weight rung
+ * heavier than the other submenu links (the owner's ruling of 15/12/2026). They are set in `label`,
+ * whose default weight in design-foundations is `semibold`, and the next rung the contract emits is
+ * `--weight-bold`. A brand that sets `label` itself in bold gets no heavier label, and keeps the
+ * wash and the forced-colours border below. The top-level row keeps its underline and `label`'s own
+ * weight (BD-185). Under forced colours the current link is boxed in `CanvasText`, a system colour,
+ * since the wash is gone there; a border rather than an outline, so the focus ring, which is an
+ * outline, still draws over it. Still no underline.
+ *
+ * No submenu needs a pointer bridge for this. Salt's submenu opens on its toggle or on focus,
+ * never on hover, and it starts at the item's own edge (`inset-block-start: 100%`), so there is no
+ * gap for the pointer to cross.
+ */
+.salt-nav__sublink[aria-current='page'] {
+  background: var(--color-brand-tint);
+  color: var(--color-on-brand-tint, var(--color-ink));
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  .salt-nav__sublink[aria-current='page'] {
+    border: 2px solid CanvasText;
+  }
 }
 
 /*

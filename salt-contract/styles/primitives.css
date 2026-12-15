@@ -633,6 +633,23 @@ body {
   white-space: nowrap;
 }
 
+/*
+ * The text arrow, the contract's default (`&#x2060;→`), takes the gaps the icon takes below: about
+ * .3em after a label, .5em in a button (ID-4470). Before, only the icon was spaced, and the glyph
+ * touched the label's last letter. The margin is on the wrapper, after the label's last letter and
+ * before the word joiner, so the joiner still holds the arrow to the word: an inline box's edge is
+ * no break opportunity. Logical, so in right-to-left text the gap is on the arrow's other side. The
+ * icon arrow is left out, as its own margin already spaces it; an engine without `:has()` drops
+ * these rules and draws the text arrow as before.
+ */
+.salt-arrow:not(:has(> .salt-icon)) {
+  margin-inline-start: 0.3em;
+}
+
+.salt-button .salt-arrow:not(:has(> .salt-icon)) {
+  margin-inline-start: 0.5em;
+}
+
 .salt-arrow > .salt-icon {
   --salt-icon-size: 0.7em;
 

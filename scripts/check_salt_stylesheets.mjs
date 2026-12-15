@@ -1503,6 +1503,16 @@ const inBaseLayer = (file, rule) => file === 'base.css' && /^@layer\s+base$/i.te
 const INHERITING_CONTROLS = ['.salt-contact__input', '.salt-search__input']
 
 /**
+ * The one state marked by weight as well as by something else, each excused once by file, selector,
+ * property and value: the current submenu link, one rung above `label`'s default `semibold`, because
+ * its wash alone is about 1.2 to 1.8:1 against the panel and vanishes under forced colours (the owner's
+ * ruling of 15/12/2026, ID-4467).
+ */
+const STATE_WEIGHTS = [
+  { file: 'chrome.css', selector: ".salt-nav__sublink[aria-current='page']", property: 'font-weight', value: 'var(--weight-bold)' },
+]
+
+/**
  * Every component core sets in a text role, and the role: BD-173's, MR-4's by Ollie's ruling of
  * 26/09/2026, the four his ruling of 28/09/2026 added (BD-185), a case study's detail labels
  * (BD-178), and the footer's column titles and links, moved to `heading-4` and `small` by his ruling
@@ -5637,6 +5647,81 @@ const CONTRACTS = [
     },
   },
   {
+    file: 'primitives.css',
+    what: 'the text arrow is spaced from its label as the icon arrow is',
+    why:
+      'the contract’s default arrow is the text `&#x2060;→`, and only `.salt-arrow > .salt-icon` had a ' +
+      'gap, so the glyph touched the last letter of every button and card link on both Salts (ID-4470, ' +
+      '15/12/2026). Deleting the rule leaves every test of the markup green.',
+    check: (rules) => {
+      const wanted = [
+        { selector: '.salt-arrow:not(:has(> .salt-icon))', gap: '0.3em' },
+        { selector: '.salt-button .salt-arrow:not(:has(> .salt-icon))', gap: '0.5em' },
+      ]
+      for (const { selector, gap } of wanted) {
+        const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selectors.includes(normalise(selector)))
+        if (rule === undefined) return `no unconditional \`${selector}\` rule in primitives.css`
+        const margin = declarationsOf(rule, new Set(['margin-inline-start']))
+        if (margin.length !== 1 || margin[0].value.trim() !== gap) {
+          return `\`${selector}\` must set \`margin-inline-start: ${gap}\` once, a logical gap so right-to-left text keeps it on the arrow’s other side`
+        }
+      }
+      return null
+    },
+  },
+  {
+    file: 'chrome.css',
+    what: 'a current submenu link is drawn on the brand tint in on-brand-tint, a rung bolder, boxed under forced colours, with no underline',
+    why:
+      'an underline ran under every line of a submenu label that wraps or carries a second line ' +
+      '(ID-4467, JHA staging, 15/12/2026). The owner ruled on 15/12/2026 that the current link takes the ' +
+      'tint instead. Its label is `on-brand-tint`, the role design-foundations measures against `brand.tint`, ' +
+      'falling back to `ink` as the brand-tint tone routes it, so an implementation that emits no role draws ' +
+      'the one text colour foundations proves on the tint in both modes; the brand seed on the tint is proved in neither. ' +
+      'The wash alone is about 1.2 to 1.8:1 against the panel and the browser drops it under forced colours, so ' +
+      'the link would be marked by colour alone, and then not at all (WCAG 1.4.1). The owner ruled on 15/12/2026 ' +
+      'that the label is also one rung bolder, `--weight-bold` above `label`’s default `semibold`, and that under ' +
+      '`forced-colors: active` it is boxed by a border in a system colour, which the browser keeps.',
+    check: (rules) => {
+      const selector = normalise(".salt-nav__sublink[aria-current='page']")
+      const rule = rules.find((candidate) => candidate.at.length === 0 && candidate.selectors.includes(selector))
+      if (rule === undefined) return 'no unconditional `.salt-nav__sublink[aria-current=\'page\']` rule in chrome.css'
+      const expect = { background: 'var(--color-brand-tint)', color: 'var(--color-on-brand-tint, var(--color-ink))', 'font-weight': 'var(--weight-bold)', 'text-decoration': 'none' }
+      for (const [property, value] of Object.entries(expect)) {
+        const written = declarationsOf(rule, new Set([property]))
+        if (written.length !== 1 || written[0].value.trim() !== value) {
+          return `the current submenu link must set \`${property}: ${value}\` once`
+        }
+      }
+      /* Under forced colours: a border, solid and at least 1px, in a CSS system colour, on a rule whose
+         only condition is `forced-colors: active`. */
+      const SYSTEM = /^(?:canvastext|linktext|highlight|highlighttext|buttontext|buttonborder|activetext|visitedtext|graytext|field|fieldtext|mark|marktext|accentcolor|accentcolortext|selecteditem|selecteditemtext)$/i
+      const forced = rules.filter(
+        (candidate) =>
+          candidate.selectors.includes(selector) &&
+          conditional(candidate.at).length === 1 &&
+          /^@media\s*\(\s*forced-colors\s*:\s*active\s*\)$/i.test(conditional(candidate.at)[0].trim()),
+      )
+      const boxed = forced.some((candidate) =>
+        declarationsOf(candidate, new Set(['border'])).some(({ value }) => {
+          const parts = value.trim().split(/\s+/)
+          return parts.length === 3 && /^(?:[1-9]\d*(?:\.\d+)?)px$/.test(parts[0]) && parts[1].toLowerCase() === 'solid' && SYSTEM.test(parts[2])
+        }),
+      )
+      if (!boxed) {
+        return 'no `@media (forced-colors: active)` rule boxes the current submenu link; write `border: 2px solid CanvasText` there, a system colour the browser keeps when it drops the wash'
+      }
+      const underlined = rules.some(
+        (other) =>
+          other !== rule &&
+          other.selectors.includes(selector) &&
+          declarationsOf(other, new Set(['text-decoration', 'text-decoration-line'])).some((d) => /underline/.test(d.value)),
+      )
+      if (underlined) return 'another rule underlines the current submenu link'
+      return null
+    },
+  },
+  {
     file: 'blocks.css',
     what: 'the arrow after a linked card title takes its words’ colour',
     why:
@@ -5968,7 +6053,9 @@ const CONTRACTS = [
       'The role is asked of the component’s own rule, unconditionally, since a role inside a query leaves ' +
       'the body text below it, and no other rule naming the component sets its text, a weight included, ' +
       'inside a query or out: a state is marked by something other than weight (Ollie’s ruling of ' +
-      '28/09/2026), and any override takes the component back from the editor’s scale.',
+      '28/09/2026), and any override takes the component back from the editor’s scale. The one exception ' +
+      'is the current submenu link’s bold label, which the owner ruled on 15/12/2026 alongside its wash ' +
+      'and its forced-colours border, excused once by selector and value.',
     check: (_rules, all) => {
       /* A subject naming no class cannot be matched to a component by this gate, so it forbids rather
          than models: text is set on such an element only by the rules listed by name. */
@@ -6033,6 +6120,7 @@ const CONTRACTS = [
               if (!ROLE_PROPERTIES.has(name) && name !== 'font') continue
               const value = (rule.values[index] ?? '').trim()
               if (isImportant(value)) return `\`${rule.selectors.join(', ')}\` in ${file} declares \`${property}\` !important on \`${subject}\`, which no contract here can rank`
+              if (STATE_WEIGHTS.some((entry) => entry.file === file && rule.at.length === 0 && rule.selectors.length === 1 && rule.selectors[0] === normalise(entry.selector) && entry.property === name && entry.value === value.replace(/\s+/g, ' ').toLowerCase())) continue
               /* A weight rung included (#198 review, F1): a state is not marked by weight, so no rung is
                  excused, and a rule inside a query is refused as one outside it is. */
               return `\`${rule.selectors.join(', ')}\` in ${file} sets \`${property}: ${value}\` on \`${subject}\`, which ${where} sets in \`${entry.role}\`; only that rule sets its text, a weight included, inside a query or out`
