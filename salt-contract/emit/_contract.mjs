@@ -352,7 +352,10 @@ export function unmetSources(fields, installed, at, unfitted = fields) {
     const need = f.type === 'collection-query' ? f.source : f.type === 'relationship' && f.to !== 'users' ? f.to : undefined
     const own = need && !installed.has(need) ? [`the source ${need} (${where})`] : []
     if (selects.has(f.name) && f.options.length === 0) {
-      own.push(`one of the sources ${sourceValues(unfitted.find((u) => u.name === f.name)).join(', ')} (${where})`)
+      // listedSources holds sectors back while sector pages is off, so the message names that
+      // condition: a site with sectors installed would otherwise read it as already met.
+      const names = sourceValues(unfitted.find((u) => u.name === f.name)).map((s) => (s === 'sectors' ? 'sectors with sector pages on' : s))
+      own.push(`one of the sources ${names.join(', ')} (${where})`)
     }
     const below = unfitted.find((u) => u.name === f.name)?.fields ?? f.fields
     return [...own, ...(f.fields ? unmetSources(f.fields, installed, where, below) : [])]
