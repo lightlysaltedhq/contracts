@@ -6112,7 +6112,8 @@ const CONTRACTS = [
     why:
       'The owner’s rulings of 15/12/2026, R1 and R2: an outline card’s border turns brand on hover and ' +
       'while its link has keyboard focus, with a 1px ring of the same colour outside it, read through the ' +
-      'band’s `--salt-section-link-hover` and falling back to the neutral boundary, so the colour is a ' +
+      'band’s `--salt-section-link-hover` (the tone’s ink inside a band where no `link.hover` is emitted) ' +
+      'and, outside every band, falling back to the neutral boundary, so the colour is a ' +
       'role measured on the tone (4.5:1 on the surfaces, over the 3:1 a boundary needs). A tidy-up ' +
       'dropping the ring, the focus state or the route back to the control line leaves every markup ' +
       'test green.',

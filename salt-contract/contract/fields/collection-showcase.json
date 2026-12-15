@@ -338,11 +338,11 @@
         },
         {
           "value": "outline",
-          "label": "Outline (a plain card whose edge turns brand on hover and focus)"
+          "label": "Outline (a plain card whose edge takes the link hover colour on hover and focus)"
         }
       ],
       "default": "standard",
-      "description": "Standard is the card as it has always been drawn. Caption suits case studies, sectors and features; Outline suits services.",
+      "description": "Standard is the card as it has always been drawn. Caption suits case studies, sectors and features; Outline suits services. The link hover colour is the brand where the design sets one; without it, the band's text colour.",
       "condition": [
         {
           "field": "source",

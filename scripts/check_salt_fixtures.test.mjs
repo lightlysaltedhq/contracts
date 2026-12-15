@@ -1600,6 +1600,22 @@ test("ID-4468: a page drawing the filter hides it without script from its head; 
   // inside a synced pattern, template part or widget area), and the style hides nothing elsewhere.
   expectNoComplaint(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html/)
 })
+test("ID-4468: the outline card's edge falls back to the tone's ink inside a band, and to the boundary only outside every band (review of #44, N3)", () => {
+  // sections.css routes --salt-section-link-hover to var(--color-link-hover, var(--color-ink)) on
+  // every tone, so the boundary in blocks.css's fallback is reached only outside every band.
+  const sections = readFileSync(path.join(pkg, 'styles/sections.css'), 'utf8')
+  assert.match(sections, /--salt-section-link-hover: var\(--color-link-hover, var\(--color-ink\)\);/)
+  const tokens = JSON.parse(readFileSync(path.join(pkg, 'contract/token-layer.json'), 'utf8'))
+  const meaning = JSON.stringify(tokens).match(/"name":"--color-link-hover","meaning":"([^"]*)"/)[1]
+  assert.match(meaning, /inside every band the edge takes the tone's ink/)
+  assert.doesNotMatch(meaning, /falling back to the band's boundary/)
+  const blocks = readFileSync(path.join(pkg, 'styles/blocks.css'), 'utf8')
+  assert.doesNotMatch(blocks, /falling back to the band's control line where no `link\.hover` is emitted/)
+  assert.match(blocks, /only outside every band does it fall back to the page's control/)
+  const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
+  const outline = fields.fields.find((f) => f.name === 'cardStyle').options.find((o) => o.value === 'outline')
+  assert.doesNotMatch(outline.label, /turns brand/)
+})
 test("ID-4468: the script's All undoes each thing a term's choice does, by name (review of #44, F6)", () => {
   const markup = JSON.parse(readFileSync(path.join(pkg, 'contract/markup/collection-showcase.json'), 'utf8'))
   const all = markup.script.withScript.slice(markup.script.withScript.indexOf('Choosing All'))
