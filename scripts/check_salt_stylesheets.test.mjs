@@ -533,8 +533,8 @@ describe('the ancestor mark cannot draw on the element that IS the current page'
     const { code, output } = gate('chrome.css', (source) =>
       replacing(ANCESTOR, '.salt-nav__item[data-current-section] > .salt-nav__link')(
         replacing(
-          ".salt-nav__link[aria-current='page'],",
-          "[aria-current='page'],",
+          ".salt-nav__link[aria-current='page'] {",
+          "[aria-current='page'] {",
         )(source),
       ),
     )
@@ -1931,7 +1931,7 @@ describe('each component keeps the role the contract names for it', () => {
     ['a weight rung on a component for a state', 'primitives.css', appending(".salt-button[aria-pressed='true'] {\n  font-weight: var(--weight-bold);\n}"), "sets `font-weight: var(--weight-bold)` on `.salt-button[aria-pressed='true']`, which `.salt-button` in primitives.css sets in `label`"],
     ['a weight on a menu link inside a query (#198 review, F1)', 'chrome.css', appending('@media (min-width: 48rem) {\n  .salt-nav__link {\n    font-weight: var(--weight-regular);\n  }\n}'), 'sets `font-weight: var(--weight-regular)` on `.salt-nav__link`, which `.salt-nav__link` in chrome.css sets in `label`'],
     ['a weight on a button inside a band (#198 review, F1)', 'blocks.css', appending('.salt-hero .salt-button {\n  font-weight: var(--weight-regular);\n}'), 'sets `font-weight: var(--weight-regular)` on `.salt-hero .salt-button`, which `.salt-button` in primitives.css sets in `label`'],
-    ['the current menu item made bold again', 'chrome.css', replacing(".salt-nav__sublink[aria-current='page'] {\n  text-decoration: underline;", ".salt-nav__sublink[aria-current='page'] {\n  font-weight: var(--weight-bold);\n  text-decoration: underline;"), "sets `font-weight: var(--weight-bold)` on `.salt-nav__link[aria-current='page']`"],
+    ['the current menu item made bold again', 'chrome.css', replacing(".salt-nav__link[aria-current='page'] {\n  text-decoration: underline;", ".salt-nav__link[aria-current='page'] {\n  font-weight: var(--weight-bold);\n  text-decoration: underline;"), "sets `font-weight: var(--weight-bold)` on `.salt-nav__link[aria-current='page']`"],
     ['the current page number made bold again', 'primitives.css', replacing(".salt-pagination__link[aria-current='page'] {\n  border-color: currentColor;", ".salt-pagination__link[aria-current='page'] {\n  border-color: currentColor;\n  font-weight: var(--weight-bold);"), "sets `font-weight: var(--weight-bold)` on `.salt-pagination__link[aria-current='page']`"],
   ])('fails %s', (_case, file, mutate, message) => {
     const { code, output } = gate(file, mutate)
@@ -2279,6 +2279,36 @@ describe('the pins read equivalent spellings, and say so when they cannot', () =
     const { output } = gate('blocks.css', arrowColour('blue'))
     expect(output).toContain('blocks.css: the arrow after a linked card title takes its words’ colour')
     expect(output).not.toContain('primitives.css: the arrow after a way onward is drawn in its line')
+  })
+})
+
+/* The text arrow's gap and the current submenu link's tint (ID-4470, ID-4467), each failing by name. */
+describe('the text arrow gap and the current submenu link fail', () => {
+  const GAP = '.salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.3em;\n}'
+  const BUTTON_GAP = '.salt-button .salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.5em;\n}'
+  const CURRENT = ".salt-nav__sublink[aria-current='page'] {\n  background: var(--color-brand-tint);\n  color: var(--color-on-brand-tint, var(--color-ink));\n  font-weight: var(--weight-bold);\n  text-decoration: none;\n}"
+  const FORCED = "@media (forced-colors: active) {\n  .salt-nav__sublink[aria-current='page'] {\n    border: 2px solid CanvasText;\n  }\n}"
+  itEach([
+    ['primitives.css', 'the text arrow’s gap deleted', replacing(GAP, ''), 'no unconditional `.salt-arrow:not(:has(> .salt-icon))` rule'],
+    ['primitives.css', 'the text arrow’s gap made physical', replacing(GAP, GAP.replace('margin-inline-start', 'margin-left')), 'must set `margin-inline-start: 0.3em` once'],
+    ['primitives.css', 'the button’s text arrow gap deleted', replacing(BUTTON_GAP, ''), 'no unconditional `.salt-button .salt-arrow:not(:has(> .salt-icon))` rule'],
+    ['chrome.css', 'the current submenu link underlined again', replacing(CURRENT, ".salt-nav__sublink[aria-current='page'] {\n  text-decoration: underline;\n}"), 'must set `background: var(--color-brand-tint)` once'],
+    ['chrome.css', 'the current submenu link given the brand seed as its label', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-brand)')), 'reads `--color-brand` in `color`'],
+    ['chrome.css', 'the current submenu link drawn in plain ink, ignoring the role', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-ink)')), 'must set `color: var(--color-on-brand-tint, var(--color-ink))` once'],
+    ['chrome.css', 'the current submenu link reading the role off its tint', replacing(CURRENT, CURRENT.replace('  background: var(--color-brand-tint);\n', '')), 'reads `--color-on-brand-tint` in `color` without going through its tone'],
+    ['chrome.css', 'the current submenu link’s bold label dropped, so the wash marks it alone', replacing(CURRENT, CURRENT.replace('  font-weight: var(--weight-bold);\n', '')), 'must set `font-weight: var(--weight-bold)` once'],
+    ['chrome.css', 'the current submenu link set in a weight literal', replacing(CURRENT, CURRENT.replace('var(--weight-bold)', '700')), 'must set `font-weight: var(--weight-bold)` once'],
+    ['chrome.css', 'the current submenu link’s forced-colours border deleted', replacing(FORCED, ''), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the forced-colours border drawn in a brand role the browser overrides', replacing(FORCED, FORCED.replace('CanvasText', 'var(--color-border-strong)')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the box moved out of forced colours, where the wash is gone', replacing(FORCED, FORCED.replace('(forced-colors: active)', '(prefers-contrast: more)')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the box drawn dotted at zero width', replacing(FORCED, FORCED.replace('2px solid', '0px solid')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the bold weight spread to every submenu link', appending('.salt-nav__sublink:hover {\n  font-weight: var(--weight-bold);\n}'), 'sets `font-weight: var(--weight-bold)` on `.salt-nav__sublink:hover`'],
+    ['chrome.css', 'the excused weight widened to a second selector', replacing(CURRENT, CURRENT.replace(".salt-nav__sublink[aria-current='page'] {", ".salt-nav__sublink[aria-current='page'],\n.salt-nav__link[aria-current='page'] {")), 'sets `font-weight: var(--weight-bold)`'],
+    ['chrome.css', 'a later rule underlining the current submenu link', appending(".salt-nav__sublink[aria-current='page'] {\n  text-decoration-line: underline;\n}"), 'another rule underlines the current submenu link'],
+  ])('%s: fails %s', (file, _case, mutate, message) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
   })
 })
 
@@ -2752,6 +2782,116 @@ describe('the gate knows when it is the script being run', () => {
     const broken = () => { throw new Error('EACCES') }
     expect(isMainModule(self, path.join(HERE, 'elsewhere.mjs'), broken)).toBe(true)
     expect(isMainModule(self, GATE, broken)).toBe(true)
+  })
+})
+
+/**
+ * The brand text roles (ID-4489, owner’s ruling of 15/12/2026). `link.hover` and `on-brand-tint` are
+ * each measured against one ground, so each tone routes them onto a ground they are measured on, and
+ * its own ink elsewhere; over a photograph both take the tone’s ink; and the brand seed is never a
+ * text colour. Each case is an edit that draws brand-register text on a ground nobody measured it
+ * against, or spells the routing in a way the contract does not read.
+ */
+describe('the brand text roles are routed through the tones', () => {
+  const ROUTING = 'every tone routes the brand text roles onto a ground they are measured on, and nothing reads them around the tones'
+  /* The first occurrence only: the light tone rule comes before its dark twin. */
+  const first = (from, to) => (css) => {
+    expect(css.includes(from)).toBe(true)
+    return css.replace(from, to)
+  }
+  const SURFACE = ".salt-section[data-tone='surface'],\n.salt-footer[data-tone='surface'] {\n"
+  const INVERSE_DARK = "[data-theme='dark'] .salt-section[data-tone-dark='surface-inverse'],\n[data-theme='dark'] .salt-footer[data-tone-dark='surface-inverse'] {\n"
+  /* A line inside one tone rule, found from that rule's head. */
+  const inTone = (head, from, to) => (css) => {
+    const at = css.indexOf(head)
+    expect(at >= 0).toBe(true)
+    const end = css.indexOf('}\n', at)
+    const block = css.slice(at, end)
+    expect(block.includes(from)).toBe(true)
+    return `${css.slice(0, at)}${block.replace(from, to)}${css.slice(end)}`
+  }
+  const LINK_ON_SURFACE = '  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n'
+
+  itEach([
+    ['the surface tone drops the link route', 'sections.css', inTone(SURFACE, LINK_ON_SURFACE, ''), "`.salt-section[data-tone='surface']` declares `--salt-section-link-hover` 0 times"],
+    ['the surface tone declares the link route twice', 'sections.css', inTone(SURFACE, LINK_ON_SURFACE, `${LINK_ON_SURFACE}${LINK_ON_SURFACE}`), 'declares `--salt-section-link-hover` 2 times'],
+    ['the surface tone loses the fallback to its ink', 'sections.css', inTone(SURFACE, LINK_ON_SURFACE, '  --salt-section-link-hover: var(--color-link-hover);\n'), 'write `var(--color-link-hover, var(--color-ink))`'],
+    ['the surface tone routes the link to the brand seed', 'sections.css', inTone(SURFACE, LINK_ON_SURFACE, '  --salt-section-link-hover: var(--color-brand, var(--color-ink));\n'), "routes `--salt-section-link-hover` to `var(--color-brand, var(--color-ink))`"],
+    ['the surface tone goes `!important`', 'sections.css', inTone(SURFACE, LINK_ON_SURFACE, '  --salt-section-link-hover: var(--color-link-hover, var(--color-ink)) !important;\n'), 'as `!important`'],
+    ['the surface tone routes the label to the brand-tint role it is not measured on', 'sections.css', inTone(SURFACE, '  --salt-section-on-brand-tint: var(--color-ink);\n', '  --salt-section-on-brand-tint: var(--color-on-brand-tint, var(--color-ink));\n'), 'no brand text role is measured against the `surface` ground'],
+    ['the brand-tint tone takes `link.hover`, which is not measured on the wash', 'sections.css', first('  --salt-section-link-hover: var(--color-on-brand-tint, var(--color-ink));\n', '  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n'), 'write `var(--color-on-brand-tint, var(--color-ink))`'],
+    ['the dark inverted band routes the link to `link.hover`, chosen against the other pole', 'sections.css', inTone(INVERSE_DARK, '  --salt-section-link-hover: var(--color-ink-inverse);\n', '  --salt-section-link-hover: var(--color-link-hover, var(--color-ink-inverse));\n'), 'no brand text role is measured against the `surface-inverse` ground'],
+    ['the inverted band routes the label to the light-band ink', 'sections.css', first('  --salt-section-on-brand-tint: var(--color-ink-inverse);\n', '  --salt-section-on-brand-tint: var(--color-ink);\n'), 'write `var(--color-ink-inverse)`, the tone’s own ink'],
+    ['a block repoints the link route inside a band', 'blocks.css', appending('.salt-stats {\n  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n}'), '`.salt-stats` in `blocks.css` declares `--salt-section-link-hover` outside the tone rules'],
+    ['a card title reads `link.hover` directly', 'blocks.css', appending('.salt-card__title:hover {\n  color: var(--color-link-hover, var(--color-ink));\n}'), 'reads `--color-link-hover` in `color` without going through its tone'],
+    ['a private variable carries `on-brand-tint` past the check', 'blocks.css', appending('.salt-stat {\n  --salt-stat-accent: var(--color-on-brand-tint, var(--color-ink));\n}'), 'reads `--color-on-brand-tint` in `--salt-stat-accent`'],
+    ['`on-brand-tint` is drawn on a surface ground', 'chrome.css', appending('.salt-note-chip {\n  background-color: var(--color-surface);\n  color: var(--color-on-brand-tint, var(--color-ink));\n}'), 'reads `--color-on-brand-tint` in `color`'],
+    ['the consent banner stops pinning the link route, so a brand-tint footer hands it `on-brand-tint` on `surface`', 'primitives.css', replacing('.salt-consent-banner {\n  --salt-section-ink: var(--color-ink);\n  --salt-section-ink-contra: var(--color-ink-inverse);\n  --salt-section-ink-muted: var(--color-ink-muted);\n  --salt-section-border: var(--color-border);\n  --salt-section-boundary: var(--color-border-strong);\n  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n', '.salt-consent-banner {\n  --salt-section-ink: var(--color-ink);\n  --salt-section-ink-contra: var(--color-ink-inverse);\n  --salt-section-ink-muted: var(--color-ink-muted);\n  --salt-section-border: var(--color-border);\n  --salt-section-boundary: var(--color-border-strong);\n'), '`.salt-consent-banner` in `primitives.css` repaints the `surface` ground and pins the section ink but declares `--salt-section-link-hover` 0 times'],
+    ['the consent panel pins the label to `on-brand-tint` on its `surface`', 'primitives.css', replacing('.salt-consent-panel {\n  --salt-section-ink: var(--color-ink);\n  --salt-section-ink-contra: var(--color-ink-inverse);\n  --salt-section-ink-muted: var(--color-ink-muted);\n  --salt-section-border: var(--color-border);\n  --salt-section-boundary: var(--color-border-strong);\n  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n  --salt-section-on-brand-tint: var(--color-ink);\n', '.salt-consent-panel {\n  --salt-section-ink: var(--color-ink);\n  --salt-section-ink-contra: var(--color-ink-inverse);\n  --salt-section-ink-muted: var(--color-ink-muted);\n  --salt-section-border: var(--color-border);\n  --salt-section-boundary: var(--color-border-strong);\n  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));\n  --salt-section-on-brand-tint: var(--color-on-brand-tint, var(--color-ink));\n'), 'repaints the `surface` ground but pins `--salt-section-on-brand-tint` to `var(--color-on-brand-tint, var(--color-ink))`; write `var(--color-ink)`'],
+    ['the untoned header reads the label route on the `surface` it paints, without pinning it', 'chrome.css', appending('.salt-header__note {\n  background: var(--color-surface);\n  color: var(--salt-section-on-brand-tint, var(--color-ink));\n}'), '`.salt-header__note` in `chrome.css` paints the `surface` ground but reads `--salt-section-on-brand-tint` in `color` without pinning it'],
+    ['a chip on the wash reads the label route without pinning it, so another band’s route lands on the wash', 'chrome.css', appending('.salt-note-chip {\n  background-color: var(--color-brand-tint);\n  color: var(--salt-section-on-brand-tint, var(--color-on-brand-tint, var(--color-ink)));\n}'), 'paints the `brand-tint` ground but reads `--salt-section-on-brand-tint` in `color` without pinning it'],
+    ['a rule that paints nothing reads the link route with `on-brand-tint` as its fallback', 'blocks.css', appending('.salt-card__title[data-x]:hover {\n  color: var(--salt-section-link-hover, var(--color-on-brand-tint, var(--color-ink)));\n}'), 'sits on the page’s `surface` ground; write `var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)))`'],
+    ['a read of the route has no fallback at all', 'blocks.css', appending('.salt-card__title[data-x]:hover {\n  color: var(--salt-section-link-hover);\n}'), 'with the fallback `none`'],
+    ['a read of the route falls back to the section ink, undefined outside every band', 'blocks.css', appending('.salt-card__title[data-x]:hover {\n  color: var(--salt-section-link-hover, var(--salt-section-ink));\n}'), 'with the fallback `var(--salt-section-ink)`'],
+    ['a rule on the brand fill reads the link route', 'primitives.css', appending('.salt-note {\n  background-color: var(--color-brand);\n  color: var(--salt-section-link-hover, var(--color-ink));\n}'), 'on a ground no tone routes'],
+    ['an island pins the section ink on a ground no tone routes', 'blocks.css', appending('.salt-note {\n  --salt-section-ink: var(--color-on-brand);\n  background-color: var(--color-brand);\n}'), '`.salt-note` in `blocks.css` pins `--salt-section-ink` but paints no tone’s ground'],
+  ])('fails when %s', (_case, file, mutate, message) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain(ROUTING)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['a header link reads the route with the role as its fallback', 'chrome.css', appending('.salt-header__note:hover {\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n}')],
+    ['a chip draws `on-brand-tint` on the brand-tint wash it is measured against', 'chrome.css', appending('.salt-note-chip {\n  background-color: var(--color-brand-tint);\n  color: var(--color-on-brand-tint, var(--color-ink));\n}')],
+    ['a card title reads the route', 'blocks.css', appending('.salt-card__title[data-x]:hover {\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n}')],
+    ['a ghost button on a transparent ground reads the band’s link route', 'primitives.css', appending('.salt-button[data-x]:hover {\n  background-color: transparent;\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n}')],
+    ['a rule with no background reads the band’s link route', 'primitives.css', appending('.salt-button[data-x]:hover {\n  background: none;\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n}')],
+    ['a rule on the section’s own ground reads the band’s link route', 'primitives.css', appending('.salt-button[data-x]:hover {\n  background-color: var(--salt-section-bg, var(--color-surface));\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n}')],
+    ['an island on the wash pins its routes and reads the label route', 'chrome.css', appending('.salt-note-chip {\n  --salt-section-ink: var(--color-ink);\n  --salt-section-link-hover: var(--color-on-brand-tint, var(--color-ink));\n  --salt-section-on-brand-tint: var(--color-on-brand-tint, var(--color-ink));\n  background-color: var(--color-brand-tint);\n  color: var(--salt-section-on-brand-tint, var(--color-on-brand-tint, var(--color-ink)));\n}')],
+    ['an inverted island pins the inverted ground’s routes', 'blocks.css', appending('.salt-note {\n  --salt-section-ink: var(--color-ink-inverse);\n  --salt-section-link-hover: var(--color-ink-inverse);\n  --salt-section-on-brand-tint: var(--color-ink-inverse);\n  background-color: var(--color-surface-inverse);\n}')],
+  ])('passes %s', (_case, file, mutate) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain('PASS: ')
+    expect(code).toBe(0)
+  })
+
+  const MEDIA = '.salt-section[data-media] > .salt-section__content {\n  --salt-section-link-hover: var(--salt-section-ink);\n  --salt-section-on-brand-tint: var(--salt-section-ink);\n}'
+  itEach([
+    ['the photograph rule is deleted', replacing(MEDIA, ''), 'no unconditional `.salt-section[data-media] > .salt-section__content` rule declares `--salt-section-link-hover`'],
+    ['the photograph rule forgets the label', replacing(MEDIA, '.salt-section[data-media] > .salt-section__content {\n  --salt-section-link-hover: var(--salt-section-ink);\n}'), 'declares `--salt-section-on-brand-tint`'],
+    ['the photograph rule applies above a breakpoint only', replacing(MEDIA, `@media (min-width: 48rem) {\n${MEDIA}\n}`), 'no unconditional'],
+    ['the photograph rule points the link back at `link.hover`', replacing(MEDIA, MEDIA.replace('--salt-section-link-hover: var(--salt-section-ink)', '--salt-section-link-hover: var(--color-link-hover)')), 'at `--color-link-hover`, not `--salt-section-ink`'],
+    ['the photograph rule gains a fallback', replacing(MEDIA, MEDIA.replace('--salt-section-on-brand-tint: var(--salt-section-ink)', '--salt-section-on-brand-tint: var(--salt-section-ink, var(--color-ink))')), 'a spelling this contract does not read'],
+    ['the photograph rule goes `!important`', replacing(MEDIA, MEDIA.replace('--salt-section-link-hover: var(--salt-section-ink)', '--salt-section-link-hover: var(--salt-section-ink) !important')), 'as `!important`'],
+  ])('fails over a photograph when %s', (_case, mutate, message) => {
+    const { code, output } = gate('sections.css', mutate)
+    expect(output).toContain('over a photograph, the brand text roles take the tone’s ink')
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['a card title turns brand on hover', 'blocks.css', appending('.salt-card__title:hover {\n  color: var(--color-brand);\n}'), '`.salt-card__title:hover` in `blocks.css` reads `--color-brand` in `color`'],
+    ['the brand seed is the fallback of the route', 'chrome.css', appending('.salt-header__note:hover {\n  color: var(--salt-section-link-hover, var(--color-brand));\n}'), 'reads `--color-brand` in `color`'],
+    ['the brand seed is painted as text by a fill', 'blocks.css', appending('.salt-stat__value[data-x] {\n  -webkit-text-fill-color: var(--color-brand);\n}'), 'reads `--color-brand` in `-webkit-text-fill-color`'],
+    ['a private variable carries the brand seed', 'primitives.css', appending('.salt-note {\n  --salt-note-accent: var(--color-brand);\n}'), 'reads `--color-brand` in `--salt-note-accent`'],
+    ['the icon’s brand colour is widened to its card’s title', 'blocks.css', replacing(".salt-grid .salt-icon,\n.salt-block[data-block='carousel'] .salt-icon {\n  color: var(--color-brand);", ".salt-grid .salt-icon,\n.salt-grid .salt-card__title,\n.salt-block[data-block='carousel'] .salt-icon {\n  color: var(--color-brand);"), 'reads `--color-brand` in `color`'],
+  ])('fails when %s', (_case, file, mutate, message) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain('the brand seed is never a text colour')
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['a brand rule under a heading', 'blocks.css', appending('.salt-note {\n  border-block-end: 2px solid var(--color-brand);\n}')],
+    ['text on the brand fill', 'primitives.css', appending('.salt-note {\n  background-color: var(--color-brand);\n  color: var(--color-on-brand);\n}')],
+  ])('passes %s', (_case, file, mutate) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain('PASS: ')
+    expect(code).toBe(0)
   })
 })
 

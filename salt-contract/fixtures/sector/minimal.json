@@ -1,0 +1,17 @@
+{
+  "view": "sector",
+  "summary": "A sector page with only a title: the header holds the h1, and the summary, intro, picture and case studies are all left out, as no published case study points at the sector.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/sectors/retail/"
+  },
+  "site": {
+    "labels": {
+      "caseStudies": "Projects in this sector"
+    }
+  },
+  "document": {
+    "title": "Retail",
+    "caseStudies": []
+  }
+}

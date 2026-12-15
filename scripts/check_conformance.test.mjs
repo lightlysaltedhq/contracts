@@ -68,7 +68,7 @@ test('the reference adapter conforms: all five checks run and pass for every sec
   assert.deepEqual(bySection, { pass: r.report.sections.length, fail: 0, incomplete: 0, notShipped: 0 })
   // The chrome and every view with fixtures run too, each as a file of its own (SC-018).
   assert.deepEqual(files, { pass: r.report.files.length, fail: 0, notShipped: 0 })
-  assert.deepEqual(r.report.files.map((f) => f.id), ['site-header', 'site-footer', 'page', 'post', 'service', 'case-study', 'archive', 'search', 'not-found'])
+  assert.deepEqual(r.report.files.map((f) => f.id), ['site-header', 'site-footer', 'page', 'post', 'service', 'sector', 'case-study', 'archive', 'search', 'not-found'])
   assert.equal(r.report.files.find((f) => f.id === 'page').kind, 'page')
   for (const f of r.report.files) assert.ok(f.status === 'pass' && f.fixtures.total > 0 && f.classes.status === 'pass', f.id)
   assert.match(r.out, /\| Chrome, views and page \| Kind \| Fixtures \| Classes \|/)

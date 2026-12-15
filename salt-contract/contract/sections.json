@@ -446,6 +446,13 @@
           "label": "Team",
           "linked": true,
           "categories": false
+        },
+        {
+          "id": "sectors",
+          "label": "Sectors",
+          "linked": true,
+          "categories": false,
+          "note": "Offered only while the site has sector pages on (the owner's ruling of 15/12/2026 on sectors); with it off a sector has no page and is listed nowhere."
         }
       ],
       "platforms": {
@@ -1389,6 +1396,20 @@
               "name": "single-service.php"
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "sector",
+      "label": "Sector page",
+      "platforms": {
+        "nextjs": {
+          "status": "owes",
+          "owes": "the sector view, drawn only while the site has sector pages on (the owner's ruling of 15/12/2026 on sectors)"
+        },
+        "wordpress": {
+          "status": "owes",
+          "owes": "single-sector.php, drawn only while the site has sector pages on (the owner's ruling of 15/12/2026 on sectors)"
         }
       }
     },

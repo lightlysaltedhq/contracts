@@ -1,5 +1,5 @@
 /*
- * The view bodies: a post, a topic or author archive, and a service page.
+ * The view bodies: a post, a topic or author archive, a service page and a sector page.
  *
  * SC-007 (09/10/2026) fixed these views' class vocabulary as the one Salt for Next.js's example
  * app writes (`salt-post__*`, `salt-archive__*`, `salt-service__*`, `salt-search__*`), styled by the
@@ -35,7 +35,8 @@
   color: var(--color-ink-muted);
 }
 
-.salt-post__media {
+.salt-post__media,
+.salt-sector__media {
   margin-block: 2rem;
   position: relative;
   aspect-ratio: 16 / 9;
@@ -194,6 +195,19 @@ main > a {
   content: ':';
 }
 
+/*
+ * ── A sector ────────────────────────────────────────────────────────────────────
+ *
+ * A sector page (the owner's ruling of 15/12/2026 on sectors) is the service page's shape: its
+ * opening text at the reading measure, then its picture in a 16:9 frame, as a post's image, so it
+ * reserves its space before it loads (the frame shares the post's rule, above), then its case
+ * studies in the service page's related list.
+ */
+.salt-sector__summary,
+.salt-sector__intro {
+  max-inline-size: var(--container-2xl);
+}
+
 /* The service's related cards, which draw themselves with the showcase's classes. */
 .salt-related__list {
   margin-block: 2rem;
@@ -208,13 +222,15 @@ main > a {
  * and a band drawn in a post (section#sections-in-a-post) keeps its own width. Proposed, for founder approval at contract review.
  */
 .salt-post,
-.salt-service {
+.salt-service,
+.salt-sector {
   padding-block: var(--space-section-sm);
 }
 
 .salt-post > :not(.salt-section),
 .salt-post__adjacent,
-.salt-service > :not(.salt-section) {
+.salt-service > :not(.salt-section),
+.salt-sector > :not(.salt-section) {
   box-sizing: border-box;
   inline-size: min(100% - 2 * var(--space-gutter), var(--container-2xl));
   margin-inline: auto;
@@ -222,12 +238,14 @@ main > a {
 
 /* The service's related cards take the default band's measure: three cards at the reading
    measure would each be too narrow for its title. */
-.salt-service > .salt-related {
+.salt-service > .salt-related,
+.salt-sector > .salt-related {
   inline-size: min(100% - 2 * var(--space-gutter), var(--container-5xl));
 }
 
 .salt-post__header,
-.salt-service__header {
+.salt-service__header,
+.salt-sector__header {
   margin-block-end: 1.5rem;
 }
 
@@ -303,6 +321,7 @@ main > a {
  * An inline `object-position` the markup writes for a focal point outranks the default centre.
  */
 .salt-post__media > img,
+.salt-sector__media > img,
 .salt-archive__portrait > img,
 .salt-author-box__media > img {
   position: absolute;
