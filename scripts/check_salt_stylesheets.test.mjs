@@ -2286,7 +2286,8 @@ describe('the pins read equivalent spellings, and say so when they cannot', () =
 describe('the text arrow gap and the current submenu link fail', () => {
   const GAP = '.salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.3em;\n}'
   const BUTTON_GAP = '.salt-button .salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.5em;\n}'
-  const CURRENT = ".salt-nav__sublink[aria-current='page'] {\n  background: var(--color-brand-tint);\n  color: var(--color-on-brand-tint, var(--color-ink));\n  text-decoration: none;\n}"
+  const CURRENT = ".salt-nav__sublink[aria-current='page'] {\n  background: var(--color-brand-tint);\n  color: var(--color-on-brand-tint, var(--color-ink));\n  font-weight: var(--weight-bold);\n  text-decoration: none;\n}"
+  const FORCED = "@media (forced-colors: active) {\n  .salt-nav__sublink[aria-current='page'] {\n    border: 2px solid CanvasText;\n  }\n}"
   itEach([
     ['primitives.css', 'the text arrow’s gap deleted', replacing(GAP, ''), 'no unconditional `.salt-arrow:not(:has(> .salt-icon))` rule'],
     ['primitives.css', 'the text arrow’s gap made physical', replacing(GAP, GAP.replace('margin-inline-start', 'margin-left')), 'must set `margin-inline-start: 0.3em` once'],
@@ -2295,6 +2296,14 @@ describe('the text arrow gap and the current submenu link fail', () => {
     ['chrome.css', 'the current submenu link given the brand seed as its label', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-brand)')), 'reads `--color-brand` in `color`'],
     ['chrome.css', 'the current submenu link drawn in plain ink, ignoring the role', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-ink)')), 'must set `color: var(--color-on-brand-tint, var(--color-ink))` once'],
     ['chrome.css', 'the current submenu link reading the role off its tint', replacing(CURRENT, CURRENT.replace('  background: var(--color-brand-tint);\n', '')), 'reads `--color-on-brand-tint` in `color` without going through its tone'],
+    ['chrome.css', 'the current submenu link’s bold label dropped, so the wash marks it alone', replacing(CURRENT, CURRENT.replace('  font-weight: var(--weight-bold);\n', '')), 'must set `font-weight: var(--weight-bold)` once'],
+    ['chrome.css', 'the current submenu link set in a weight literal', replacing(CURRENT, CURRENT.replace('var(--weight-bold)', '700')), 'must set `font-weight: var(--weight-bold)` once'],
+    ['chrome.css', 'the current submenu link’s forced-colours border deleted', replacing(FORCED, ''), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the forced-colours border drawn in a brand role the browser overrides', replacing(FORCED, FORCED.replace('CanvasText', 'var(--color-border-strong)')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the box moved out of forced colours, where the wash is gone', replacing(FORCED, FORCED.replace('(forced-colors: active)', '(prefers-contrast: more)')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the box drawn dotted at zero width', replacing(FORCED, FORCED.replace('2px solid', '0px solid')), 'no `@media (forced-colors: active)` rule boxes the current submenu link'],
+    ['chrome.css', 'the bold weight spread to every submenu link', appending('.salt-nav__sublink:hover {\n  font-weight: var(--weight-bold);\n}'), 'sets `font-weight: var(--weight-bold)` on `.salt-nav__sublink:hover`'],
+    ['chrome.css', 'the excused weight widened to a second selector', replacing(CURRENT, CURRENT.replace(".salt-nav__sublink[aria-current='page'] {", ".salt-nav__sublink[aria-current='page'],\n.salt-nav__link[aria-current='page'] {")), 'sets `font-weight: var(--weight-bold)`'],
     ['chrome.css', 'a later rule underlining the current submenu link', appending(".salt-nav__sublink[aria-current='page'] {\n  text-decoration-line: underline;\n}"), 'another rule underlines the current submenu link'],
   ])('%s: fails %s', (file, _case, mutate, message) => {
     const { code, output } = gate(file, mutate)

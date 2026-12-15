@@ -469,6 +469,16 @@ button.salt-theme-toggle {
  * read through `--salt-section-on-brand-tint` because this rule paints the tint itself, so the pair
  * is the same whatever tone sits around it; the brand seed on that wash is proved in neither mode.
  *
+ * Colour alone is not enough (WCAG 1.4.1): the wash measures about 1.2 to 1.8:1 against the panel,
+ * and under forced colours the browser drops it altogether. So the label is also one weight rung
+ * heavier than the other submenu links (the owner's ruling of 15/12/2026). They are set in `label`,
+ * whose default weight in design-foundations is `semibold`, and the next rung the contract emits is
+ * `--weight-bold`. A brand that sets `label` itself in bold gets no heavier label, and keeps the
+ * wash and the forced-colours border below. The top-level row keeps its underline and `label`'s own
+ * weight (BD-185). Under forced colours the current link is boxed in `CanvasText`, a system colour,
+ * since the wash is gone there; a border rather than an outline, so the focus ring, which is an
+ * outline, still draws over it. Still no underline.
+ *
  * No submenu needs a pointer bridge for this. Salt's submenu opens on its toggle or on focus,
  * never on hover, and it starts at the item's own edge (`inset-block-start: 100%`), so there is no
  * gap for the pointer to cross.
@@ -476,7 +486,14 @@ button.salt-theme-toggle {
 .salt-nav__sublink[aria-current='page'] {
   background: var(--color-brand-tint);
   color: var(--color-on-brand-tint, var(--color-ink));
+  font-weight: var(--weight-bold);
   text-decoration: none;
+}
+
+@media (forced-colors: active) {
+  .salt-nav__sublink[aria-current='page'] {
+    border: 2px solid CanvasText;
+  }
 }
 
 /*
