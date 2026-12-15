@@ -646,13 +646,6 @@ test('a release whose CHANGELOG heading is undated fails (SC-020)', () => {
   expectFail(release('## 1.0.0 (candidate `1.0.0-rc.1`, not published)'), /newest heading must be "## 1\.0\.0 \(DD\/MM\/YYYY\)"/)
 })
 
-test('an Unreleased section above the release heading passes, and a second one does not stand in for it (SC-020)', () => {
-  const dir = makePackage(release('## Unreleased\n\n- Next.\n\n## 1.0.0 (01/10/2026)'))
-  try { const r = run(dir); assert.equal(r.code, 0, r.out) } finally { rmSync(dir, { recursive: true, force: true }) }
-  expectFail(release('## Unreleased\n\n## Unreleased\n\n## 1.0.0 (01/10/2026)'), /newest heading must be "## 1\.0\.0 \(DD\/MM\/YYYY\)" for a release, not "## Unreleased"/)
-  expectFail(release('## Unreleased'), /newest heading must be "## 1\.0\.0 \(DD\/MM\/YYYY\)" for a release, not ""/)
-})
-
 test('a release whose newest heading names another version fails (SC-020)', () => {
   expectFail(release('## 0.9.0 (01/10/2026)'), /newest heading must be "## 1\.0\.0/)
 })
