@@ -102,8 +102,8 @@
       "id": "motion",
       "what": "Timing for the little motion there is, all of it behind prefers-reduced-motion: no-preference.",
       "tokens": [
-        { "name": "--duration-moderate", "meaning": "The menu icon's morph.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
-        { "name": "--ease-in-out", "meaning": "The menu icon's morph curve.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
+        { "name": "--duration-moderate", "meaning": "The menu icon's morph, and a mega menu picture's zoom on hover.", "source": "design-foundations", "ref": "scale-shape.json duration moderate", "optional": true },
+        { "name": "--ease-in-out", "meaning": "The menu icon's morph curve, and a mega menu picture's zoom.", "source": "design-foundations", "ref": "scale-shape.json easing in-out", "optional": true }
       ]
     },
     {
@@ -124,7 +124,8 @@
         { "name": "--salt-drawer-toggle-block-size", "meaning": "The menu button's height, for the drawer's close button.", "source": "script", "optional": true },
         { "name": "--salt-drawer-toggle-inline-start", "meaning": "The menu button's inline start, for the drawer's close button.", "source": "script", "optional": true },
         { "name": "--salt-drawer-toggle-inline-end", "meaning": "The menu button's inline end, for the drawer's close button.", "source": "script", "optional": true },
-        { "name": "--salt-drawer-toggle-inline-size", "meaning": "The menu button's width, for the drawer's close button.", "source": "script", "optional": true }
+        { "name": "--salt-drawer-toggle-inline-size", "meaning": "The menu button's width, for the drawer's close button.", "source": "script", "optional": true },
+        { "name": "--salt-mega-inline-start", "meaning": "A cards mega menu item's inline offset from the header's inline start, written on the item as its panel opens and removed as it closes, so the panel opens under it; chrome.css clamps it to the header's measure.", "source": "script", "optional": true }
       ]
     }
   ]

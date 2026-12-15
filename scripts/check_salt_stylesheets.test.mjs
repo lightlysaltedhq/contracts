@@ -2454,6 +2454,25 @@ describe('each remaining contract fails when the property it holds is taken away
   })
 })
 
+/* A mega menu's open panel stays inside the viewport (site-header.json, ID-4466). */
+const MEGA_OPEN = '  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n    box-sizing: border-box;\n'
+describe('a mega menu\u2019s open panel stays inside the viewport', () => {
+  itEach([
+    ['the full-width panel adds its padding to its width', replacing(MEGA_OPEN, MEGA_OPEN.replace('    box-sizing: border-box;\n', '')), 'a one-card panel with script spans 433px to 811px of a 769px viewport'],
+    ['a later rule puts the padding back outside the width', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu {\n  box-sizing: content-box;\n}\n`, 'a rows panel with script spans'],
+    ['a cards panel is anchored at its item again, as it was before the clamp', (css) => `${css}\n@media (min-width: 48.01rem) {\n  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-enhanced] {\n    position: relative;\n  }\n\n  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu {\n    inset-inline-start: 0;\n    inline-size: min(36rem, calc(100vw - 2 * var(--space-gutter)));\n  }\n}\n`, 'panel with script spans'],
+    ['the cards panel takes the measured offset unclamped', replacing("    translate: none;\n    inline-size: min(36rem,", "    translate: none;\n    inset-inline-start: var(--salt-mega-inline-start, 0px);\n    inline-size: min(36rem,"), 'a two-card panel with script spans'],
+    ['the one card is drawn wider than the bound its start is clamped by', replacing('    inline-size: min(20rem,', '    inline-size: min(36rem,'), 'a one-card panel with script spans'],
+    ['the scriptless list is anchored at its item again', replacing("  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) {\n    position: static;\n  }\n", ''), 'list without script spans'],
+    ['the panel is placed by a transform the contract cannot follow', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n  transform: translateX(-50%);\n}\n`, 'which this contract does not read'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('chrome.css', mutate)
+    expect(output).toContain('✗ chrome.css: a mega menu\u2019s open panel stays inside the viewport\n')
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+})
+
 /* SC-011: every framed image fills its frame, and the header logo's contract tells a frame's image
    from the logo's by its parent. */
 describe('every framed image fills its frame', () => {
@@ -2551,7 +2570,7 @@ describe('the token layer names exactly what the stylesheets read', () => {
     ['the token layer names a property the stylesheets declare', [tokenLayer((layer) => layer.groups[0].tokens.push({ name: '--salt-section-bg', meaning: 'The band.', source: 'salt' }))], 'names --salt-section-bg, which the stylesheets declare themselves'],
     ['a property read without a fallback is marked optional', [tokenLayer((layer) => { tokenNamed(layer, '--scrim-strong').optional = true })], 'marks --scrim-strong optional, but 1 of its 1 read(s) have no fallback'],
     ['a property with a fallback at every read is not marked optional', [tokenLayer((layer) => { delete tokenNamed(layer, '--salt-consent-banner-size').optional })], '--salt-consent-banner-size has a fallback at every read'],
-    ['a read loses its fallback', [['chrome.css', replacing('var(--duration-moderate, 200ms)', 'var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 1 read(s) have no fallback'],
+    ['a read loses its fallback', [['chrome.css', replacing('animation-duration: var(--duration-moderate, 200ms)', 'animation-duration: var(--duration-moderate)')]], 'marks --duration-moderate optional, but 1 of its 2 read(s) have no fallback'],
     ['the token layer is not JSON', [['contract/token-layer.json', (text) => text.slice(1)]], 'contract/token-layer.json is missing or not JSON'],
     /* A property only a dial's rungs read passes unread while the dial lists it under requires. */
     ['a dial-required property the dial does not require', [['contract/dials.json', (text) => {

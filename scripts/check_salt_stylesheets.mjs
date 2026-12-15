@@ -1524,6 +1524,8 @@ const COMPONENT_ROLES = [
   { file: 'chrome.css', selector: '.salt-nav__link', role: 'label' },
   { file: 'chrome.css', selector: '.salt-nav__sublink', role: 'label' },
   { file: 'chrome.css', selector: '.salt-header__phone', role: 'label' },
+  { file: 'chrome.css', selector: '.salt-nav__description', role: 'small' },
+  { file: 'chrome.css', selector: '.salt-nav__preview-caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-gallery__caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-showcase__meta', role: 'small' },
   { file: 'blocks.css', selector: '.salt-showcase__quote .salt-showcase__text', role: 'quote' },
@@ -1749,6 +1751,299 @@ const linkLineFault = (rule) => {
   }
   for (const property of Object.keys(LINK_LINE)) {
     if (!declared.includes(property)) return `does not declare \`${property}\``
+  }
+  return null
+}
+
+/**
+ * Where a mega menu's open panel lands across the viewport, worked out from chrome.css's own rules
+ * (site-header.json, ID-4466). The panel is absolutely placed, so no markup case can see it run off
+ * the page: only the paint differs. This reads the rules that reach the bar's item and its submenu
+ * in each state, cascades them by specificity and order, and lays the panel out over a sweep of
+ * viewports, gutters, measures, item positions and measured offsets, the way a browser would for
+ * the few properties that place a box: position, box-sizing, the inline size and its bounds, the
+ * inline insets, the inline padding and border, and translate.
+ *
+ * A known limit: it models left-to-right inline placement only (the rules are written in logical
+ * properties, so right-to-left mirrors them), and an auto-width panel as filling the room its one
+ * inset leaves, its descriptions being one long line each.
+ */
+const MEGA_STATES = [
+  { name: 'a one-card panel with script', layout: 'cards', links: 1, enhanced: true },
+  { name: 'a two-card panel with script', layout: 'cards', links: 2, enhanced: true },
+  { name: 'a grid panel with script', layout: 'grid', links: 3, enhanced: true },
+  { name: 'a rows panel with script', layout: 'rows', links: 6, enhanced: true, preview: true },
+  /* Before script and without it the submenu is the plain list, opened by focus. */
+  { name: 'a cards list without script', layout: 'cards', links: 2, enhanced: false },
+  { name: 'a grid list without script', layout: 'grid', links: 3, enhanced: false },
+  { name: 'a rows list without script', layout: 'rows', links: 6, enhanced: false },
+]
+
+/* A compound selector's simple parts: `.class`, `[attr]`, `[attr='v']`, `:pseudo` and `:pseudo(…)`. */
+const megaSimples = (compound) => {
+  const parts = []
+  let i = 0
+  while (i < compound.length) {
+    const start = i
+    if (compound[i] === '[') {
+      while (i < compound.length && compound[i] !== ']') i += 1
+      i += 1
+    } else {
+      i += 1
+      if (compound[start] === ':' && compound[i] === ':') i += 1
+      while (i < compound.length && /[\w-]/.test(compound[i])) i += 1
+      if (compound[i] === '(') {
+        let depth = 0
+        for (; i < compound.length; i += 1) {
+          if (compound[i] === '(') depth += 1
+          else if (compound[i] === ')' && --depth === 0) { i += 1; break }
+        }
+      }
+    }
+    parts.push(compound.slice(start, i))
+  }
+  return parts
+}
+
+/* Does a compound match the element in this state? `null` when it names something this cannot read. */
+const megaMatches = (compound, element, state) => {
+  const attrs = element === 'item'
+    ? { 'data-mega': state.layout, ...(state.enhanced ? { 'data-enhanced': '', 'data-open': '' } : {}) }
+    : {}
+  let verdict = true
+  for (const simple of megaSimples(compound)) {
+    let here
+    if (simple.startsWith('.')) here = simple === (element === 'item' ? '.salt-nav__item' : '.salt-nav__submenu')
+    else if (simple.startsWith('[')) {
+      const m = /^\[([\w-]+)(?:='([^']*)')?\]$/.exec(simple)
+      if (!m) return null
+      here = m[1] in attrs && (m[2] === undefined || attrs[m[1]] === m[2])
+    } else {
+      const m = /^:([\w-]+)(?:\((.*)\))?$/.exec(simple)
+      if (!m) return null
+      const [, name, argument] = m
+      if (name === 'focus-within') here = true
+      else if (name === 'hover') here = false
+      else if (name === 'is' || name === 'where' || name === 'not') {
+        const each = splitTop(argument ?? '', ',').map((part) => megaMatches(`${element === 'item' ? '.salt-nav__item' : '.salt-nav__submenu'}${part}`, element, state))
+        if (each.includes(null)) return null
+        here = name === 'not' ? !each.some(Boolean) : each.some(Boolean)
+      } else if (name === 'has' && element === 'submenu') {
+        const inner = (argument ?? '').replace(/\s+/g, ' ').trim()
+        if (inner === '> .salt-nav__subitem:only-child') here = state.links === 1
+        else if (inner === '> .salt-nav__preview') here = state.preview === true
+        else return null
+      } else return null
+    }
+    if (!here) verdict = false
+  }
+  return verdict
+}
+
+/* Which element a selector reaches in the bar (`item` or `submenu`), and whether it matches; skip
+   for one that reaches neither, or reaches them only in the drawer. */
+const megaReach = (selector, state) => {
+  const parts = splitTop(selector, ' ')
+  const subject = parts.at(-1)
+  const element = subject.startsWith('.salt-nav__item') ? 'item' : subject.startsWith('.salt-nav__submenu') ? 'submenu' : null
+  if (element === null) return { skip: true }
+  if (parts.some((part) => part.includes('salt-drawer'))) return { skip: true }
+  const subjectMatch = megaMatches(subject, element, state)
+  if (subjectMatch === null) return { unread: subject }
+  if (element === 'submenu') {
+    /* Its item, the compound before it, if one is named. */
+    const before = parts.slice(0, -1).filter((part) => part !== '>')
+    const item = before.at(-1)
+    if (item !== undefined && item.startsWith('.salt-nav__item')) {
+      const itemMatch = megaMatches(item, 'item', state)
+      if (itemMatch === null) return { unread: item }
+      return { element, matches: subjectMatch && itemMatch }
+    }
+    if (item !== undefined && !item.startsWith('.salt-nav')) return { skip: true }
+  }
+  return { element, matches: subjectMatch }
+}
+
+/* Whether a rule's conditions hold at viewport width `w` in this state; `null` when unreadable. */
+const megaApplies = (at, w, state) => {
+  for (const query of conditional(at)) {
+    const text = query.toLowerCase().replace(/^@media\s*/, '')
+    if (query.toLowerCase().startsWith('@supports')) continue
+    if (query.toLowerCase().startsWith('@keyframes')) return false
+    if (!query.toLowerCase().startsWith('@media')) return null
+    for (const feature of text.split(/\s+and\s+/)) {
+      const m = /^\(\s*([\w-]+)\s*:\s*([^)]+?)\s*\)$/.exec(feature.trim())
+      if (!m) return null
+      const [, name, value] = m
+      if (name === 'min-width' || name === 'max-width') {
+        const px = /^([\d.]+)(rem|px)$/.exec(value)
+        if (!px) return null
+        const length = Number(px[1]) * (px[2] === 'rem' ? 16 : 1)
+        if (name === 'min-width' ? w < length : w > length) return false
+      } else if (name === 'scripting') {
+        if ((value === 'none') === state.enhanced) return false
+      } else if (!['prefers-reduced-motion', 'hover', 'pointer', 'forced-colors', 'prefers-color-scheme'].includes(name)) return null
+    }
+  }
+  return true
+}
+
+/* A declaration block's placing properties, as left-to-right longhands. */
+const megaLonghands = (declarations) => {
+  const out = {}
+  const four = (value) => {
+    const v = splitTop(value, ' ')
+    return { left: v[3] ?? v[1] ?? v[0], right: v[1] ?? v[0] }
+  }
+  const two = (value) => {
+    const v = splitTop(value, ' ')
+    return { left: v[0], right: v[1] ?? v[0] }
+  }
+  const width = (value) => (/^(none|0)$/.test(value.trim()) ? '0px' : splitTop(value, ' ').find((part) => /^[\d.]+(px|rem)$/.test(part)) ?? '0px')
+  for (const [property, raw] of Object.entries(declarations)) {
+    const value = raw.replace(/\s*!important\s*$/, '').trim().toLowerCase()
+    switch (property) {
+      case 'position': case 'box-sizing': case 'translate': case 'inline-size': case 'min-inline-size': case 'max-inline-size':
+      case 'inset-inline-start': case 'inset-inline-end': case 'padding-inline-start': case 'padding-inline-end':
+        out[property] = value; break
+      case 'width': out['inline-size'] = value; break
+      case 'min-width': out['min-inline-size'] = value; break
+      case 'max-width': out['max-inline-size'] = value; break
+      case 'left': out['inset-inline-start'] = value; break
+      case 'right': out['inset-inline-end'] = value; break
+      case 'inset': { const s = four(value); out['inset-inline-start'] = s.left; out['inset-inline-end'] = s.right; break }
+      case 'inset-inline': { const s = two(value); out['inset-inline-start'] = s.left; out['inset-inline-end'] = s.right; break }
+      case 'padding': { const s = four(value); out['padding-inline-start'] = s.left; out['padding-inline-end'] = s.right; break }
+      case 'padding-inline': { const s = two(value); out['padding-inline-start'] = s.left; out['padding-inline-end'] = s.right; break }
+      case 'padding-left': out['padding-inline-start'] = value; break
+      case 'padding-right': out['padding-inline-end'] = value; break
+      case 'border': case 'border-inline': out['border-inline-start-width'] = width(value); out['border-inline-end-width'] = width(value); break
+      case 'border-width': { const s = four(value); out['border-inline-start-width'] = s.left; out['border-inline-end-width'] = s.right; break }
+      case 'border-inline-start': out['border-inline-start-width'] = width(value); break
+      case 'border-inline-end': out['border-inline-end-width'] = width(value); break
+      case 'transform': if (value !== 'none') out.transform = value; break
+      default: break
+    }
+  }
+  return out
+}
+
+/* A length in px, `reference` the width a percentage is of; `null` when it reads something unknown. */
+const megaLength = (value, { viewport, reference, vars }) => {
+  let text = value
+  for (let guard = 0; text.includes('var('); guard += 1) {
+    const next = text.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/, (_m, name, fallback) => (vars[name] ?? fallback ?? '§'))
+    if (next === text || guard > 20) return null
+    text = next
+  }
+  const js = text
+    .replace(/(-?\d*\.?\d+)(rem|px|vw|%)?/g, (_m, n, unit) => {
+      const number = Number(n)
+      if (unit === 'rem') return `(${number * 16})`
+      if (unit === 'vw') return `(${(number * viewport) / 100})`
+      if (unit === '%') return `(${(number * reference) / 100})`
+      return `(${number})`
+    })
+    .replace(/\bcalc\(/g, '(')
+    .replace(/\bmin\(/g, 'M.min(')
+    .replace(/\bmax\(/g, 'M.max(')
+    .replace(/\bclamp\(/g, 'C(')
+  if (/[^\d.\s+\-*/(),MCaxin]/.test(js.replace(/M\.(min|max)|C\(/g, ''))) return null
+  try {
+    const result = new Function('M', 'C', `return ${js}`)(Math, (lo, v, hi) => Math.max(lo, Math.min(v, hi)))
+    return Number.isFinite(result) ? result : null
+  } catch {
+    return null
+  }
+}
+
+/* The computed placing properties of the item and its submenu at width `w`, or an unread selector. */
+const megaComputed = (rules, w, state) => {
+  const won = { item: {}, submenu: {} }
+  for (const [index, rule] of rules.entries()) {
+    const applies = megaApplies(rule.at, w, state)
+    if (applies === null) return { unread: rule.at.join(' ') }
+    if (!applies) continue
+    const longhands = megaLonghands(rule.declarations)
+    if (Object.keys(longhands).length === 0) continue
+    for (const selector of rule.selectors) {
+      const reach = megaReach(selector, state)
+      if (reach.unread) return { unread: reach.unread }
+      if (reach.skip || !reach.matches) continue
+      const rank = specificity(selector) ?? [0, 0, 0]
+      for (const [property, value] of Object.entries(longhands)) {
+        const held = won[reach.element][property]
+        if (held === undefined || !outranks(held.rank, rank)) won[reach.element][property] = { rank, index, value }
+      }
+    }
+  }
+  const flat = (element) => Object.fromEntries(Object.entries(won[element]).map(([p, { value }]) => [p, value]))
+  return { item: flat('item'), submenu: flat('submenu') }
+}
+
+/* The first placement that runs off the viewport, as a sentence; null when none does. */
+const megaPanelOverflow = (rules, states) => {
+  const ITEM = 96
+  for (const state of states) {
+    for (const viewport of [769, 800, 900, 1024, 1280, 1366, 1440, 1920, 2560]) {
+      const computed = megaComputed(rules, viewport, state)
+      if (computed.unread) return `the panel contract cannot read \`${computed.unread}\`; teach it, or write the rule in a shape it reads`
+      const { item, submenu } = computed
+      if (submenu.transform) return `${state.name} is placed by \`transform: ${submenu.transform}\`, which this contract does not read; use \`translate\``
+      for (const gutter of [16, 32, 64]) {
+        for (const measure of [1024, 1280, 1536]) {
+          const lo = Math.max(gutter, (viewport - measure) / 2)
+          const itemPositioned = ['relative', 'absolute', 'sticky', 'fixed'].includes(item.position ?? 'static')
+          const starts = itemPositioned ? [lo, viewport / 2 - ITEM / 2, viewport - lo - ITEM - 200, viewport - lo - ITEM] : [lo]
+          for (const itemStart of starts) {
+            for (const offset of [undefined, -500, 0, lo, viewport / 2, viewport - lo - ITEM, viewport + 500]) {
+              const vars = { '--space-gutter': `${gutter}px`, '--container-7xl': `${measure}px`, ...(offset === undefined ? {} : { '--salt-mega-inline-start': `${offset}px` }) }
+              const cbStart = itemPositioned ? itemStart : 0
+              const cbSize = itemPositioned ? ITEM : viewport
+              const env = { viewport, reference: cbSize, vars }
+              const length = (property, fallback = '0px') => {
+                const value = submenu[property] ?? fallback
+                return value === 'auto' || value === 'none' ? value : megaLength(value, env)
+              }
+              const values = {}
+              for (const property of ['inline-size', 'min-inline-size', 'max-inline-size', 'inset-inline-start', 'inset-inline-end', 'padding-inline-start', 'padding-inline-end', 'border-inline-start-width', 'border-inline-end-width']) {
+                const fallback = { 'inline-size': 'auto', 'max-inline-size': 'none', 'inset-inline-start': 'auto', 'inset-inline-end': 'auto' }[property] ?? '0px'
+                values[property] = length(property, fallback)
+                if (values[property] === null) return `${state.name}: \`${property}: ${submenu[property]}\` reads something the panel contract cannot evaluate`
+              }
+              const sides = values['padding-inline-start'] + values['padding-inline-end'] + values['border-inline-start-width'] + values['border-inline-end-width']
+              const borderBox = submenu['box-sizing'] === 'border-box'
+              const toOuter = (content) => (borderBox ? content : content + sides)
+              let outer
+              if (values['inline-size'] !== 'auto') outer = toOuter(values['inline-size'])
+              else {
+                const start = values['inset-inline-start'] === 'auto' ? 0 : values['inset-inline-start']
+                const end = values['inset-inline-end'] === 'auto' ? 0 : values['inset-inline-end']
+                outer = cbSize - start - end
+              }
+              if (values['max-inline-size'] !== 'none') outer = Math.min(outer, toOuter(values['max-inline-size']))
+              outer = Math.max(outer, toOuter(values['min-inline-size']), sides)
+              let left
+              if (values['inset-inline-start'] !== 'auto') left = cbStart + values['inset-inline-start']
+              else if (values['inset-inline-end'] !== 'auto') left = cbStart + cbSize - values['inset-inline-end'] - outer
+              else left = cbStart
+              const translate = splitTop(submenu.translate ?? 'none', ' ')[0]
+              if (translate !== 'none') {
+                const t = /^(-?[\d.]+)%$/.exec(translate) ? (Number(translate.slice(0, -1)) * outer) / 100 : megaLength(translate, env)
+                if (t === null) return `${state.name}: \`translate: ${submenu.translate}\` reads something the panel contract cannot evaluate`
+                left += t
+              }
+              const right = left + outer
+              if (left < -0.5 || right > viewport + 0.5) {
+                const where = itemPositioned ? `, its item at ${Math.round(itemStart)}px` : ''
+                const measured = offset === undefined ? '' : `, \`--salt-mega-inline-start\` ${Math.round(offset)}px`
+                return `${state.name} spans ${Math.round(left)}px to ${Math.round(right)}px of a ${viewport}px viewport (gutter ${gutter}px, measure ${measure}px${where}${measured})`
+              }
+            }
+          }
+        }
+      }
+    }
   }
   return null
 }
@@ -6198,6 +6493,7 @@ const CONTRACTS = [
         { file: 'views.css', image: '.salt-sector__media > img', frame: '.salt-sector__media', fit: 'cover' },
         { file: 'views.css', image: '.salt-archive__portrait > img', frame: '.salt-archive__portrait', fit: 'cover' },
         { file: 'views.css', image: '.salt-author-box__media > img', frame: '.salt-author-box__media', fit: 'cover' },
+        { file: 'chrome.css', image: '.salt-nav__media > img', frame: '.salt-nav__media', fit: 'cover' },
       ]
       const owning = (file, selector) =>
         (all.get(file) ?? []).filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(normalise(selector)))
@@ -6215,6 +6511,17 @@ const CONTRACTS = [
       }
       return null
     },
+  },
+  {
+    file: 'chrome.css',
+    what: 'a mega menu\u2019s open panel stays inside the viewport',
+    why:
+      'An absolutely placed panel that runs past an edge of the viewport puts its links off screen ' +
+      'and gives the whole page a sideways scroll at exactly the widths WCAG 1.4.10 is tested at. ' +
+      'The markup is the same whether it fits or not, so no fixture can see it: only the paint ' +
+      'differs. The panel\u2019s padding and hairline count towards its width, so a full-width panel ' +
+      'measured as the header\u2019s measure must be border-box, or it overhangs both sides.',
+    check: (rules) => megaPanelOverflow(rules, MEGA_STATES),
   },
   {
     file: 'sections.css',

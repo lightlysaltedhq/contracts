@@ -70,6 +70,15 @@
                     "data-current-section": {
                       "value": "",
                       "when": "a child is current"
+                    },
+                    "data-mega": {
+                      "enum": [
+                        "cards",
+                        "grid",
+                        "rows"
+                      ],
+                      "when": "the item is set to open a mega menu and has children",
+                      "note": "The panel's layout, by the number of links in the submenu: cards for one or two, grid for three or four, rows for five or more. An item that is not set, or is set and has no children, carries none and is drawn as every other item. The drawer's copy of the item carries the same value."
                     }
                   },
                   "repeat": {
@@ -189,11 +198,106 @@
                                 "aria-current": {
                                   "value": "page",
                                   "when": "current"
+                                },
+                                "aria-labelledby": {
+                                  "value": "site-header__submenu-<n>-label-<m>",
+                                  "when": "the link is in a mega menu",
+                                  "note": "Its own label, so the link's name is the label alone and never the label and the description run together. <n> is the submenu's, <m> the link's position in it, counting from 1; the drawer's copy names site-header__drawer-submenu-<n>-label-<m> (SC-012)."
+                                },
+                                "aria-describedby": {
+                                  "value": "site-header__submenu-<n>-description-<m>",
+                                  "when": "the link is in a mega menu and has a description",
+                                  "note": "The description, read after the name. The drawer's copy names site-header__drawer-submenu-<n>-description-<m> (SC-012)."
                                 }
                               },
-                              "text": "from:label"
+                              "text": "from:label",
+                              "children": [
+                                {
+                                  "role": "sublink-media",
+                                  "element": "span",
+                                  "classes": [
+                                    "salt-nav__media"
+                                  ],
+                                  "optional": true,
+                                  "when": "the link is in a mega menu",
+                                  "children": [
+                                    {
+                                      "role": "sublink-picture",
+                                      "component": "media",
+                                      "attributes": {
+                                        "alt": "",
+                                        "loading": "lazy"
+                                      },
+                                      "optional": true,
+                                      "when": "the link has a picture, by the picture rule (notes)",
+                                      "note": "Decorative: the label beside it names the link, so alt is empty (WCAG 1.1.1). Lazy, so a closed panel, which is display: none, fetches nothing. Its slot is the layout's (contract/image-sizes.json, menu-cards, menu-grid, menu-rows)."
+                                    }
+                                  ],
+                                  "note": "Drawn, empty, when the link has no picture, so a row or a card keeps its shape."
+                                },
+                                {
+                                  "role": "sublink-label",
+                                  "element": "span",
+                                  "classes": [
+                                    "salt-nav__label"
+                                  ],
+                                  "attributes": {
+                                    "id": "site-header__submenu-<n>-label-<m>"
+                                  },
+                                  "text": "from:label",
+                                  "optional": true,
+                                  "when": "the link is in a mega menu"
+                                },
+                                {
+                                  "role": "sublink-description",
+                                  "element": "span",
+                                  "classes": [
+                                    "salt-nav__description"
+                                  ],
+                                  "attributes": {
+                                    "id": "site-header__submenu-<n>-description-<m>"
+                                  },
+                                  "text": "from:description",
+                                  "optional": true,
+                                  "when": "the link is in a mega menu and its entry has a description",
+                                  "note": "Plain text, the menu entry's own one line, drawn in full: never cut, clamped or filled from the linked page (the limits rule, RELEASE-POLICY.md section 2)."
+                                }
+                              ],
+                              "note": "Outside a mega menu the link's text is its label and it has no children. In a mega menu its text moves into sublink-label, after the picture's frame and before the description, so the whole card or row is one target."
                             }
                           ]
+                        },
+                        {
+                          "role": "preview",
+                          "element": "li",
+                          "classes": [
+                            "salt-nav__preview"
+                          ],
+                          "attributes": {
+                            "aria-hidden": "true"
+                          },
+                          "optional": true,
+                          "when": "after script, in the bar's rows panel (data-mega rows) when at least one of its links has a picture",
+                          "children": [
+                            {
+                              "role": "preview-picture",
+                              "component": "media",
+                              "attributes": {
+                                "alt": "",
+                                "sizes": "20rem"
+                              },
+                              "note": "The shown link's picture: script copies its src, srcset, width and height and writes sizes 20rem, the preview's drawn width, so the browser picks a larger candidate from the same srcset. Not lazy: it is drawn when the panel opens."
+                            },
+                            {
+                              "role": "preview-caption",
+                              "element": "span",
+                              "classes": [
+                                "salt-nav__preview-caption"
+                              ],
+                              "text": "from:label of the link shown"
+                            }
+                          ],
+                          "note": "Script appends it as the submenu's last child the first time the panel opens, never in the server form, never in the drawer and never before an open, so a page hydrated with every panel closed draws none. It repeats the picture and the label of the link last hovered by a mouse or focused, starting with the first link that has a picture, so it is hidden from assistive technology. The stylesheet draws it from 64rem only."
                         }
                       ]
                     }
@@ -450,6 +554,16 @@
       "values": ""
     },
     {
+      "name": "data-mega",
+      "on": "item",
+      "values": [
+        "cards",
+        "grid",
+        "rows"
+      ],
+      "when": "the item is set to open a mega menu and has children"
+    },
+    {
       "name": "data-submenu",
       "on": "submenu",
       "values": [
@@ -466,8 +580,8 @@
   ],
   "script": {
     "kind": "progressive",
-    "withoutScript": "Links, submenus shown on hover and focus-within, and a noscript style that shows the full nav in place of the burger.",
-    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height."
+    "withoutScript": "Links, submenus shown on hover and focus-within, and a noscript style that shows the full nav in place of the burger. A mega menu is a plain list of each link's label and description: its pictures are hidden until script marks the item data-enhanced.",
+    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height. A mega menu's panel with its pictures, opened by its toggle or by a mouse's hover intent, and the rows panel's preview. As a cards panel (data-mega cards) opens, script measures its item's inline offset from the header's inline start and writes it on the item through the CSSOM as --salt-mega-inline-start (token-layer.json), removing it as the panel closes; chrome.css clamps the panel to the header's measure, so a wrong or missing value never puts it past the viewport."
   },
   "uses": [
     "button",
@@ -504,6 +618,28 @@
     {
       "topic": "ruling",
       "text": "The scriptless phone layout is a noscript style in the document head (page.json), not in the header: a style element inside noscript is conforming HTML only in head. It sets --salt-header-phone-menu, --salt-header-phone-burger and --salt-header-phone-wrap on .salt-header, which chrome.css reads through var() with the scripted values as fallbacks."
+    },
+    {
+      "topic": "ruling",
+      "text": "Mega menus (the owner's decisions of 15/12/2026). An editor opts a top-level item in, one by one; nothing else changes for an item not set. The header menu's data (site.header.menu) gains, all optional: on an entry, mega (true when set; it takes effect only on an entry with children); on a child, description (plain text, one line) and image (the media id the picture rule below resolves to, or none). On Salt for WordPress the switch is a checkbox on a top-level item in Appearance, Menus, stored as that menu item's own field, and the description is the menu item's core Description; on Salt for Next.js both are fields of the navigation entry. Each link in a mega menu draws its picture's frame, its label and its description, inside the link. The layout follows the number of links: one or two are large cards wider than they are tall under their own item, three or four a full-width row of cards, five or more rows of a small picture, label and line, with a preview of the hovered or focused link's picture from 64rem."
+    },
+    {
+      "topic": "ruling",
+      "text": "The picture rule. A link's picture is the featured image of the page it links to. A link to a service page with none, or to a sector page with none on a site with sector pages on (sources.sectors.pages, the owner's ruling of 15/12/2026 on sectors, contracts#42, which gives a sector a page and a featured image), takes the featured image of the first case study, in the case-studies collection's stored order, that is published, is not password-protected, has a featured image and points at it: its services include the service, or its sectorRecord is the sector. Otherwise none, and the frame is drawn empty. A site without sector pages has no sector page to link to, so there only the service fallback applies. Nothing is ever taken from a password-protected or unpublished page: a link to one draws none, whatever its case studies hold, and such a case study is passed over. A link to an address outside the site draws none. The picture is resolved when the header is drawn, on every page, so the rule never reads anything a visitor of the linked page could not see."
+    },
+    {
+      "topic": "accessibility",
+      "text": "Keyboard and hover intent in a mega menu. The item's own link always goes to its page; the panel opens and closes by its toggle, by click, tap, Enter or Space, as every submenu does, and Escape closes it and returns focus to the toggle. Focus leaving the item closes its panel. Tab order is the links' document order, picture, label and description being one link. A mouse adds hover, and nothing else does: only a pointer whose pointerType is mouse, only while the bar is shown (above the drawer's 48rem) on a device that matches (hover: hover) and (pointer: fine). Resting on a mega item opens its panel after 90ms, through the toggle, so there is one open state (data-open on the item, aria-expanded on the toggle). While a panel hover opened is open, resting on another mega item swaps to it after 150ms, so the pointer can cross a neighbour on its way down. Leaving the item closes a panel hover opened after 250ms, unless the pointer comes back to the item or into the panel, which is inside it; that delay is also what carries the pointer across the gap between the item and a panel placed on the header. A panel opened by its toggle, by any input, is never replaced or closed by hover; pressing the toggle of a panel hover opened keeps it open rather than closing it under the pointer. Crossing the 48rem breakpoint closes any open panel. No timing applies to touch or to the keyboard. Whether a panel was opened by hover is script's own state, never written to the markup."
+    },
+    {
+      "topic": "stylesheet-only",
+      "text": "Without script, and before it runs, a mega item's submenu is the plain list every submenu is, opened by focus: chrome.css hides the pictures' frames in the bar until the item carries data-enhanced, and the label and description stack as two lines. From 48.01rem that list is placed on the header at the inline end of its measure and is never wider than the measure, so it cannot run past the viewport under an item near the end. In the drawer, which only script draws, every mega menu's links are rows of picture, label and line. The picture's zoom on hover is drawn only under prefers-reduced-motion: no-preference, so reduced motion gets none (WCAG 2.3.3).",
+      "classes": [
+        "salt-nav__media",
+        "salt-nav__label",
+        "salt-nav__description",
+        "salt-nav__preview"
+      ]
     }
   ],
   "platforms": {
@@ -512,7 +648,8 @@
         "The sticky setting, drawn as data-sticky (SC-006).",
         "The id site-navigation on the main navigation, in place of navigation (SC-006).",
         "The ids site-header__submenu-<n>, site-header__drawer-navigation and site-header__drawer-submenu-<n>, counting from 1, in place of the salt-header-nav-submenu-<n> ones it builds from idPrefix and counts from 0 (SC-012). The idPrefix prop goes, since an override would write ids outside the contract.",
-        "Move the noscript style SiteHeader draws as its first child into the document head (page.json): inside the header it is non-conforming HTML."
+        "Move the noscript style SiteHeader draws as its first child into the document head (page.json): inside the header it is non-conforming HTML.",
+        "Mega menus: a mega switch and a description on each navigation entry, the picture by the picture rule, and the panel drawn by core in this markup, leaving RenderSubmenu (data-submenu site) for a site that draws its own; the hover intent, the cards panel's measured offset and the rows preview in its header script."
       ]
     },
     "wordpress": {
@@ -581,7 +718,8 @@
       "owes": [
         "Rename to salt-header and salt-nav*; the burger, drawer, submenu disclosure, phone link and theme toggle; data-site-header. data-sticky in place of is-sticky, and the id site-navigation on the main navigation (SC-006). The bar's and the drawer's ids exactly as the ruling note fixes them (SC-012).",
         "The noscript style setting --salt-header-phone-menu, --salt-header-phone-burger and --salt-header-phone-wrap, printed in the document head (page.json).",
-        "SC-019: the submenu toggle's span form carries no type; the theme toggle's server form is the empty span[aria-hidden]; the drawer dialog carries open; the phone glyph carries no data-size."
+        "SC-019: the submenu toggle's span form carries no type; the theme toggle's server form is the empty span[aria-hidden]; the drawer dialog carries open; the phone glyph carries no data-size.",
+        "Mega menus: the mega checkbox on top-level menu items, saved only from the Menus screen's own form so the Customizer, the REST API and code never clear it; the walker draws the picture, label and description in this markup from the menu item's Description and the picture rule; the hover intent, the cards panel's measured offset and the rows preview in its header script."
       ]
     }
   }

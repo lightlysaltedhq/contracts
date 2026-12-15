@@ -731,6 +731,17 @@ function telHref(shown) {
 }
 const isButton = (c, el) => el.name === 'button'
 const isSpan = (c, el) => el.name === 'span'
+// A header menu item's mega layout (site-header.json): the entry whose label its link reads, when it
+// is set and has children, by the number of them; null when it draws none; undefined when the case
+// cannot say (no single entry has that label).
+function megaLayout(c, li) {
+  const link = elementsOf(li).find((k) => classesOf(k).includes('salt-nav__link'))
+  const entries = (c.input.site?.header?.menu ?? []).filter((m) => link && m?.label === textOf(link))
+  if (entries.length !== 1) return undefined
+  const n = Array.isArray(entries[0].children) ? entries[0].children.length : 0
+  if (entries[0].mega !== true || n === 0) return null
+  return n <= 2 ? 'cards' : n <= 4 ? 'grid' : 'rows'
+}
 const columnTitled = (c, el) => elementsOf(c.parents.get(el) ?? { children: [] }).some((k) => classesOf(k).includes('salt-footer__title'))
 const WHEN = {
   // SC-019: the submenu toggle and the theme toggle are a span before script and a button after;
@@ -746,6 +757,8 @@ const WHEN = {
   'site-footer:theme-toggle:aria-label': isButton,
   'site-footer:theme-toggle:aria-hidden': isSpan,
   'site-header:phone-icon:data-size': () => false,
+  // A mega menu's layout is drawn exactly when the entry is set and has children.
+  'site-header:item:data-mega': (c, el) => { const l = megaLayout(c, el); return l === undefined ? undefined : l !== null },
   // SC-024: the consent control is aria-disabled until script hydrates it, which the open consent
   // panel alone shows. No other state says anything of this control.
   'site-footer:consent-control:aria-disabled': (c) => c.input.state?.consentPanelOpen !== true,
@@ -833,6 +846,8 @@ const VALUE = {
   'collection-showcase:list:data-columns': field('columns'),
   'carousel:root:data-source': field('source'),
   'search-form:input:value': (c) => c.input.document?.query,
+  // The layout follows the number of links: cards for one or two, grid for three or four, rows beyond.
+  'site-header:item:data-mega': (c, el) => megaLayout(c, el) ?? undefined,
   // An untitled column's list takes the footer navigation's name.
   'site-footer:links:aria-label': (c, el) => { for (let p = c.parents.get(el); p; p = c.parents.get(p)) if (p.name === 'nav') return attr(p, 'aria-label') },
   'section:background:data-fit': (c) => c.settings?.backgroundImage?.fit ?? 'cover',
@@ -1357,6 +1372,83 @@ function checkMarkup(c) {
     const holds = path !== undefined && Boolean(submenu) && descendants(submenu).some((a) => a.name === 'a' && attr(a, 'href') === path)
     if (holds && !hasAttr(item, 'data-current-section')) fail(`${at}.html: ${describe(item)} has a submenu link to ${path}, the page's path, but no data-current-section`)
     if (!holds && hasAttr(item, 'data-current-section')) fail(`${at}.html: ${describe(item)} carries data-current-section, but no link in its submenu is to ${path ?? 'the page (the case gives no context.path)'}`)
+  }
+
+  // A mega menu's links (site-header.json, ID-4466), in the bar and in the drawer's copy alike: the
+  // link at each place is its entry's child at that place, and draws the picture's frame, holding
+  // the picture exactly when the child's image resolves, and that media item; its label, the child's
+  // own, which aria-labelledby names; and its description, the child's own, which aria-describedby
+  // names, exactly when the child has one. A link outside a mega menu draws none of them.
+  const MEGA_PARTS = ['salt-nav__media', 'salt-nav__label', 'salt-nav__description']
+  for (const item of every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))) {
+    const submenu = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__submenu'))
+    const layout = submenu && megaLayout(c, item)
+    const link = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))
+    const label = link ? textOf(link) : ''
+    if (layout === undefined) {
+      // An item that reads no single entry cannot be checked against one, so it may not draw a
+      // mega menu at all: otherwise renaming its link would switch off every check below.
+      const drawsMega = hasAttr(item, 'data-mega') || (submenu ? descendants(submenu) : []).some((d) => MEGA_PARTS.some((name) => classesOf(d).includes(name)) || hasAttr(d, 'aria-labelledby') || hasAttr(d, 'aria-describedby'))
+      if (drawsMega) fail(`${at}.html: the menu item "${label}" draws a mega menu, but no single entry in the case's menu has that label (site-header.json)`)
+      continue
+    }
+    const children = (input.site?.header?.menu ?? []).find((m) => m?.label === label)?.children ?? []
+    const submenuId = attr(submenu, 'id') ?? ''
+    elementsOf(submenu).filter((k) => classesOf(k).includes('salt-nav__subitem')).forEach((li, i) => {
+      const sublink = elementsOf(li).find((k) => classesOf(k).includes('salt-nav__sublink'))
+      if (!sublink) return
+      const kids = elementsOf(sublink)
+      const part = (name) => kids.filter((k) => classesOf(k).includes(name))
+      const child = children[i] ?? {}
+      const where = `${at}.html: ${label}'s link ${i + 1} (${child.label ?? textOf(sublink)})`
+      if (layout === null) {
+        if (MEGA_PARTS.some((name) => part(name).length) || hasAttr(sublink, 'aria-labelledby') || hasAttr(sublink, 'aria-describedby')) fail(`${where} draws a mega menu's picture, label or description, but its item is not set to open one with children`)
+        return
+      }
+      const m = i + 1
+      const [media, labels, descriptions] = MEGA_PARTS.map(part)
+      if (media.length !== 1) fail(`${where} draws ${media.length} picture frames; a link in a mega menu draws one, empty when it has no picture`)
+      else {
+        const img = descendants(media[0]).find((d) => d.name === 'img')
+        const record = isImage(c, child.image) ? input.media[child.image] : null
+        if (record && !img) fail(`${where} draws no picture, but the case gives it the media item ${JSON.stringify(child.image)} (site-header.json, the picture rule)`)
+        if (!record && img) fail(`${where} draws a picture, but the case gives it none: its frame is drawn empty (site-header.json, the picture rule)`)
+        if (record && img && imageTable && attr(img, 'src') !== sourcesOf(imageTable, record, attr(img, 'sizes') ?? '').src) fail(`${where} draws ${attr(img, 'src')}; it draws the media item ${JSON.stringify(child.image)}`)
+      }
+      const labelId = `${submenuId}-label-${m}`
+      if (labels.length !== 1) fail(`${where} draws ${labels.length} label spans; a link in a mega menu draws one, which its aria-labelledby names`)
+      else {
+        if (textOf(labels[0]) !== String(child.label ?? '').replace(/\s+/g, ' ').trim()) fail(`${where}'s label reads "${textOf(labels[0])}"; the case gives "${child.label}"`)
+        if (attr(labels[0], 'id') !== labelId || attr(sublink, 'aria-labelledby') !== labelId) fail(`${where}'s label is ${attr(labels[0], 'id') ?? 'unnamed'} and the link's aria-labelledby ${attr(sublink, 'aria-labelledby') ?? 'missing'}; both are ${labelId} (SC-012)`)
+      }
+      const descriptionId = `${submenuId}-description-${m}`
+      if (!filledText(child.description)) {
+        if (descriptions.length || hasAttr(sublink, 'aria-describedby')) fail(`${where} draws a description or aria-describedby, but the case gives the link no description`)
+      } else if (descriptions.length !== 1) fail(`${where} draws ${descriptions.length} description spans; the case gives it a description, drawn once and named by aria-describedby`)
+      else {
+        if (textOf(descriptions[0]) !== child.description.replace(/\s+/g, ' ').trim()) fail(`${where}'s description reads "${textOf(descriptions[0])}"; the case gives "${child.description}", drawn in full`)
+        if (attr(descriptions[0], 'id') !== descriptionId || attr(sublink, 'aria-describedby') !== descriptionId) fail(`${where}'s description is ${attr(descriptions[0], 'id') ?? 'unnamed'} and the link's aria-describedby ${attr(sublink, 'aria-describedby') ?? 'missing'}; both are ${descriptionId} (SC-012)`)
+      }
+    })
+  }
+  // And each entry set to open a mega menu with children is drawn by an item that reads it, in
+  // each copy of the menu the case draws (the bar's and the drawer's): one copy reading the entry
+  // must not let the other drop it.
+  const navCopies = new Map()
+  for (const item of every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))) {
+    let nav = c.parents.get(item)
+    while (nav && nav.name !== 'nav') nav = c.parents.get(nav)
+    const link = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))
+    if (!navCopies.has(nav)) navCopies.set(nav, [])
+    if (link) navCopies.get(nav).push(textOf(link))
+  }
+  for (const [nav, navLabels] of navCopies) {
+    if (!navLabels.length) continue
+    const copy = nav ? `${attr(nav, 'id') ?? describe(nav)} menu` : 'header menu'
+    for (const entry of input.site?.header?.menu ?? []) {
+      if (entry?.mega !== true || !Array.isArray(entry.children) || entry.children.length === 0) continue
+      if (!navLabels.includes(entry.label)) fail(`${at}.html: the case's menu entry "${entry.label}" is set to open a mega menu, but no menu item in the ${copy} reads that label (site-header.json)`)
+    }
   }
 
   // A section's call to action takes the site's arrow, in its label span, when the site supplies

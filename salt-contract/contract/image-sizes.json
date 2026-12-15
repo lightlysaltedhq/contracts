@@ -101,6 +101,18 @@
     "thumb": {
       "description": "A small fixed image: a logo strip item, a quotation avatar. Never the priority image.",
       "sizes": "8rem"
+    },
+    "menu-cards": {
+      "description": "A link's picture in a mega menu of one or two links (data-mega cards): a wide card in a panel at most 36rem wide, two columns at a 1.5rem gap inside 1.75rem padding, so at most 16.5rem across from 48.01rem. Below it the item is in the drawer, where the picture is a 3.5rem row tile.",
+      "sizes": "(min-width: 48.01rem) 17rem, 3.5rem"
+    },
+    "menu-grid": {
+      "description": "A link's picture in a mega menu of three or four links (data-mega grid): one card of a row across the header's measure (--container-7xl, 80rem at design-foundations' default) inside 1.75rem padding at a 1.5rem gap, so at most 24.5rem across for three. Below 48.01rem it is a 3.5rem row tile in the drawer.",
+      "sizes": "(min-width: 48.01rem) 25rem, 3.5rem"
+    },
+    "menu-rows": {
+      "description": "A link's picture in a mega menu of five or more links (data-mega rows), and every mega link's in the drawer: a 3.5rem square tile at every width. The rows panel's preview is not a slot: script copies a tile's srcset and draws it at sizes 20rem (site-header.json, preview).",
+      "sizes": "3.5rem"
     }
   },
   "placements": [
@@ -299,6 +311,27 @@
       "slot": "logo",
       "band": false,
       "when": "always"
+    },
+    {
+      "markup": "site-header",
+      "image": ".salt-nav__media img",
+      "slot": "menu-cards",
+      "band": false,
+      "when": "a mega menu of one or two links (data-mega cards), in the bar and the drawer"
+    },
+    {
+      "markup": "site-header",
+      "image": ".salt-nav__media img",
+      "slot": "menu-grid",
+      "band": false,
+      "when": "a mega menu of three or four links (data-mega grid), in the bar and the drawer"
+    },
+    {
+      "markup": "site-header",
+      "image": ".salt-nav__media img",
+      "slot": "menu-rows",
+      "band": false,
+      "when": "a mega menu of five or more links (data-mega rows), in the bar and the drawer"
     }
   ]
 }

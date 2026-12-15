@@ -984,6 +984,255 @@ button.salt-nav__toggle {
 }
 
 /*
+ * ── Mega menus ──────────────────────────────────────────────────────────────────
+ *
+ * A top-level item an editor opts in carries `data-mega`, its layout by the number of links in
+ * its submenu (site-header.json): `cards` for one or two, `grid` for three or four, `rows` for
+ * five or more. Each of its links draws a picture's frame, its label and a one-line description.
+ * Nothing here matches an item without `data-mega`, so every other menu draws as it did.
+ *
+ * Three states, kept apart by the same switch the plain submenu uses (`[data-enhanced]`):
+ *
+ * - Without script, in the bar, the frames are hidden and the label and the line stack: a plain
+ *   list of names and lines, opened by focus as every submenu is. A hidden lazy image is never
+ *   fetched, so a scriptless page loads no menu pictures.
+ * - With script, from 48.01rem, the panel takes its layout, placed on the header (the item gives
+ *   up its `position`, so the sticky header is the panel's containing block). Three or more open
+ *   across the header's measure. One or two open under their own item, at the inline offset
+ *   script measures from the header's inline start as the panel opens and writes on the item
+ *   through the CSSOM (`--salt-mega-inline-start`, as the drawer's toggle box is written), clamped
+ *   to the header's measure so the panel never runs past either edge of the viewport. Without
+ *   the measurement it sits at the measure's inline end, where the menu is.
+ * - In the drawer, which only script draws, every mega menu's links are rows of picture, label and
+ *   line, at the 3.5rem tile the `menu-*` image slots give below 48.01rem.
+ *
+ * The description is drawn in full and never clamped: a value over its target is drawn whole
+ * (RELEASE-POLICY.md section 2, the limits rule). Hover marks the label with the underline every
+ * menu link takes, and a row with the brand tint, whose ink the brand-tint band already measures;
+ * the header sits on the surface roles, so both pairs are ones the contract holds to AA.
+ */
+.salt-nav__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-tint);
+}
+
+.salt-nav__media > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.salt-nav__label,
+.salt-nav__description {
+  display: block;
+}
+
+.salt-nav__description {
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  letter-spacing: var(--text-small--letter-spacing);
+  font-weight: var(--text-small--font-weight);
+  font-family: var(--text-small--font-family);
+}
+
+/* Before script, and without it: the plain list of names and lines. */
+.salt-nav__item[data-mega] .salt-nav__sublink {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block: 0.4rem;
+}
+
+.salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) .salt-nav__media {
+  display: none;
+}
+
+/* The underline goes under the label alone, not the line beneath it. */
+.salt-nav__item[data-mega] .salt-nav__sublink:hover {
+  text-decoration: none;
+}
+
+.salt-nav__item[data-mega] .salt-nav__sublink:hover .salt-nav__label {
+  text-decoration: underline;
+}
+
+/* Rows: every mega menu in the drawer, and the bar's five or more. */
+.salt-drawer .salt-nav__item[data-mega] .salt-nav__sublink,
+.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-enhanced] .salt-nav__sublink {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.9rem;
+}
+
+.salt-drawer .salt-nav__item[data-mega] .salt-nav__media,
+.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-enhanced] .salt-nav__media {
+  grid-row: span 2;
+}
+
+.salt-drawer .salt-nav__item[data-mega] :is(.salt-nav__label, .salt-nav__description),
+.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-enhanced] :is(.salt-nav__label, .salt-nav__description) {
+  grid-column: 2;
+}
+
+.salt-drawer .salt-nav__item[data-mega] .salt-nav__sublink:hover,
+.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-enhanced] .salt-nav__sublink:hover {
+  background: var(--color-brand-tint);
+}
+
+@media (min-width: 48.01rem) {
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-enhanced] {
+    position: static;
+  }
+
+  /*
+   * Before script, and without it, the plain list is placed on the header too, at the measure's
+   * inline end and never wider than the measure: anchored at its own item, as every other
+   * submenu is, the list of names and lines ran past the viewport under an item near the end.
+   */
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) {
+    position: static;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) > .salt-nav__submenu {
+    box-sizing: border-box;
+    inset-inline-start: auto;
+    inset-inline-end: max(var(--space-gutter), (100% - var(--container-7xl)) / 2);
+    max-inline-size: min(36rem, 100% - 2 * var(--space-gutter));
+  }
+
+  /* The padding and the hairline are inside the measure, so a full-width panel spans the header's
+     measure exactly rather than overhanging it by both. */
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {
+    box-sizing: border-box;
+    display: grid;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    inline-size: min(var(--container-7xl), calc(100% - 2 * var(--space-gutter)));
+    gap: 1.5rem;
+    padding: 1.75rem;
+  }
+
+  /*
+   * One or two: wide cards in a panel under the item, at most 36rem, or 20rem for one. Its inline
+   * start is the item's measured offset, held between the measure's start and the furthest start
+   * at which the panel still ends inside the measure. The measure's edge is the larger of the
+   * gutter and half of what the header has beyond --container-7xl, which is where
+   * `.salt-header__inner` draws its content. Percentages here are of the header's width.
+   */
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu {
+    inset-inline-start: clamp(
+      max(var(--space-gutter), (100% - var(--container-7xl)) / 2),
+      var(--salt-mega-inline-start, 100%),
+      100% - max(var(--space-gutter), (100% - var(--container-7xl)) / 2) - min(36rem, 100% - 2 * var(--space-gutter))
+    );
+    translate: none;
+    inline-size: min(36rem, 100% - 2 * var(--space-gutter));
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu:has(> .salt-nav__subitem:only-child) {
+    inset-inline-start: clamp(
+      max(var(--space-gutter), (100% - var(--container-7xl)) / 2),
+      var(--salt-mega-inline-start, 100%),
+      100% - max(var(--space-gutter), (100% - var(--container-7xl)) / 2) - min(20rem, 100% - 2 * var(--space-gutter))
+    );
+    inline-size: min(20rem, 100% - 2 * var(--space-gutter));
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item:is([data-mega='cards'], [data-mega='grid'])[data-open] > .salt-nav__submenu {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item:is([data-mega='cards'], [data-mega='grid'])[data-enhanced] .salt-nav__sublink {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 0;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item:is([data-mega='cards'], [data-mega='grid'])[data-enhanced] .salt-nav__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Five or more: two columns of rows. */
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0 1rem;
+  }
+}
+
+/*
+ * The rows panel's preview, which script appends (site-header.json, preview), from 64rem, where
+ * two columns of rows and a 20rem picture fit the measure. Below it the rows take the room. Every
+ * rule waits on `:has()`, so a browser without it draws the rows alone rather than the preview
+ * over them.
+ */
+.salt-nav__preview {
+  display: none;
+}
+
+.salt-nav__preview > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A solid strip on the inverse roles, not a scrim over the photograph: its pair is measured. */
+.salt-nav__preview-caption {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface-inverse);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: var(--text-caption--font-weight);
+  font-family: var(--text-caption--font-family);
+}
+
+@media (min-width: 64rem) {
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu:has(> .salt-nav__preview) {
+    min-block-size: 19.5rem;
+    padding-inline-end: 23.25rem;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'] > .salt-nav__submenu:has(> .salt-nav__preview) > .salt-nav__preview {
+    display: block;
+    position: absolute;
+    inset-block: 1.75rem;
+    inset-inline-end: 1.75rem;
+    inline-size: 20rem;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-brand-tint);
+  }
+}
+
+/* The picture's zoom on hover, only where motion is welcome (WCAG 2.3.3). */
+@media (prefers-reduced-motion: no-preference) {
+  .salt-nav__media > img {
+    transition: transform var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);
+  }
+
+  .salt-nav__item[data-mega] .salt-nav__sublink:hover .salt-nav__media > img {
+    transform: scale(1.04);
+  }
+}
+
+/*
  * ── The footer ──────────────────────────────────────────────────────────────────
  *
  * On its tone's roles, which `sections.css` declares for it in the rules that declare them for a
