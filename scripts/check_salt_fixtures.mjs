@@ -1450,6 +1450,12 @@ function checkMarkup(c) {
     const scriptless = (bindings.get('scriptless') ?? []).length > 0
     if (header && !scriptless) fail(`${at}.html: the page draws the header, so its head carries the scriptless phone layout's noscript style (page.json)`)
     if (!header && scriptless) fail(`${at}.html: the page draws no header, so its head carries no scriptless phone layout`)
+    // The filter group is drawn visible, so a page drawing one hides it without script from its head
+    // (page.json filter-scriptless; review of #44, F2), and a page without one carries no such style.
+    const filter = every().some((e) => classesOf(e).includes('salt-filter'))
+    const filterScriptless = (bindings.get('filter-scriptless') ?? []).length > 0
+    if (filter && !filterScriptless) fail(`${at}.html: the page draws a showcase's filter, so its head carries the filter's noscript style (page.json, filter-scriptless)`)
+    if (!filter && filterScriptless) fail(`${at}.html: the page draws no showcase filter, so its head carries no filter noscript style`)
     // The stylesheet is salt.css, served verbatim (SC-018); its address is the platform's.
     for (const link of bindings.get('stylesheet') ?? []) {
       const href = attr(link, 'href') ?? ''

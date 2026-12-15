@@ -1555,8 +1555,8 @@ test('ID-4468: the showcase draws its filter, card style, line, count and borrow
   // A term no card carries has no button; with fewer than two terms there is no filter at all.
   expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'data-term="hospitality">Hospitality<', 'data-term="healthcare">Healthcare<'), /filter button 3 is "Healthcare" \(data-term "healthcare", aria-pressed false\); the case gives "Hospitality" \("hospitality"\)/)
   expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.collections['case-studies'][1].sector = 'education' }), /grid-case-studies-filter-caption\.html: .*(data-filter|filter button|data-terms)/)
-  // The group is drawn hidden; the card style is written only for caption and outline.
-  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'aria-label="Filter projects by sector" hidden>', 'aria-label="Filter projects by sector">'), /<div\.salt-filter> lacks hidden/)
+  // The group is drawn visible (review of #44, F2); the card style is written only for caption and outline.
+  expectFail(['collection-showcase'], (io) => io.html(`${FILTER}.html`, 'aria-label="Filter projects by sector">', 'aria-label="Filter projects by sector" hidden>'), /<div\.salt-filter>.*hidden/)
   expectFail(['collection-showcase'], (io) => io.json(`${FILTER}.json`, (d) => { d.values.cardStyle = 'standard' }), /data-card-style/)
   // The project count, and the borrowed image: the first unprotected case study's.
   expectFail(['collection-showcase'], (io) => io.html('collection-showcase/grid-sectors-count-caption.html', '>1 project<', '>1 projects<'), /card 3's line reads "1 projects"; the case gives "1 project"/)
@@ -1582,6 +1582,11 @@ test('ID-4468: the project count leaves out a protected case study, and the fall
   expectFail(['collection-showcase'], (io) => io.json(`${COUNT}.json`, (d) => { delete d.collections['case-studies'].find((cs) => cs.id === 'private-school-garden').protected }), /grid-sectors-count-caption\.html: card 1's line reads "2 projects"; the case gives "3 projects"/)
   // The first published, unprotected case study has no image, so the next one lends its own.
   expectFail(['collection-showcase'], (io) => io.json(`${FALLBACK}.json`, (d) => { d.collections['case-studies'].find((cs) => cs.id === 'sown-verge').image = 'gated' }), /grid-services-outline-fallback\.html: card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows sown-verge's image/)
+})
+test("ID-4468: a page drawing the filter hides it without script from its head, and only such a page does (review of #44, F2)", () => {
+  const noscript = '    <noscript>\n      <style>.salt-filter{--salt-filter-scriptless:none}</style>\n    </noscript>\n'
+  expectFail(['page'], (io) => io.html('page/filter-showcase.html', noscript, ''), /filter-showcase\.html: the page draws a showcase's filter, so its head carries the filter's noscript style/)
+  expectFail(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html: the page draws no showcase filter, so its head carries no filter noscript style/)
 })
 test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
   const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))

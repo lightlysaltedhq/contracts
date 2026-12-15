@@ -1474,8 +1474,10 @@
 /*
  * ── The filter (ID-4468) ────────────────────────────────────────────────────────
  *
- * A row of pill buttons above the cards, drawn hidden until the script starts (markup's
- * `filter`); `display: flex` would otherwise override the `hidden` attribute's own `display: none`.
+ * A row of pill buttons above the cards, drawn visible so a page with script lays out once and
+ * never shifts when the script starts (review of #44, F2). Without script nothing could run the
+ * buttons, so the page's head noscript style (page.json, filter-scriptless) sets
+ * `--salt-filter-scriptless` to `none`, read here as the scriptless phone header reads its own.
  * The pressed button is the band's ink as a fill, with the other pole on it, the pair the focus
  * ring's note measures at 12.197:1 at worst; the rest are outlined in the band's control line, which
  * clears WCAG 1.4.11's 3:1 on every tone.
@@ -1487,8 +1489,10 @@
   margin-block-end: 2rem;
 }
 
-.salt-filter[hidden] {
-  display: none;
+/* The scriptless override sits in a rule of its own, so the bare rule above still names the group
+   a flex container for the normaliser (scripts/salt_normalise_containers.mjs). */
+.salt-block > .salt-filter {
+  display: var(--salt-filter-scriptless, flex);
 }
 
 .salt-filter__button {

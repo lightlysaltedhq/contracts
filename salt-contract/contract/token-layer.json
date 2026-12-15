@@ -111,11 +111,12 @@
     },
     {
       "id": "set-by-markup",
-      "what": "Set by the one style element the markup draws, the noscript style in the document head. No element carries a style attribute (section#no-inline-style).",
+      "what": "Set by the only style elements the markup draws, the noscript styles in the document head. No element carries a style attribute (section#no-inline-style).",
       "tokens": [
         { "name": "--salt-header-phone-menu", "meaning": "Without script, shows the phone menu: the noscript style in the document head sets it.", "source": "markup", "ref": "contract/markup/page.json, the noscript style in the head", "optional": true },
         { "name": "--salt-header-phone-burger", "meaning": "Without script, hides the burger: the noscript style in the document head sets it.", "source": "markup", "ref": "contract/markup/page.json, the noscript style in the head", "optional": true },
-        { "name": "--salt-header-phone-wrap", "meaning": "Without script, lets the header row wrap: the noscript style in the document head sets it.", "source": "markup", "ref": "contract/markup/page.json, the noscript style in the head", "optional": true }
+        { "name": "--salt-header-phone-wrap", "meaning": "Without script, lets the header row wrap: the noscript style in the document head sets it.", "source": "markup", "ref": "contract/markup/page.json, the noscript style in the head", "optional": true },
+        { "name": "--salt-filter-scriptless", "meaning": "Without script, hides a showcase's filter group, which is drawn visible: the filter's noscript style in the document head sets it.", "source": "markup", "ref": "contract/markup/page.json, filter-scriptless", "optional": true }
       ]
     },
     {
