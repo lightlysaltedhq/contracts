@@ -5866,6 +5866,7 @@ const CONTRACTS = [
         { file: 'primitives.css', image: '.salt-case-study-view__media > img', frame: '.salt-case-study-view__media', fit: 'cover' },
         { file: 'primitives.css', image: '.salt-case-study-view__frame > img', frame: '.salt-case-study-view__frame', fit: 'cover' },
         { file: 'views.css', image: '.salt-post__media > img', frame: '.salt-post__media', fit: 'cover' },
+        { file: 'views.css', image: '.salt-sector__media > img', frame: '.salt-sector__media', fit: 'cover' },
         { file: 'views.css', image: '.salt-archive__portrait > img', frame: '.salt-archive__portrait', fit: 'cover' },
         { file: 'views.css', image: '.salt-author-box__media > img', frame: '.salt-author-box__media', fit: 'cover' },
       ]

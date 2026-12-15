@@ -650,6 +650,13 @@ test('a release whose newest heading names another version fails (SC-020)', () =
   expectFail(release('## 0.9.0 (01/10/2026)'), /newest heading must be "## 1\.0\.0/)
 })
 
+test('changes between releases sit under "## Unreleased" above the dated current release', () => {
+  const dir = makePackage(release('## Unreleased\n\n- Next.\n\n## 1.0.0 (11/10/2026)'))
+  try { const r = run(dir); assert.equal(r.code, 0, r.out) } finally { rmSync(dir, { recursive: true, force: true }) }
+  expectFail(release('## Unreleased'), /newest heading must be "## 1\.0\.0 \(DD\/MM\/YYYY\)" for a release, not ""/)
+  expectFail(release('## Unreleased\n\n- Next.\n\n## 0.9.0 (01/10/2026)'), /newest heading must be "## 1\.0\.0/)
+})
+
 test('a release that still names a candidate in a shipped file fails (SC-020)', () => {
   expectFail(release('## 1.0.0 (11/10/2026)', { 'README.md': '# salt-contract\n\nReport: contract 1.0.0-rc.1\n' }), /package\/README\.md still names the candidate 1\.0\.0-rc\.1/)
 })

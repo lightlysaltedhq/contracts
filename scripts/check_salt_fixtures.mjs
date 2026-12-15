@@ -1176,6 +1176,15 @@ function checkMarkup(c) {
     expectations.push(['story', storyDrawn, 'a part of the story is drawn'])
     expectations.push(['aside', details.length > 0 || filledText(caseStudy.client) || filledText(caseStudy.sector) || services.length > 0, 'a detail, the client, the sector or a service is drawn'])
   }
+  // The sector page (sector.json, the owner's ruling of 15/12/2026 on sectors): the summary when
+  // it has words, the picture when the featured image resolves, and the case studies when any
+  // points at the sector.
+  if (doc.id === 'sector') {
+    const sector = input.document ?? {}
+    expectations.push(['summary', filledText(sector.summary), 'summary is set'])
+    expectations.push(['media', isImage(c, sector.featuredImage), 'the featured image resolves'])
+    expectations.push(['case-studies', (sector.caseStudies ?? []).length > 0, "a published case study's sectorRecord is this sector"])
+  }
   if (c.sectionId === 'hero') expectations.push(['media', ['split', 'stacked'].includes(effective(c, 'variant')) && isImage(c, c.values.image), 'variant split or stacked with an image'])
   const fieldsByName = new Map((c.fieldsDoc?.fields ?? []).map((f) => [f.name, f]))
   const visitWhen = (nodes) => {
@@ -1191,8 +1200,9 @@ function checkMarkup(c) {
     if (!holds && drawn(role)) fail(`${at}.html: ${role} is drawn, but the markup draws it only when ${when}`)
   }
   // The aside's rows (SC-036): each the document's value, in its order; a service a link exactly
-  // when it has a safe public href, to that href, and plain text otherwise. Client and sector are
-  // never links.
+  // when it has a safe public href, to that href, and plain text otherwise. The client is never a
+  // link; the sector is one exactly when the case gives a safe sectorHref, which it does only with
+  // sector pages on (the owner's ruling of 15/12/2026 on sectors), and plain text otherwise.
   if (caseStudy) {
     const inOrder = descendants(root)
     const rowsOf = (role) => [...(bindings.get(role) ?? [])].sort((a, b) => inOrder.indexOf(a) - inOrder.indexOf(b)).map((row) => elementsOf(row).filter((e) => e.name === 'dd'))
@@ -1201,7 +1211,12 @@ function checkMarkup(c) {
     for (const role of ['client', 'sector']) {
       for (const dds of rowsOf(role)) {
         if (dds.length !== 1 || textOf(dds[0]) !== caseStudy[role]) fail(`${at}.html: the aside's ${role} draws "${dds.map(textOf).join(' | ')}"; the case gives "${caseStudy[role]}" (case-study.json, SC-036)`)
-        if (dds.some((dd) => descendants(dd).some((e) => e.name === 'a'))) fail(`${at}.html: the aside's ${role} is a link; a ${role} is never a link (SC-035)`)
+        const links = dds.flatMap((dd) => descendants(dd).filter((e) => e.name === 'a'))
+        if (role === 'client' && links.length) fail(`${at}.html: the aside's client is a link; a client is never a link (SC-035)`)
+        if (role === 'sector') {
+          const href = safeHref(caseStudy.sectorHref) ? caseStudy.sectorHref : null
+          if (href ? links.length !== 1 || attr(links[0], 'href') !== href : links.length) fail(`${at}.html: the aside's sector ${links.length ? `links to ${links.map((a) => attr(a, 'href')).join(', ')}` : 'is plain text'}; ${href ? `it links to its page, ${href}` : 'with no safe sectorHref it is plain text'} (the owner's ruling of 15/12/2026 on sectors)`)
+        }
       }
     }
     for (const dds of rowsOf('services')) {

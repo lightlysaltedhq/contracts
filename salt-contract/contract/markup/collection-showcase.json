@@ -17,7 +17,8 @@
           "case-studies",
           "testimonials",
           "posts",
-          "team"
+          "team",
+          "sectors"
         ]
       }
     }
@@ -419,7 +420,8 @@
         "case-studies",
         "testimonials",
         "posts",
-        "team"
+        "team",
+        "sectors"
       ]
     },
     {

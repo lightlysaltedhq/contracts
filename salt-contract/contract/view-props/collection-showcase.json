@@ -32,7 +32,8 @@
         "case-studies",
         "testimonials",
         "posts",
-        "team"
+        "team",
+        "sectors"
       ],
       "from": "field",
       "field": "source"

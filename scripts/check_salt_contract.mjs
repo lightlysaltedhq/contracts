@@ -602,7 +602,11 @@ if (statSync(dir).isDirectory()) {
   if (candidate && pkg.private !== true) fails.push(`${pkg.version} is a release candidate, so package.json keeps "private": true until the release pull request (SC-020)`)
   if (!candidate && pkg.private !== true) {
     const changelog = existsSync(path.join(dir, 'CHANGELOG.md')) ? readFileSync(path.join(dir, 'CHANGELOG.md'), 'utf8') : ''
-    const top = changelog.split('\n').find((l) => l.startsWith('## ')) ?? ''
+    // Changes merged between releases are recorded under "## Unreleased" above the current
+    // release's own heading, which the release pull request dates and renames; the heading below
+    // it is still the current release's, and is held to the same rule.
+    const headings = changelog.split('\n').filter((l) => l.startsWith('## '))
+    const top = (headings[0] === '## Unreleased' ? headings[1] : headings[0]) ?? ''
     const escaped = pkg.version.replace(/\./g, '\\.')
     if (!new RegExp(`^## ${escaped} \\((0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}\\)$`).test(top)) {
       fails.push(`CHANGELOG.md's newest heading must be "## ${pkg.version} (DD/MM/YYYY)" for a release, not "${top}"`)

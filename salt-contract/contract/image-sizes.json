@@ -276,6 +276,20 @@
       "when": "a related service's card: the view's .salt-grid, three columns (stepping to two and one as the grid does), in the full band, since no shared stylesheet gives a view's main a measure"
     },
     {
+      "markup": "sector",
+      "image": ".salt-sector__media img",
+      "slot": "content",
+      "band": false,
+      "when": "the sector's featured image"
+    },
+    {
+      "markup": "sector",
+      "image": ".salt-related__list .salt-showcase__media img",
+      "slot": "card",
+      "band": true,
+      "when": "a case study's card: the view's .salt-grid, three columns, in the full band, as the service page's related cards"
+    },
+    {
       "markup": "site-logo",
       "image": "img.salt-logo__image",
       "slot": "logo",

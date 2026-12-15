@@ -1,0 +1,35 @@
+{
+  "$comment": "The aside's sector as a link (the owner's ruling of 15/12/2026 on sectors): the site has sector pages on and sectorRecord resolves to a published sector, so the document gives the record's title as sector and its page's address as sectorHref, and the name links there. With sector pages off, or a free-text sector, the document gives no sectorHref and the name is plain (sector-plain-service). No featured image, so nothing claims priority.",
+  "view": "case-study",
+  "summary": "A case study whose aside holds a sector linked to the sector's page and one linked service; the story holds the title and a challenge.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/work/school-meadow/"
+  },
+  "site": {
+    "labels": {
+      "results": "The project in numbers",
+      "challenge": "The challenge",
+      "solution": "What we did",
+      "gallery": "Gallery",
+      "liveSite": "Visit the site",
+      "services": "Services delivered",
+      "details": "Project details",
+      "client": "Client",
+      "sector": "Sector"
+    }
+  },
+  "document": {
+    "title": "A meadow for the school",
+    "sector": "Education",
+    "sectorHref": "/sectors/education/",
+    "challenge": "<p>The school wanted a margin of its sports field the pupils could survey each summer.</p>",
+    "services": [
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ]
+  }
+}

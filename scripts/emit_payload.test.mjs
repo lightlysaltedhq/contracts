@@ -608,7 +608,7 @@ test('R3, S1: a source select none of whose options the site can satisfy leaves 
   const slugs = blocks({ sources: {} }).map((b) => b.slug)
   assert.ok(!slugs.includes('collection-showcase'), slugs.join(', '))
   assert.throws(() => blocks({ sources: {}, sections: ['collection-showcase'] }),
-    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team \(collection-showcase\.source\)/)
+    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors \(collection-showcase\.source\)/)
   assert.ok(blocks({ sources: { team: {} } }).some((b) => b.slug === 'collection-showcase'))
 })
 
@@ -1005,4 +1005,25 @@ test('sc-035: clients and sectors are off by default and switch on independently
   }
   const [clients] = emit({ clients: {} })
   assert.deepEqual(clients.fields.map((f) => [f.name, f.type, f.required]), [['title', 'text', true]])
+})
+
+// The owner's ruling of 15/12/2026 on sectors: sector pages is a second switch under sectors, off
+// by default. Off, a sector is its name alone and no showcase offers sectors, so a site that has
+// sectors on today emits what it did; on, the sector carries its summary, intro and picture and a
+// showcase may list sectors.
+test('sector pages: off keeps sectors name-only and unlisted; on adds the fields and the source', () => {
+  const sectorsOf = (sectors) => toPayloadCollections({ icons, richTextEditor: editor, sources: { 'case-studies': {}, services: {}, sectors }, collections: ['sectors'] })[0]
+  const sourceOf = (sectors) => field(block(blocks({ sources: { 'case-studies': {}, services: {}, sectors } }), 'collection-showcase').fields, 'source').options.map((o) => o.value)
+  assert.deepEqual(sectorsOf({}).fields.map((f) => f.name), ['title'])
+  assert.deepEqual(sectorsOf({ pages: false }).fields.map((f) => f.name), ['title'])
+  assert.deepEqual(sourceOf({}), ['services', 'case-studies'])
+  const on = sectorsOf({ pages: true })
+  assert.deepEqual(on.fields.map((f) => [f.name, f.type]), [['title', 'text'], ['summary', 'textarea'], ['intro', 'richText'], ['featuredImage', 'upload']])
+  assert.ok(on.fields.every((f) => !('switch' in f)), 'the switch is the contract\'s, never a Payload key')
+  assert.deepEqual(sourceOf({ pages: true }), ['services', 'case-studies', 'sectors'])
+  // Without the sectors source there is nothing to list, whatever else is installed.
+  assert.ok(!field(block(blocks({ sources: { services: {} } }), 'collection-showcase').fields, 'source').options.some((o) => o.value === 'sectors'))
+  // The fields every other site emits are unchanged by the switch.
+  const others = (sectors) => payloadCollectionsSnapshot({ icons, sources: { 'case-studies': {}, services: {}, sectors }, collections: ['case-studies', 'services'] })
+  assert.equal(others({}), others({ pages: true }))
 })

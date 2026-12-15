@@ -220,6 +220,27 @@ export const SOURCES = ['services', 'case-studies', 'testimonials', 'posts', 'te
 export const OPTIONAL_SOURCES = ['clients', 'sectors']
 /** The sources an emitter installs when a site names none: every one but the optional ones. */
 export const DEFAULT_SOURCES = SOURCES.filter((s) => !OPTIONAL_SOURCES.includes(s))
+
+/**
+ * The site switches a field may sit under (the field schema's `switch`), each off by default, as
+ * an emitter reads them from its resolved `sources`. sector-pages (the owner's ruling of 15/12/2026
+ * on sectors): sources.sectors.pages is true, and only with sectors installed.
+ */
+export const switchesOf = (sources) => new Set(sources.sectors?.pages === true ? ['sector-pages'] : [])
+
+/**
+ * The installed sources a section's source select may offer: every one but sectors, which a
+ * collection-showcase offers only while sector pages is on (the owner's ruling of 15/12/2026 on
+ * sectors). With it off a sector has no page, so nothing lists it.
+ */
+export const listedSources = (sources) =>
+  new Set(Object.keys(sources).filter((s) => s !== 'sectors' || switchesOf(sources).has('sector-pages')))
+
+/** A collection's top-level fields without those whose switch the site has off. */
+export const withSwitches = (fields, sources) => {
+  const on = switchesOf(sources)
+  return fields.filter((f) => !f.switch || on.has(f.switch))
+}
 // Team is a filtered view of native users. Post authorship deliberately does not use this filter.
 export const TEAM_TICK = 'showOnWebsite'
 

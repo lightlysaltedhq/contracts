@@ -30,7 +30,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 import { allowedFor, categorisedSources, categorySources, clauses, collectionQueryShape, diffSnapshots, isMainModule, LINK_SHAPE, loadContract,
-  normaliseLineEndings, parseEmitterArguments, planSections, resolveCollection, sourceValues, SOURCES, DEFAULT_SOURCES, TEAM_TICK } from './_contract.mjs'
+  normaliseLineEndings, parseEmitterArguments, planSections, listedSources, resolveCollection, sourceValues, SOURCES, DEFAULT_SOURCES, TEAM_TICK, withSwitches } from './_contract.mjs'
 
 /**
  * Each source's post type and category taxonomy, as Salt for WordPress registers them by default.
@@ -46,7 +46,8 @@ export const SOURCE_DEFAULTS = {
   team: { taxonomy: null }, // A filtered set of users, not a post type.
   faqs: { postType: 'faq', taxonomy: 'faq_category' },
   locations: { postType: 'location', taxonomy: 'location_area' },
-  // The name-only records (SC-035): not public, no archive, no rewrite; off unless the site names them.
+  // The record collections (SC-035): not public, no archive, no rewrite; off unless the site names them.
+  // Sectors take `pages: true` for sector pages (the owner's ruling of 15/12/2026 on sectors).
   clients: { postType: 'client', taxonomy: null },
   sectors: { postType: 'sector', taxonomy: null },
 }
@@ -413,7 +414,7 @@ function sectionLayouts(planned, ctx) {
 // The sections a collection's sections field offers that the site can carry, planned as the page
 // group's are; one whose sources the site lacks (an FAQ without faqs) is left out.
 function plannedFor(ctx, ids) {
-  const installed = new Set(Object.keys(ctx.sources))
+  const installed = listedSources(ctx.sources)
   return ids.flatMap((id) => planSections(ctx.contract, { installed }).sections.filter((p) => p.id === id))
 }
 
@@ -423,7 +424,8 @@ function plannedFor(ctx, ids) {
 // relationship points at a source the site does not install is left out and recorded under
 // salt.leftOut, as the site has nothing to point it at.
 function collectionGroup(contract, source, sources, base) {
-  const { collection, fields } = resolveCollection(contract, source)
+  const { collection, fields: all } = resolveCollection(contract, source)
+  const fields = withSwitches(all, sources)
   const native = {}
   const targets = {}
   const leftOut = []
@@ -455,7 +457,7 @@ function collectionGroup(contract, source, sources, base) {
 function build(options) {
   const contract = options.contract ?? loadContract()
   const sources = sourcesFrom(options)
-  const plan = planSections(contract, { installed: new Set(Object.keys(sources)), sections: options.sections })
+  const plan = planSections(contract, { installed: listedSources(sources), sections: options.sections })
   const categorised = categorisedSources(contract)
   const keys = new Map()
   const base = { options, sources, categorised, keys }
@@ -494,7 +496,8 @@ function build(options) {
  *              field that allows headings, and may not add one the contract refuses
  *   icons      the site's icon registry, [{ value, label }]; required when a section uses it
  *   sources    { [source id]: { postType?, taxonomy? } } for the sources the site has; all of
- *              them but clients and sectors, which are off unless named (SC-035), with SOURCE_DEFAULTS' slugs, when left out
+ *              them but clients and sectors, which are off unless named (SC-035), with SOURCE_DEFAULTS' slugs, when left out;
+ *              sectors: { pages: true } turns sector pages on (the owner's ruling of 15/12/2026 on sectors)
  *   postTypes  where the sections group shows (['page']); a collection's group shows on its own
  *              post type (sources), except team on the user edit form
  *   sections   the section ids to emit, in this order; one the site's sources cannot carry

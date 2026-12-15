@@ -1462,3 +1462,18 @@ test('normalise: the space between a price\'s amount and its period is compared,
   assert.notEqual(plan, html)
   assert.equal(compare(html, plan).equal, true)
 })
+test("sectors ruling: the aside's sector links to its page exactly when the case gives a sectorHref", () => {
+  // Off (no sectorHref): a linked sector is refused, as before.
+  expectFail(['case-study'], (io) => io.html('case-study/sector-plain-service.html', '>Education<', '><a class="salt-case-study-view__sector-link" href="/sectors/education/">Education</a><'), /sector-plain-service\.html: the aside's sector links to \/sectors\/education\/; with no safe sectorHref it is plain text/)
+  // On: plain text, or a guessed address, is refused.
+  expectFail(['case-study'], (io) => io.html('case-study/sector-linked.html', '<a class="salt-case-study-view__sector-link" href="/sectors/education/">Education</a>', 'Education'), /sector-linked\.html: the aside's sector is plain text; it links to its page, \/sectors\/education\//)
+  expectFail(['case-study'], (io) => io.html('case-study/sector-linked.html', 'href="/sectors/education/"', 'href="/sectors/education"'), /sector-linked\.html: the aside's sector links to \/sectors\/education; it links to its page, \/sectors\/education\//)
+  // An unsafe address is never drawn as a link.
+  expectFail(['case-study'], (io) => io.json('case-study/sector-linked.json', (d) => { d.document.sectorHref = 'javascript:alert(1)' }), /sector-linked\.html: the aside's sector links to \/sectors\/education\/; with no safe sectorHref it is plain text/)
+})
+test('sectors ruling: the sector page draws its summary, picture and case studies only when it has them', () => {
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { delete d.document.summary }), /sector\/full\.html: summary is drawn, but the markup draws it only when summary is set/)
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { delete d.document.featuredImage }), /sector\/full\.html: media is drawn, but the markup draws it only when the featured image resolves/)
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { d.document.caseStudies = [] }), /sector\/full\.html: case-studies is drawn, but the markup draws it only when a published case study's sectorRecord is this sector/)
+  expectFail(['sector'], (io) => io.json('sector/minimal.json', (d) => { d.document.summary = 'Shops and showrooms.' }), /sector\/minimal\.html: summary is not drawn, but summary is set/)
+})
