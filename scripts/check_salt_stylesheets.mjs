@@ -3475,6 +3475,173 @@ const CONTRACTS = [
     },
   },
   {
+    file: 'sections.css',
+    what: 'every tone routes the brand text roles onto a ground they are measured on, and nothing reads them around the tones',
+    why:
+      '`brand` is the exact seed and holds no contrast obligation as a foreground, so brand-register text reads ' +
+      'design-foundations’ `link.hover` and `on-brand-tint` instead (owner’s ruling of 15/12/2026). Each is ' +
+      'measured against one ground: `link.hover` against `surface` and `surface.alt` by the obligation the ' +
+      'token layer states, `on-brand-tint` against `brand.tint` by foundations’ own rule. Routed onto any other ' +
+      'band, the inverted one above all, the role draws a pairing nobody measured, which is the defect these ' +
+      'roles exist to close. So each tone declares both, exactly as the table below routes them, each falling ' +
+      'back to the tone’s own ink so an implementation that emits neither draws what it drew before; and no ' +
+      'rule outside the tones declares either property, or reads either role except as the fallback of its own ' +
+      'tone property, or `on-brand-tint` on the brand-tint ground it is measured against.',
+    check: (rules, all) => {
+      const LINK = '--salt-section-link-hover'
+      const LABEL = '--salt-section-on-brand-tint'
+      /* The role each tone routes each property to; `null` is the tone's own ink. */
+      const ROUTES = {
+        [LINK]: { surface: '--color-link-hover', 'surface-alt': '--color-link-hover', 'brand-tint': '--color-on-brand-tint', 'surface-inverse': null },
+        [LABEL]: { surface: null, 'surface-alt': null, 'brand-tint': '--color-on-brand-tint', 'surface-inverse': null },
+      }
+      const MEDIA = '.salt-section[data-media] > .salt-section__content'
+      const tones = new Set()
+      for (const { attribute, scope } of [
+        { attribute: 'data-tone', scope: '' },
+        { attribute: 'data-tone-dark', scope: "[data-theme='dark'] " },
+      ]) {
+        for (const tone of TONES) {
+          const band = `${scope}.salt-section[${attribute}='${tone}']`
+          const owners = rules.filter(
+            (rule) => rule.selectors.includes(band) && conditional(rule.at).length === 0 && rule.order.includes('--salt-section-ink'),
+          )
+          if (owners.length === 0) return `no unconditional \`${band}\` rule declares the tone’s roles`
+          for (const owner of owners) {
+            tones.add(owner)
+            const ink = (owner.declarations['--salt-section-ink'] ?? '').trim()
+            const inkRole = /^var\(\s*(--color-[\w-]+)\s*\)$/i.exec(ink)?.[1]
+            if (inkRole === undefined) return `\`${band}\` writes \`--salt-section-ink: ${ink}\`, a spelling this contract does not read`
+            for (const [property, table] of Object.entries(ROUTES)) {
+              if (!(tone in table)) return `no route for \`${property}\` on the \`${tone}\` tone; add one to this contract, naming a role measured against that ground or the tone’s ink`
+              const declared = rule => rule.order.filter((name) => name === property).length
+              if (declared(owner) !== 1) {
+                return `\`${band}\` declares \`${property}\` ${declared(owner)} times; declare it once, as \`${table[tone] === null ? `var(${inkRole})` : `var(${table[tone]}, var(${inkRole}))`}\``
+              }
+              const value = owner.declarations[property] ?? ''
+              if (isImportant(value)) return `\`${band}\` declares \`${property}\` as \`!important\`, which this contract cannot rank; remove it`
+              const role = table[tone]
+              const expected = role === null ? `var(${inkRole})` : `var(${role}, var(${inkRole}))`
+              const spaced = value.trim().replace(/\s+/g, '').toLowerCase()
+              if (spaced !== expected.toLowerCase().replace(/\s+/g, '')) {
+                return role === null
+                  ? `\`${band}\` routes \`${property}\` to \`${value.trim()}\`, but no brand text role is measured against the \`${tone}\` ground; write \`${expected}\`, the tone’s own ink`
+                  : `\`${band}\` routes \`${property}\` to \`${value.trim()}\`; write \`${expected}\`, the role measured against the \`${tone}\` ground with the tone’s ink as its fallback`
+              }
+            }
+          }
+        }
+      }
+
+      /* Every declaration of either property outside the tone rules and the photograph rule. */
+      const media = rules.filter((rule) => rule.selectors.includes(MEDIA) && conditional(rule.at).length === 0 && rule.order.includes(LINK))
+      for (const [file, fileRules] of all) {
+        for (const rule of fileRules) {
+          if (tones.has(rule) || media.includes(rule)) continue
+          const property = rule.order.find((name) => name === LINK || name === LABEL)
+          if (property !== undefined) {
+            return `\`${rule.selectors.join(', ')}\` in \`${file}\` declares \`${property}\` outside the tone rules, which repoints brand text onto a ground its role is not measured against; route it in the tone rules`
+          }
+        }
+      }
+
+      /* A read of either role that does not go through its tone property. The fallback inside
+         `var(--salt-section-…, …)` is allowed: it applies only where no tone declares the property,
+         which is outside every band. So is `on-brand-tint` in a rule that paints the brand-tint
+         ground itself, the pair foundations measures. */
+      const withoutFallbacks = (input) => {
+        let text = input
+        const opening = /var\(\s*--salt-section-(?:link-hover|on-brand-tint)(?![\w-])/i
+        for (let match = opening.exec(text); match !== null; match = opening.exec(text)) {
+          let depth = 0
+          let end = match.index
+          for (; end < text.length; end += 1) {
+            if (text[end] === '(') depth += 1
+            else if (text[end] === ')') {
+              depth -= 1
+              if (depth === 0) break
+            }
+          }
+          text = `${text.slice(0, match.index)}${text.slice(end + 1)}`
+        }
+        return text
+      }
+      const paintsBrandTint = (rule) =>
+        /^var\(\s*--color-brand-tint\s*\)$/i.test((rule.declarations['background-color'] ?? rule.declarations['background'] ?? '').trim())
+      for (const [file, fileRules] of all) {
+        for (const rule of fileRules) {
+          if (tones.has(rule)) continue
+          for (const [property, raw] of Object.entries(rule.declarations)) {
+            const read = /--color-(?:link-hover|on-brand-tint)(?![\w-])/i.exec(withoutFallbacks(raw))
+            if (read === null) continue
+            if (read[0].toLowerCase() === '--color-on-brand-tint' && paintsBrandTint(rule) && !/--color-link-hover/i.test(withoutFallbacks(raw))) continue
+            return `\`${rule.selectors.join(', ')}\` in \`${file}\` reads \`${read[0]}\` in \`${property}\` without going through its tone, so on a band it is not measured against it draws an unmeasured pairing; read \`var(${read[0].toLowerCase() === '--color-link-hover' ? LINK : LABEL}, …)\``
+          }
+        }
+      }
+      return null
+    },
+  },
+  {
+    file: 'sections.css',
+    what: 'over a photograph, the brand text roles take the tone’s ink',
+    why:
+      'neither `link.hover` nor `on-brand-tint` is measured against a photograph, and the tone’s ink is the ' +
+      'one colour the contrast manifest proves over the strong scrim (`text-over-image-on-*`, BD-163). The ' +
+      'muted contract above repoints the muted ink there for the same reason; this repoints both brand text ' +
+      'properties on the same element, so a link hovered over a photograph keeps the ink every other line of ' +
+      'text over it has.',
+    check: (rules) => {
+      const SUBJECT = '.salt-section[data-media] > .salt-section__content'
+      const INK = '--salt-section-ink'
+      for (const property of ['--salt-section-link-hover', '--salt-section-on-brand-tint']) {
+        const owners = rules.filter(
+          (rule) => rule.selectors.includes(SUBJECT) && conditional(rule.at).length === 0 && rule.order.includes(property),
+        )
+        if (owners.length === 0) {
+          return `no unconditional \`${SUBJECT}\` rule declares \`${property}\`, so brand text over a photograph keeps a colour measured on a flat band only; write \`${SUBJECT} { ${property}: var(${INK}) }\``
+        }
+        if (owners.length > 1 || owners[0].order.filter((name) => name === property).length > 1) {
+          return `\`${property}\` is declared more than once on \`${SUBJECT}\`; write it once`
+        }
+        const value = owners[0].declarations[property] ?? ''
+        if (isImportant(value)) return `\`${SUBJECT}\` declares \`${property}\` as \`!important\`, which this contract cannot rank; remove it`
+        const named = /^var\(\s*(--[\w-]+)\s*\)$/i.exec(value.trim())
+        if (named === null) return `\`${SUBJECT}\` writes \`${property}: ${value}\`, a spelling this contract does not read; write exactly \`var(${INK})\``
+        if (named[1] !== INK) return `\`${SUBJECT}\` points \`${property}\` at \`${named[1]}\`, not \`${INK}\`, the tone’s own ink that the manifest proves over a photograph`
+      }
+      return null
+    },
+  },
+  {
+    file: 'blocks.css',
+    what: 'the brand seed is never a text colour',
+    why:
+      '`brand` is the exact seed, chosen for fills, rules and icons, and holds no contrast obligation as a ' +
+      'foreground: on the inverted band and in dark mode it fails AA, and design-foundations names `link.default` ' +
+      'separately from it for exactly that reason. Brand-register text reads `--salt-section-link-hover` or ' +
+      '`--salt-section-on-brand-tint`, which the tones route onto grounds their roles are measured against. So ' +
+      'every stylesheet may read `--color-brand` only in a property that draws no text (a background, a border, ' +
+      'an outline, a shadow, an SVG fill or stroke), and in `color` only on an icon, which draws `currentColor` ' +
+      'and no letters. A custom property carrying it is refused too, since what reads that property cannot be told.',
+    check: (_rules, all) => {
+      const BRAND = /--color-brand(?![\w-])/i
+      const NOT_TEXT = /^(?:background(?:-color)?|border(?:-[\w-]+)?|outline(?:-color)?|box-shadow|fill|stroke)$/i
+      const isIcon = (selector) => /\.salt-icon(?![\w-])/.test(withoutAttributes(lastCompound(stripNegations(selector))))
+      for (const [file, fileRules] of all) {
+        for (const rule of fileRules) {
+          for (const [at, property] of rule.order.entries()) {
+            const value = rule.values[at] ?? ''
+            if (!BRAND.test(value) || NOT_TEXT.test(property)) continue
+            if (property.toLowerCase() === 'color' && rule.selectors.every(isIcon)) continue
+            return `\`${rule.selectors.join(', ')}\` in \`${file}\` reads \`--color-brand\` in \`${property}\`, which draws the brand seed as text on a ground it is not measured against; read \`var(--salt-section-link-hover)\` or \`var(--salt-section-on-brand-tint)\`, each with its fallback`
+          }
+        }
+      }
+      return null
+    },
+  },
+  {
     file: 'primitives.css',
     what: "the tab's focus indicator is drawn on the LABEL, not on the clipped input",
     why:
