@@ -1360,11 +1360,13 @@
  * A showcase's `cardStyle` (the owner's choice of 15/12/2026), written on the list as
  * `data-card-style`; standard writes nothing, so a showcase that never chose draws as before.
  *
- * Every colour below is the band's own role, never the brand's. The brand as text is proved on no
- * tone (the `link` button's note in `primitives.css`: 1.715:1 at worst on an inverse band), so a
- * title that turned brand on hover would vanish on an inverse band; a link role derived to meet the
- * text obligation is BD-028's and core emits none. The hover is told by its underline, the arrow
- * and, in caption, the photograph's slow zoom, none of which needs a colour to be seen.
+ * No colour below is the brand seed, which is proved as text on no tone (the `link` button's note
+ * in `primitives.css`: 1.715:1 at worst on an inverse band). The caption card's name turns brand
+ * on hover (the owner's ruling of 15/12/2026) through the band's `--salt-section-link-hover`, the
+ * `link.hover` role routed by its tone onto a ground it is measured against, falling back to the
+ * page's route outside every band; an implementation that emits no `link.hover` draws the tone's
+ * ink, as before. The hover is also told by its underline, the arrow and the photograph's slow
+ * zoom, none of which needs a colour to be seen.
  *
  * Caption: no frame (the shadows dial, which owns every card's box-shadow, still applies), the photograph in a 4:3 frame of its own, then the name, left-aligned, the
  * band's ink, its arrow hidden until the card is hovered or its link focused.
@@ -1385,6 +1387,7 @@
 }
 
 .salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {
+  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));
   text-decoration-line: underline;
   text-underline-offset: 0.15em;
 }

@@ -6056,6 +6056,37 @@ const CONTRACTS = [
   },
   {
     file: 'blocks.css',
+    what: 'a caption card’s name turns to the link role on hover, underlined, and its arrow fades in',
+    why:
+      'The owner’s ruling of 15/12/2026: a caption card’s name turns brand on hover. Brand-register text ' +
+      'reads `link.hover` through the band’s `--salt-section-link-hover`, never the brand seed, so the ' +
+      'colour is measured on whatever tone the card sits on; the routing contract holds the fallback. ' +
+      'The underline and the arrow stay, so the hover is still seen where no `link.hover` is emitted and ' +
+      'the route falls back to the tone’s ink. A tidy-up dropping the colour, the underline or the ' +
+      'arrow leaves every markup test green.',
+    check: (rules) => {
+      const CARD = ".salt-showcase[data-card-style='caption'] .salt-card:hover"
+      const READ = 'var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)))'
+      const flat = (value) => (value ?? '').trim().replace(/\s+/g, '').toLowerCase()
+      const owner = (selector, property) =>
+        rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(selector)) && rule.order.includes(property))
+      const NAME = `${CARD} .salt-card__link`
+      const colours = owner(NAME, 'color')
+      if (colours.length === 0) return `no unconditional \`${NAME}\` rule in blocks.css sets \`color\`, so the name keeps the band’s ink on hover; write \`color: ${READ}\``
+      if (colours.length > 1) return `\`${NAME}\` sets \`color\` in ${colours.length} rules; set it once`
+      const colour = colours[0].declarations['color']
+      if (isImportant(colour)) return `\`${NAME}\` declares \`color\` as \`!important\`, which this contract cannot rank; remove it`
+      if (flat(colour) !== flat(READ)) return `\`${NAME}\` writes \`color: ${colour.trim()}\`; write \`color: ${READ}\`, the band’s link route`
+      const underline = owner(NAME, 'text-decoration-line').map((rule) => rule.declarations['text-decoration-line'])
+      if (!underline.some((value) => /\bunderline\b/i.test(value))) return `no unconditional \`${NAME}\` rule underlines the name, so where no \`link.hover\` is emitted the hover shows no change to the name`
+      const ARROW = `${CARD} .salt-arrow`
+      const shown = owner(ARROW, 'opacity').map((rule) => flat(rule.declarations['opacity']))
+      if (!shown.includes(flat('var(--opacity-opaque)'))) return `no unconditional \`${ARROW}\` rule writes \`opacity: var(--opacity-opaque)\`, so the arrow stays hidden on hover`
+      return null
+    },
+  },
+  {
+    file: 'blocks.css',
     what: 'a labelled icon in a grid or carousel card takes its link’s colour',
     why:
       '`.salt-grid .salt-icon` paints a card’s icons in the brand colour, which is scoped as a foreground ' +

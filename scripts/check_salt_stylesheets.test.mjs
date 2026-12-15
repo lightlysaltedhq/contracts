@@ -2896,6 +2896,40 @@ describe('the brand text roles are routed through the tones', () => {
 })
 
 /*
+ * The owner's ruling of 15/12/2026: a caption card's name turns brand on hover, through the band's
+ * link route. Each case is the stylesheet before the ruling or a way of undoing it.
+ */
+describe('a caption card’s name takes the link route on hover', () => {
+  const HOVER = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {\n  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n  text-decoration-line: underline;\n"
+  const without = (line) => replacing(HOVER, HOVER.replace(line, ''))
+  const COLOUR = '  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));\n'
+  const ARROW = ".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-arrow,\n.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible .salt-arrow {\n  opacity: var(--opacity-opaque);\n}"
+  const CAPTION = 'a caption card’s name turns to the link role on hover, underlined, and its arrow fades in'
+  itEach([
+    ['the hover colour is dropped, as before the ruling', without(COLOUR), 'sets `color`, so the name keeps the band’s ink on hover'],
+    ['the name takes the band’s ink on hover', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--salt-section-ink, var(--color-ink));\n')), 'writes `color: var(--salt-section-ink, var(--color-ink))`; write `color: var(--salt-section-link-hover'],
+    ['the hover colour goes `!important`', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink))) !important;\n')), 'as `!important`'],
+    ['a second rule sets the hovered name’s colour', appending(".salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {\n  color: var(--salt-section-ink, var(--color-ink));\n}"), 'sets `color` in 2 rules'],
+    ['the underline is dropped', without('  text-decoration-line: underline;\n'), 'rule underlines the name'],
+    ['the arrow no longer fades in', replacing(ARROW, ''), 'so the arrow stays hidden on hover'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(CAPTION)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the hover reads the brand seed', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--color-brand);\n')), 'the brand seed is never a text colour'],
+    ['the hover reads `link.hover` directly, around the tones', replacing(HOVER, HOVER.replace(COLOUR, '  color: var(--color-link-hover, var(--color-ink));\n')), 'every tone routes the brand text roles onto a ground they are measured on'],
+  ])('fails another contract when %s', (_case, mutate, contract) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(contract)
+    expect(code).toBe(1)
+  })
+})
+
+/*
  * Every decision contract has failed in a case above. The contracts are read from the gate's own
  * source, so one added without a failing case fails here, by name.
  */
