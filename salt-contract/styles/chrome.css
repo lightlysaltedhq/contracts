@@ -462,10 +462,12 @@ button.salt-theme-toggle {
 /*
  * A current submenu link is drawn on the brand-tint wash instead, with no underline (the owner's
  * ruling of 15/12/2026, ID-4467). The rule ran under every line of a label that wraps or carries a
- * second line, as a mega-menu description does. The ink is `ink`, the one text colour
- * design-foundations proves on `brand.tint` (4.5:1, light and dark, its `[ink, brand.tint]` rule)
- * and the brand-tint tone's own; the brand fill on that wash is proved in neither mode. The header
- * and the drawer draw on `surface`, so these are the roles a submenu link sits on in both.
+ * second line, as a mega-menu description does. The label is `on-brand-tint`, routed as the
+ * brand-tint tone routes it in `sections.css`, `var(--color-on-brand-tint, var(--color-ink))`: the
+ * role design-foundations measures against `brand.tint`, and `ink` (its `[ink, brand.tint]` rule,
+ * light and dark) for an implementation that does not emit the role. It is written here rather than
+ * read through `--salt-section-on-brand-tint` because this rule paints the tint itself, so the pair
+ * is the same whatever tone sits around it; the brand seed on that wash is proved in neither mode.
  *
  * No submenu needs a pointer bridge for this. Salt's submenu opens on its toggle or on focus,
  * never on hover, and it starts at the item's own edge (`inset-block-start: 100%`), so there is no
@@ -473,7 +475,7 @@ button.salt-theme-toggle {
  */
 .salt-nav__sublink[aria-current='page'] {
   background: var(--color-brand-tint);
-  color: var(--color-ink);
+  color: var(--color-on-brand-tint, var(--color-ink));
   text-decoration: none;
 }
 

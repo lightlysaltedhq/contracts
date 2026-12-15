@@ -2286,13 +2286,15 @@ describe('the pins read equivalent spellings, and say so when they cannot', () =
 describe('the text arrow gap and the current submenu link fail', () => {
   const GAP = '.salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.3em;\n}'
   const BUTTON_GAP = '.salt-button .salt-arrow:not(:has(> .salt-icon)) {\n  margin-inline-start: 0.5em;\n}'
-  const CURRENT = ".salt-nav__sublink[aria-current='page'] {\n  background: var(--color-brand-tint);\n  color: var(--color-ink);\n  text-decoration: none;\n}"
+  const CURRENT = ".salt-nav__sublink[aria-current='page'] {\n  background: var(--color-brand-tint);\n  color: var(--color-on-brand-tint, var(--color-ink));\n  text-decoration: none;\n}"
   itEach([
     ['primitives.css', 'the text arrow’s gap deleted', replacing(GAP, ''), 'no unconditional `.salt-arrow:not(:has(> .salt-icon))` rule'],
     ['primitives.css', 'the text arrow’s gap made physical', replacing(GAP, GAP.replace('margin-inline-start', 'margin-left')), 'must set `margin-inline-start: 0.3em` once'],
     ['primitives.css', 'the button’s text arrow gap deleted', replacing(BUTTON_GAP, ''), 'no unconditional `.salt-button .salt-arrow:not(:has(> .salt-icon))` rule'],
     ['chrome.css', 'the current submenu link underlined again', replacing(CURRENT, ".salt-nav__sublink[aria-current='page'] {\n  text-decoration: underline;\n}"), 'must set `background: var(--color-brand-tint)` once'],
-    ['chrome.css', 'the current submenu link given the brand fill as ink', replacing(CURRENT, CURRENT.replace('var(--color-ink)', 'var(--color-brand)')), 'must set `color: var(--color-ink)` once'],
+    ['chrome.css', 'the current submenu link given the brand seed as its label', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-brand)')), 'reads `--color-brand` in `color`'],
+    ['chrome.css', 'the current submenu link drawn in plain ink, ignoring the role', replacing(CURRENT, CURRENT.replace('var(--color-on-brand-tint, var(--color-ink))', 'var(--color-ink)')), 'must set `color: var(--color-on-brand-tint, var(--color-ink))` once'],
+    ['chrome.css', 'the current submenu link reading the role off its tint', replacing(CURRENT, CURRENT.replace('  background: var(--color-brand-tint);\n', '')), 'reads `--color-on-brand-tint` in `color` without going through its tone'],
     ['chrome.css', 'a later rule underlining the current submenu link', appending(".salt-nav__sublink[aria-current='page'] {\n  text-decoration-line: underline;\n}"), 'another rule underlines the current submenu link'],
   ])('%s: fails %s', (file, _case, mutate, message) => {
     const { code, output } = gate(file, mutate)
