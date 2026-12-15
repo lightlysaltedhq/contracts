@@ -1416,13 +1416,23 @@ function checkMarkup(c) {
       }
     })
   }
-  // And each entry set to open a mega menu with children is drawn by an item that reads it.
-  const navLabels = every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))
-    .map((item) => elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))).filter(Boolean).map(textOf)
-  if (navLabels.length) {
+  // And each entry set to open a mega menu with children is drawn by an item that reads it, in
+  // each copy of the menu the case draws (the bar's and the drawer's): one copy reading the entry
+  // must not let the other drop it.
+  const navCopies = new Map()
+  for (const item of every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))) {
+    let nav = c.parents.get(item)
+    while (nav && nav.name !== 'nav') nav = c.parents.get(nav)
+    const link = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))
+    if (!navCopies.has(nav)) navCopies.set(nav, [])
+    if (link) navCopies.get(nav).push(textOf(link))
+  }
+  for (const [nav, navLabels] of navCopies) {
+    if (!navLabels.length) continue
+    const copy = nav ? `${attr(nav, 'id') ?? describe(nav)} menu` : 'header menu'
     for (const entry of input.site?.header?.menu ?? []) {
       if (entry?.mega !== true || !Array.isArray(entry.children) || entry.children.length === 0) continue
-      if (!navLabels.includes(entry.label)) fail(`${at}.html: the case's menu entry "${entry.label}" is set to open a mega menu, but no menu item in the HTML reads that label (site-header.json)`)
+      if (!navLabels.includes(entry.label)) fail(`${at}.html: the case's menu entry "${entry.label}" is set to open a mega menu, but no menu item in the ${copy} reads that label (site-header.json)`)
     }
   }
 

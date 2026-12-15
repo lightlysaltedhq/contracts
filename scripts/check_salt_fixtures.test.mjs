@@ -1509,5 +1509,20 @@ test('mega menu: a link draws its picture, label and description exactly as its 
   /mega-cards\.html: the menu item "Our services" draws a mega menu, but no single entry in the case's menu has that label/)
   // The entry set to open a mega menu renamed so no item in the HTML reads it.
   expectFail(HEADER, (io) => io.json(`${CARDS}.json`, (d) => { d.site.header.menu[1].label = 'Our services' }),
-    /mega-cards\.html: the case's menu entry "Our services" is set to open a mega menu, but no menu item in the HTML reads that label/)
+    /mega-cards\.html: the case's menu entry "Our services" is set to open a mega menu, but no menu item in the site-navigation menu reads that label/)
+  // The bar's copy renamed and stripped of every mega part while the drawer's copy still reads the
+  // entry: each copy the fixture draws must draw the entry's mega menu, not just one of them.
+  const DRAWER = 'site-header/mega-drawer-open.html'
+  expectFail(HEADER, (io) => {
+    const html = io.read(DRAWER)
+    const cut = html.indexOf('<div class="salt-drawer__panel">')
+    const bar = html.slice(0, cut)
+      .replace('<li class="salt-nav__item" data-mega="rows">', '<li class="salt-nav__item">')
+      .replace('href="/services/">Services</a>', 'href="/services/">Our services</a>')
+      .replace(/ aria-(?:labelledby|describedby)="[^"]*"/g, '')
+      .replace(/\s*<span class="salt-nav__(?:media|description)"[^>]*>.*?<\/span>/g, '')
+      .replace(/<span class="salt-nav__label"[^>]*>(.*?)<\/span>/g, '$1')
+    assert.notEqual(bar, html.slice(0, cut))
+    io.write(`fixtures/${DRAWER}`, bar + html.slice(cut))
+  }, /mega-drawer-open\.html: the case's menu entry "Services" is set to open a mega menu, but no menu item in the site-navigation menu reads that label/)
 })
