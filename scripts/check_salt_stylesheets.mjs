@@ -1759,8 +1759,14 @@ const linkLineFault = (rule) => {
  * inset leaves, its descriptions being one long line each.
  */
 const MEGA_STATES = [
+  { name: 'a one-card panel with script', layout: 'cards', links: 1, enhanced: true },
+  { name: 'a two-card panel with script', layout: 'cards', links: 2, enhanced: true },
   { name: 'a grid panel with script', layout: 'grid', links: 3, enhanced: true },
   { name: 'a rows panel with script', layout: 'rows', links: 6, enhanced: true, preview: true },
+  /* Before script and without it the submenu is the plain list, opened by focus. */
+  { name: 'a cards list without script', layout: 'cards', links: 2, enhanced: false },
+  { name: 'a grid list without script', layout: 'grid', links: 3, enhanced: false },
+  { name: 'a rows list without script', layout: 'rows', links: 6, enhanced: false },
 ]
 
 /* A compound selector's simple parts: `.class`, `[attr]`, `[attr='v']`, `:pseudo` and `:pseudo(…)`. */

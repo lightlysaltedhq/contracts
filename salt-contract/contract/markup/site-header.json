@@ -581,7 +581,7 @@
   "script": {
     "kind": "progressive",
     "withoutScript": "Links, submenus shown on hover and focus-within, and a noscript style that shows the full nav in place of the burger. A mega menu is a plain list of each link's label and description: its pictures are hidden until script marks the item data-enhanced.",
-    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height. A mega menu's panel with its pictures, opened by its toggle or by a mouse's hover intent, and the rows panel's preview."
+    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height. A mega menu's panel with its pictures, opened by its toggle or by a mouse's hover intent, and the rows panel's preview. As a cards panel (data-mega cards) opens, script measures its item's inline offset from the header's inline start and writes it on the item through the CSSOM as --salt-mega-inline-start (token-layer.json), removing it as the panel closes; chrome.css clamps the panel to the header's measure, so a wrong or missing value never puts it past the viewport."
   },
   "uses": [
     "button",
@@ -633,7 +633,7 @@
     },
     {
       "topic": "stylesheet-only",
-      "text": "Without script, and before it runs, a mega item's submenu is the plain list every submenu is, opened by focus: chrome.css hides the pictures' frames in the bar until the item carries data-enhanced, and the label and description stack as two lines. In the drawer, which only script draws, every mega menu's links are rows of picture, label and line. The picture's zoom on hover is drawn only under prefers-reduced-motion: no-preference, so reduced motion gets none (WCAG 2.3.3).",
+      "text": "Without script, and before it runs, a mega item's submenu is the plain list every submenu is, opened by focus: chrome.css hides the pictures' frames in the bar until the item carries data-enhanced, and the label and description stack as two lines. From 48.01rem that list is placed on the header at the inline end of its measure and is never wider than the measure, so it cannot run past the viewport under an item near the end. In the drawer, which only script draws, every mega menu's links are rows of picture, label and line. The picture's zoom on hover is drawn only under prefers-reduced-motion: no-preference, so reduced motion gets none (WCAG 2.3.3).",
       "classes": [
         "salt-nav__media",
         "salt-nav__label",
@@ -649,7 +649,7 @@
         "The id site-navigation on the main navigation, in place of navigation (SC-006).",
         "The ids site-header__submenu-<n>, site-header__drawer-navigation and site-header__drawer-submenu-<n>, counting from 1, in place of the salt-header-nav-submenu-<n> ones it builds from idPrefix and counts from 0 (SC-012). The idPrefix prop goes, since an override would write ids outside the contract.",
         "Move the noscript style SiteHeader draws as its first child into the document head (page.json): inside the header it is non-conforming HTML.",
-        "Mega menus: a mega switch and a description on each navigation entry, the picture by the picture rule, and the panel drawn by core in this markup, leaving RenderSubmenu (data-submenu site) for a site that draws its own; the hover intent and the rows preview in its header script."
+        "Mega menus: a mega switch and a description on each navigation entry, the picture by the picture rule, and the panel drawn by core in this markup, leaving RenderSubmenu (data-submenu site) for a site that draws its own; the hover intent, the cards panel's measured offset and the rows preview in its header script."
       ]
     },
     "wordpress": {
@@ -719,7 +719,7 @@
         "Rename to salt-header and salt-nav*; the burger, drawer, submenu disclosure, phone link and theme toggle; data-site-header. data-sticky in place of is-sticky, and the id site-navigation on the main navigation (SC-006). The bar's and the drawer's ids exactly as the ruling note fixes them (SC-012).",
         "The noscript style setting --salt-header-phone-menu, --salt-header-phone-burger and --salt-header-phone-wrap, printed in the document head (page.json).",
         "SC-019: the submenu toggle's span form carries no type; the theme toggle's server form is the empty span[aria-hidden]; the drawer dialog carries open; the phone glyph carries no data-size.",
-        "Mega menus: the mega checkbox on top-level menu items, saved only from the Menus screen's own form so the Customizer, the REST API and code never clear it; the walker draws the picture, label and description in this markup from the menu item's Description and the picture rule; the hover intent and the rows preview in its header script."
+        "Mega menus: the mega checkbox on top-level menu items, saved only from the Menus screen's own form so the Customizer, the REST API and code never clear it; the walker draws the picture, label and description in this markup from the menu item's Description and the picture rule; the hover intent, the cards panel's measured offset and the rows preview in its header script."
       ]
     }
   }

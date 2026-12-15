@@ -2428,8 +2428,12 @@ describe('each remaining contract fails when the property it holds is taken away
 const MEGA_OPEN = '  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n    box-sizing: border-box;\n'
 describe('a mega menu\u2019s open panel stays inside the viewport', () => {
   itEach([
-    ['the full-width panel adds its padding to its width', replacing(MEGA_OPEN, MEGA_OPEN.replace('    box-sizing: border-box;\n', '')), 'a grid panel with script spans -13px to 782px of a 769px viewport'],
+    ['the full-width panel adds its padding to its width', replacing(MEGA_OPEN, MEGA_OPEN.replace('    box-sizing: border-box;\n', '')), 'a one-card panel with script spans 433px to 811px of a 769px viewport'],
     ['a later rule puts the padding back outside the width', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu {\n  box-sizing: content-box;\n}\n`, 'a rows panel with script spans'],
+    ['a cards panel is anchored at its item again, as it was before the clamp', (css) => `${css}\n@media (min-width: 48.01rem) {\n  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-enhanced] {\n    position: relative;\n  }\n\n  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu {\n    inset-inline-start: 0;\n    inline-size: min(36rem, calc(100vw - 2 * var(--space-gutter)));\n  }\n}\n`, 'panel with script spans'],
+    ['the cards panel takes the measured offset unclamped', replacing("    translate: none;\n    inline-size: min(36rem,", "    translate: none;\n    inset-inline-start: var(--salt-mega-inline-start, 0px);\n    inline-size: min(36rem,"), 'a two-card panel with script spans'],
+    ['the one card is drawn wider than the bound its start is clamped by', replacing('    inline-size: min(20rem,', '    inline-size: min(36rem,'), 'a one-card panel with script spans'],
+    ['the scriptless list is anchored at its item again', replacing("  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) {\n    position: static;\n  }\n", ''), 'list without script spans'],
     ['the panel is placed by a transform the contract cannot follow', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n  transform: translateX(-50%);\n}\n`, 'which this contract does not read'],
   ])('fails when %s', (_case, mutate, message) => {
     const { code, output } = gate('chrome.css', mutate)

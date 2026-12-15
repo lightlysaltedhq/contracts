@@ -960,9 +960,13 @@ button.salt-nav__toggle {
  * - Without script, in the bar, the frames are hidden and the label and the line stack: a plain
  *   list of names and lines, opened by focus as every submenu is. A hidden lazy image is never
  *   fetched, so a scriptless page loads no menu pictures.
- * - With script, from 48.01rem, the panel takes its layout. One or two links open under their
- *   own item; three or more open across the header's measure, placed on the header (the item
- *   gives up its `position`, so the sticky header is the panel's containing block).
+ * - With script, from 48.01rem, the panel takes its layout, placed on the header (the item gives
+ *   up its `position`, so the sticky header is the panel's containing block). Three or more open
+ *   across the header's measure. One or two open under their own item, at the inline offset
+ *   script measures from the header's inline start as the panel opens and writes on the item
+ *   through the CSSOM (`--salt-mega-inline-start`, as the drawer's toggle box is written), clamped
+ *   to the header's measure so the panel never runs past either edge of the viewport. Without
+ *   the measurement it sits at the measure's inline end, where the menu is.
  * - In the drawer, which only script draws, every mega menu's links are rows of picture, label and
  *   line, at the 3.5rem tile the `menu-*` image slots give below 48.01rem.
  *
@@ -1052,8 +1056,20 @@ button.salt-nav__toggle {
     position: static;
   }
 
-  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-enhanced] {
-    position: relative;
+  /*
+   * Before script, and without it, the plain list is placed on the header too, at the measure's
+   * inline end and never wider than the measure: anchored at its own item, as every other
+   * submenu is, the list of names and lines ran past the viewport under an item near the end.
+   */
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) {
+    position: static;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) > .salt-nav__submenu {
+    box-sizing: border-box;
+    inset-inline-start: auto;
+    inset-inline-end: max(var(--space-gutter), (100% - var(--container-7xl)) / 2);
+    max-inline-size: min(36rem, 100% - 2 * var(--space-gutter));
   }
 
   /* The padding and the hairline are inside the measure, so a full-width panel spans the header's
@@ -1068,15 +1084,30 @@ button.salt-nav__toggle {
     padding: 1.75rem;
   }
 
-  /* One or two: wide cards in a panel under the item, at most 36rem, or 20rem for one. */
+  /*
+   * One or two: wide cards in a panel under the item, at most 36rem, or 20rem for one. Its inline
+   * start is the item's measured offset, held between the measure's start and the furthest start
+   * at which the panel still ends inside the measure. The measure's edge is the larger of the
+   * gutter and half of what the header has beyond --container-7xl, which is where
+   * `.salt-header__inner` draws its content. Percentages here are of the header's width.
+   */
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu {
-    inset-inline-start: 0;
+    inset-inline-start: clamp(
+      max(var(--space-gutter), (100% - var(--container-7xl)) / 2),
+      var(--salt-mega-inline-start, 100%),
+      100% - max(var(--space-gutter), (100% - var(--container-7xl)) / 2) - min(36rem, 100% - 2 * var(--space-gutter))
+    );
     translate: none;
-    inline-size: min(36rem, calc(100vw - 2 * var(--space-gutter)));
+    inline-size: min(36rem, 100% - 2 * var(--space-gutter));
   }
 
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega='cards'][data-open] > .salt-nav__submenu:has(> .salt-nav__subitem:only-child) {
-    inline-size: min(20rem, calc(100vw - 2 * var(--space-gutter)));
+    inset-inline-start: clamp(
+      max(var(--space-gutter), (100% - var(--container-7xl)) / 2),
+      var(--salt-mega-inline-start, 100%),
+      100% - max(var(--space-gutter), (100% - var(--container-7xl)) / 2) - min(20rem, 100% - 2 * var(--space-gutter))
+    );
+    inline-size: min(20rem, 100% - 2 * var(--space-gutter));
   }
 
   .salt-header__inner > .salt-nav .salt-nav__item:is([data-mega='cards'], [data-mega='grid'])[data-open] > .salt-nav__submenu {
