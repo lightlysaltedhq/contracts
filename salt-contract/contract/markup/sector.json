@@ -156,7 +156,7 @@
   "notes": [
     {
       "topic": "ruling",
-      "text": "The owner's ruling of 15/12/2026 on sectors, which amends SC-035 for sectors only: with the site's sector pages switch on, each sector has this page, modelled on the service page (service.json): the header with the title and summary, the introduction, the picture, then the case studies that point at the sector. Its address is each platform's own (SC-003). With sector pages off no sector has a page, so nothing draws this view. The case studies reuse the service page's related list (salt-related, salt-related__list), so they take its measure and its card slot. The heading id is sector__case-studies-heading (SC-012)."
+      "text": "The owner's ruling of 15/12/2026 on sectors, which amends SC-035 for sectors only: with the site's sector pages switch on, each sector has this page, modelled on the service page (service.json): the header with the title and summary, the introduction, the picture, then the case studies that point at the sector. Its address is each platform's own (SC-003). With sector pages off no sector has a page, so nothing draws this view. The case studies reuse the service page's related list (salt-related, salt-related__list), so they take its measure, --container-5xl, and their images the related-card slot sized for it (contract/image-sizes.json). The heading id is sector__case-studies-heading (SC-012)."
     }
   ],
   "platforms": {
@@ -169,7 +169,7 @@
       "owes": [
         "With sector pages on, a sector view writing the same markup as above, element for element and class for class (SC-007), on a route of the site's own. With it off, nothing.",
         "The picture declares the story slot (contract/image-sizes.json): views.css caps the view's column at --container-2xl, as the case study's story is.",
-        "A case study card's image declares the card slot for the full band at three columns (contract/image-sizes.json), as a related service's card does."
+        "A case study card's image declares the related-card slot (contract/image-sizes.json): views.css caps the sector's related list at --container-5xl, so the full band's card sizes would over-declare it on a wide screen."
       ]
     }
   },

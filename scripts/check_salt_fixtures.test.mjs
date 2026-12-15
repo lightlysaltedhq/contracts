@@ -1487,3 +1487,16 @@ test("images: a sector page's picture takes the story slot, since views.css caps
   // The content slot's 60rem over-declares by half again, and the fixture is held to the slot.
   expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 44rem) 42rem, calc(100vw - 2rem)"', 'sizes="(min-width: 64rem) 60rem, 100vw"'), /sector\/full\.html: .* sizes="\(min-width: 64rem\) 60rem, 100vw"; its slot \(story\) gives/)
 })
+test("images: a sector page's case study card takes the related-card slot, sized for the list's --container-5xl cap (review of #42, 2)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const list = { name: 'ul', attrs: [['class', 'salt-grid salt-showcase salt-related__list']], children: [] }
+  const media = { name: 'div', attrs: [['class', 'salt-showcase__media']], children: [] }
+  const related = { name: 'section', attrs: [['class', 'salt-related']], children: [] }
+  const article = { name: 'article', attrs: [['class', 'salt-sector']], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media, list, related, article], 'sector', () => undefined)
+  assert.deepEqual(placed, { slot: 'related-card', band: false })
+  // At most a third of 64rem less two 1.5rem gaps, never the full band's third of the viewport.
+  assert.equal(sizesOf(table, placed), '(min-width: 66rem) 20.3333rem, (min-width: 48.01rem) calc((100vw - 5rem) / 3), (min-width: 40.01rem) calc((100vw - 3.5rem) / 2), calc(100vw - 2rem)')
+  expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 66rem) 20.3333rem, (min-width: 48.01rem) calc((100vw - 5rem) / 3), (min-width: 40.01rem) calc((100vw - 3.5rem) / 2), calc(100vw - 2rem)"', `sizes="${table.slots.card.bands.full['3']}"`), /sector\/full\.html: .* its slot \(related-card\) gives/)
+})

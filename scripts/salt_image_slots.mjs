@@ -40,6 +40,8 @@ export function slotOf(img, ancestors, outer, effective) {
   // The related list is a three-column .salt-grid straight in the view's main, which no shared
   // stylesheet gives a measure (nor does Salt for Next.js's core; only its example app's site.css
   // does), so it spans the full band.
+  // A sector page's related list is the exception: views.css caps it at --container-5xl.
+  if (within('salt-related__list') && within('salt-sector')) return { slot: 'related-card', band: false }
   if (within('salt-related__list')) return { slot: 'card', band: true, columns: '3', fixedBand: 'full' }
   // The case study view (case-study-view.tsx, SC-036): every image sits in the story column, the
   // hero and the case-study image at its width and a gallery frame at a column of its grid. At the
