@@ -3489,9 +3489,11 @@ const CONTRACTS = [
       'tone property, or `on-brand-tint` on the brand-tint ground it is measured against. An island that pins ' +
       'the section ink because it repaints its own ground (the consent banner and panel, painting `surface` ' +
       'inside whatever band or footer holds them) must pin both properties to that ground’s route too, or it ' +
-      'inherits the band’s route onto a ground the route was not chosen for. And the fallback of a read is ' +
-      'the route for the ground the reading rule paints, or for the page’s `surface` where it paints none, ' +
-      'since the fallback applies only outside every band.',
+      'inherits the band’s route onto a ground the route was not chosen for. A rule that paints a tone’s ' +
+      'ground without pinning the section ink may not read either property, for the same reason: inside ' +
+      'another band it inherits that band’s route onto its own ground. It pins the routes as an island, or ' +
+      'reads `on-brand-tint` directly on the brand-tint ground. And the fallback of a read in a rule that ' +
+      'paints no ground is the route for the page’s `surface`, since the fallback applies only outside every band.',
     check: (rules, all) => {
       const LINK = '--salt-section-link-hover'
       const LABEL = '--salt-section-on-brand-tint'
@@ -3596,11 +3598,12 @@ const CONTRACTS = [
       }
 
       /* A read of either role that does not go through its tone property, and a read of a tone
-         property whose fallback is not the route for the reading rule's ground. The fallback applies
-         only where no tone declares the property, which is outside every band, so it must be the
-         route for the ground the rule paints, or the page's `surface` where it paints none.
-         `on-brand-tint` is also allowed in a rule that paints the brand-tint ground itself, the pair
-         foundations measures. */
+         property outside an island. A rule that paints a ground of its own and reads the property
+         without pinning it takes the surrounding band's route onto that ground, so it is refused
+         whatever its fallback. A rule that paints none sits on its band's ground, where the band's
+         route is right; its fallback applies only outside every band, so it must be the route for
+         the page's `surface`. `on-brand-tint` is also allowed in a rule that paints the brand-tint
+         ground itself, the pair foundations measures. */
       const fallbacks = (input) => {
         let text = input
         const found = []
@@ -3632,11 +3635,13 @@ const CONTRACTS = [
               if (painted === null) {
                 return `${where(rule, file)} reads \`${route}\` in \`${property}\` on a ground no tone routes, so no brand text role is measured there; paint a tone’s ground or read the ink`
               }
-              const ground = painted ?? page
-              if (ground === undefined) return `no tone paints \`--color-surface\`, the page’s ground, so this contract cannot route a read outside every band`
-              const expected = routeFor(route, ground.tone, ground.inkRole)
+              if (painted !== undefined) {
+                return `${where(rule, file)} paints the \`${painted.tone}\` ground but reads \`${route}\` in \`${property}\` without pinning it, so inside another band it draws that band’s route on this ground; pin the section ink and both routes to this ground’s, as the consent banner does${painted.tone === 'brand-tint' ? ', or read `var(--color-on-brand-tint, var(--color-ink))` directly' : ''}`
+              }
+              if (page === undefined) return `no tone paints \`--color-surface\`, the page’s ground, so this contract cannot route a read outside every band`
+              const expected = routeFor(route, page.tone, page.inkRole)
               if (fallback === undefined || !same(fallback, expected)) {
-                return `${where(rule, file)} reads \`${route}\` in \`${property}\` with the fallback \`${fallback ?? 'none'}\`, but outside every band it ${painted === undefined ? 'sits on the page’s' : 'paints the'} \`${ground.tone}\` ground; write \`var(${route}, ${expected})\``
+                return `${where(rule, file)} reads \`${route}\` in \`${property}\` with the fallback \`${fallback ?? 'none'}\`, but outside every band it sits on the page’s \`${page.tone}\` ground; write \`var(${route}, ${expected})\``
               }
             }
             const read = /--color-(?:link-hover|on-brand-tint)(?![\w-])/i.exec(rest)
