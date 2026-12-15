@@ -87,6 +87,11 @@ receives and the choices on offer.
 
 ## Status
 
+`3.2.0-rc.1` is the release candidate for `3.2.0`: private, never on the registry, and held until
+both implementations have run `salt-conformance` against it in reports that name `3.2.0-rc.1`
+(SC-020; `RELEASE-POLICY.md` sections 5 and 6). The latest release is `3.1.0`. See `CHANGELOG.md`
+for what the candidate adds and what each Salt owes.
+
 Salt for WordPress passed the full `salt-conformance` run against candidate 10 for `1.0.0`
 (SC-017, SC-018, SC-020, SC-022; `RELEASE-POLICY.md` section 5). See `CHANGELOG.md` for
 the Salt for Next.js lag. The final candidate follows
@@ -675,7 +680,7 @@ report).
 ```json
 {
   "format": "salt-conformance/1",
-  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.1.0" },
+  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.2.0-rc.1" },
   "platform": "nextjs",
   "implementation": { "version": "0.4.0" },
   "adapter": { "kind": "command", "target": "node scripts/salt-adapter.mjs" },
@@ -684,7 +689,7 @@ report).
   "summary": { "pass": 15, "fail": 1, "incomplete": 0, "notShipped": 1 },
   "fields": { "platform": "payload", "snapshot": "…", "options": "…", "problems": [] },
   "problems": [],
-  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.1.0", "ok": true, "status": "identical" },
+  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.2.0-rc.1", "ok": true, "status": "identical" },
   "sections": [
     {
       "id": "hero",

@@ -6,7 +6,7 @@
   },
   "wordpress": {
     "repository": "lightlysaltedhq/salt-wordpress",
-    "commit": "a322d11c9b9afe12d06a3ad6c71997ca934b42ab",
+    "commit": "5f36fe2378b9f7079194dcf9fe5dacdfc5496447",
     "path": "tests/contract-adapter/baseline/conformance.json"
   }
 }

@@ -4,6 +4,173 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 3.2.0 (candidate `3.2.0-rc.1`, prepared 15/12/2026; not published, dated when tagged)
+
+**Semver call: MINOR, for ID-4484, ID-4466, ID-4468, ID-4489, ID-4467 and ID-4470.** The release
+adds sector pages, mega menus, the collection filter and card styles, related case studies and two
+optional brand text roles, and amends `RELEASE-POLICY.md` section 2 to define an opt-in addition
+(the release owner's ruling of 15/12/2026). Under section 1 no implementation that conformed to
+3.1.0 can stop conforming on the content it had: every new field, choice, setting and key is
+optional and off, or at today's value, by default, and with none of them set an implementation
+emits and draws byte for byte what it did against 3.1.0. So it is not a MAJOR, but for the two
+stylesheet fixes under its own exception below; it adds optional vocabulary, so it is not a PATCH.
+
+**Exception to section 2 (15/12/2026).** The Stylesheets row of `RELEASE-POLICY.md` section 2 makes
+"any change that alters rendered output for unchanged markup" a MAJOR, and the two fixes under
+Changed below do that: the current submenu link and the text arrow draw differently with their
+markup unchanged. The release owner ruled on 15/12/2026 that they ship in this MINOR. The reason:
+"Both are small visual corrections to defects reported on staging, with no markup or API change.
+Holding them for 4.0.0 would leave every Salt site carrying a local workaround." The exception is
+one-time and this release's alone; section 2 governs every later stylesheet change.
+
+**Opt-in additions (section 2, as amended in this release).** The release owner ruled on
+15/12/2026 that these are MINOR, and the same release amends section 2 so that they need no
+exception: each meets the three conditions of an opt-in addition. Each is named with what draws it.
+
+- The showcase's `data-source` gains the value `sectors` (ID-4484). Drawn only by the `sectors`
+  choice appended to `collection-showcase.source`, which is offered only while sector pages
+  (`sources.sectors.pages`, off by default) is on.
+- The showcase's filter group (`div.salt-filter`, its buttons) and its status, between the intro
+  and the list, and the filter's head `noscript` style on a page that draws one (`page.json`,
+  `filter-scriptless`) (ID-4468). Drawn only by a value of the new optional field
+  `collection-showcase.filter` other than its default, `none`, in the grid or list layout with two
+  or more terms carried.
+- The case-study view's related list after the article, with its `h2` (`case-study__related-heading`,
+  its level set by the view's existing heading rules) (ID-4468). Drawn only by the new site setting
+  `site.caseStudy.related`, off by default.
+- The showcase's `script` moves from `none` to `progressive` (ID-4468). The script runs only where a
+  filter is drawn (by `collection-showcase.filter`, as above), so it never runs on an input valid
+  against 3.1.0; there it sets `hidden` on the list's items and `data-filtered` on the list.
+- The mega menu's elements inside a top-level item (ID-4466): `span.salt-nav__media`,
+  `span.salt-nav__label` and `span.salt-nav__description` in each sublink, and the script-appended
+  `li.salt-nav__preview`. Drawn only where a `site.header.menu[]` entry sets the new optional key
+  `mega`.
+- The case-study view's sector link (ID-4484): `a.salt-case-study-view__sector-link` around the
+  sector name. Drawn only while sector pages (`sources.sectors.pages`, off by default) is on and the
+  case gives a safe `sectorHref`.
+- A card's borrowed picture (ID-4468): a service or sector card with no featured image of its own
+  draws one. Drawn only by the new optional field `collection-showcase.imageFallback`, off by
+  default.
+- A card's meta line set by `collection-showcase.cardLine` or `showCount` (ID-4468). These change
+  only that line's text, and only away from their defaults (`client`; off). A sector card exists
+  only under the `sectors` source, above.
+- An allowance, an opt-in for the implementation, not the editor (ID-4468): a platform may emit the
+  filter's head `noscript` style on a page that draws no filter, where it hides nothing. A page that
+  emits none, as under 3.1.0, still conforms.
+
+The rest of the release's new markup is vocabulary the rows already make MINOR: new optional data
+attributes and classes, and a new view file (`markup/sector.json`), each listed under Added with
+what draws it. Every new element is one of the opt-in additions above. No existing fixture's input or expected HTML
+changes; 19 cases are new, so the package now carries 153.
+
+What changes for a conforming implementation, so the call can be checked. With nothing new set, an
+implementation's fields, markup and every existing case are as under 3.1.0. The stylesheet pin does
+change: it compares the served `styles/salt.css` with the package's byte for byte, so an
+implementation that takes 3.2.0 without copying the new bundle fails it in every section it ships.
+The 19 new cases run for every implementation that ships their file, and all but `sector/full` and
+`sector/minimal` are in files every implementation runs. `site-header/mega-drawer-open` joins the
+client states (`CLIENT_STATES`), so an implementation may meet it after hydration as it meets
+`site-header/drawer-open`.
+
+### Added
+
+- **Sector pages** (ID-4484; the owner's ruling of 15/12/2026 on sectors, which amends SC-035 for
+  sectors only: clients stay name-only). A second switch, sector pages, off by default, sits under
+  the sectors switch; emitters read it as `sources.sectors.pages`. With it off, sectors are exactly
+  as SC-035 has them. With it on, `collections/sectors.json` gains an optional `summary`, `intro` and
+  `featuredImage` (each marked `"switch": "sector-pages"`) and a card mapping; a sector has a page,
+  the new view `markup/sector.json` (header, intro, a 16:9 priority picture, then the related list
+  of every published case study whose `sectorRecord` is the sector), at each platform's own address
+  (SC-003); `collection-showcase.source` offers `sectors`; and a case study's sector name becomes
+  `a.salt-case-study-view__sector-link` where the case gives a safe `sectorHref`. The field schema
+  gains an optional `switch` keyword, which both emitters honour. The sector view is not one of
+  SC-018's required files, so a run may declare it `--not-shipped`. New cases `sector/full`,
+  `sector/minimal`, `collection-showcase/grid-sectors` and `case-study/sector-linked`.
+- **Mega menus** (ID-4466). A top-level `site.header.menu[]` entry with children may set `mega`;
+  each child gains an optional `description` and `image`. The item carries `data-mega` (`cards` for
+  one or two links, `grid` for three or four, `rows` for five or more), and each of its links holds
+  `span.salt-nav__media`, `span.salt-nav__label` and, with a description,
+  `span.salt-nav__description`, named by `aria-labelledby` and `aria-describedby` with fixed ids
+  (SC-012) in the bar and the drawer. Script appends `li.salt-nav__preview` to a rows panel and
+  writes `--salt-mega-inline-start` on a cards item as it opens (`token-layer.json`, set by
+  script). `markup/site-header.json` states the picture rule (the linked page's featured image,
+  else for a service page, or a sector page where sector pages is on, the first published,
+  unprotected case study pointing at it that has one) and the toggle, Escape, focus and hover
+  behaviour. `image-sizes.json` gains `menu-cards`, `menu-grid` and `menu-rows`. New cases
+  `site-header/mega-cards`, `mega-grid`, `mega-rows`, `mega-drawer-open` and `mega-without-script`.
+- **Collection filter, card styles, card line and photo fallbacks** (ID-4468).
+  `collection-showcase` gains five optional fields: `cardStyle` (standard, the default, writes
+  nothing; caption and outline write `data-card-style`), `filter` (none, the default; sectors or
+  services, for case studies in grid or list: the filter group and status above, `data-filter`,
+  `data-terms`, `data-term`, and `data-filtered` set by script), `cardLine` (client, the default;
+  sectors, services or none), `showCount` (a sector's project count, derived from its published,
+  unprotected case studies, never stored) and `imageFallback` (a service or sector without an image
+  borrows its first published, unprotected case study's image, on the card only). The case-study
+  view gains related case studies (above). A caption card's name and an outline card's edge turn to
+  the `link.hover` role on hover and keyboard focus, through its section route (the owner's rulings
+  R1 and R2 of 15/12/2026). The shared card's view props gain `terms`. A case-study item in a
+  fixture may carry `sector`, `services` and `protected`, which an adapter passes on.
+  `normalise.mjs` lists `salt-filter` among its flex containers. `image-sizes.json` gains the slot
+  `related-card`, for the case-study view's related list and the sector page's case study cards (the
+  sector page's picture uses `story`). The token layer gains
+  `--duration-slow` (read with a 600ms fallback), `--opacity-invisible` and `--opacity-opaque` (each
+  read with its rung's own end, 0 and 1, as a fallback) and `--salt-filter-scriptless`, and `token-layer.schema.json` an optional `platforms`
+  block. Ten new cases: `collection-showcase/grid-case-studies-filter-caption`,
+  `grid-services-outline-fallback`, `grid-sectors-count-caption`,
+  `list-case-studies-line-services`, `grid-case-studies-outline-no-line-inverse`,
+  `grid-case-studies-filter-one-term`, `featured-case-studies-filter-kept`,
+  `case-study/related-shared-sector`, `case-study/related-mixed` and `page/filter-showcase`.
+- **Brand text roles** (ID-4489). `token-layer.json` gains `--color-link-hover` (design-foundations'
+  `link.hover`) and `--color-on-brand-tint` (`on-brand-tint`), both optional, each read with a
+  fallback to the tone's ink. `sections.css` routes both through every tone, in light and dark, as
+  `--salt-section-link-hover` and `--salt-section-on-brand-tint`; over a photograph and on
+  `surface-inverse` both are the tone's ink (README, "Stylesheets"). An implementation that emits a
+  role takes on its contrast: `link.hover` at least 4.5:1 against `surface` and `surface.alt`, and
+  `on-brand-tint` at least 4.5:1 against `brand.tint`, in light and dark. The stylesheet gate holds
+  the routing and refuses `--color-brand` as a text colour.
+- **Opt-in additions** (`RELEASE-POLICY.md` section 2; the owner's ruling of 15/12/2026). Section 2
+  defines an opt-in addition by three conditions and amends the Element order, Data attributes and
+  Heading rules rows to make one MINOR; a new Script row keys `kind` moving from `none` to
+  `progressive` to where the script runs. A change that only allows extra output, where the old
+  output still conforms, is an allowance and MINOR.
+
+### Changed
+
+- **The current submenu link** (`styles/chrome.css`, ID-4467). `.salt-nav__sublink[aria-current='page']`
+  drew a 2px underline under every line of a label that wraps or carries a description. It now
+  paints the brand tint behind a label in `var(--color-on-brand-tint, var(--color-ink))`, one weight
+  bolder (`--weight-bold`), with no underline, and a `CanvasText` border under forced colours. The
+  top-level current link keeps its underline. Under the exception above.
+- **A gap before the text arrow** (`styles/primitives.css`, ID-4470). The default text arrow touched
+  the last letter of every button and card link. `.salt-arrow:not(:has(> .salt-icon))` now takes
+  `margin-inline-start: 0.3em`, and `0.5em` inside `.salt-button`; an engine without `:has()` draws
+  the arrow as before. The arrow still does not mirror in right-to-left text, which is deferred to
+  its own Work Item. Under the exception above.
+
+### What each Salt owes
+
+Both Salt for WordPress and Salt for Next.js, to adopt 3.2.0:
+
+- Move the exact pin to `3.2.0-rc.1` for the candidate run (then to `3.2.0`), and serve the new
+  `styles/salt.css`.
+- Build sector pages behind the switch: the three fields, the sector view, the `sectors` showcase
+  source and the case study's sector link. Or declare the sector view `--not-shipped`.
+- Build the mega menu, its picture rule and its behaviour. The runner cannot drive keyboard
+  handling, hover intent or the picture fallback, so each is an acceptance check in the
+  implementation's own tests. Salt for Next.js may meet `site-header/mega-drawer-open` after
+  hydration.
+- Build the five showcase fields, the filter's script (`?show=`, `aria-pressed`, hidden items,
+  `data-filtered`, the fades, a cut under reduced motion; deferred, and loaded only where a filter
+  is drawn), the filter's head `noscript` style, related case studies, and native redirects for a
+  filtered index's paginated addresses (SC-003). The chosen-filter state has no fixture, as only
+  script reaches it; the markup's `script` text states it. Pass a case-study item's `sector`,
+  `services` and `protected` to the adapter.
+- Emit `--opacity-invisible` and `--opacity-opaque` from design-foundations' opacity rungs
+  (`token-layer.json`, `platforms`); until then the fallbacks, 0 and 1, hold.
+- Emit `--color-link-hover` and `--color-on-brand-tint` in the palette, and check their contrast as
+  above. Without them each read falls back to the tone's ink.
+- Run conformance against `3.2.0-rc.1` and report it; the report must name the candidate.
+
 ## 3.1.0 (01/12/2026)
 
 **Semver call: MINOR, for ID-4144.** The release owner ruled on 01/12/2026 (D1 = A) that an

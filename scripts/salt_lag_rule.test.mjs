@@ -35,7 +35,7 @@ async function withFixture(contract, reported, fn) {
 }
 
 const NEXT = 'Salt for Next.js 0.12.0 (nextjs)'
-const WP = 'Salt for WordPress 6.0.1 (wordpress)'
+const WP = 'Salt for WordPress 6.2.0 (wordpress)'
 
 // How far behind each committed report is moves with every report copied in, so only the verdict
 // is asserted here; the fixture tests below pin the versions they reason about.
