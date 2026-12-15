@@ -3486,7 +3486,10 @@ const CONTRACTS = [
       'roles exist to close. So each tone declares both, exactly as the table below routes them, each falling ' +
       'back to the tone’s own ink so an implementation that emits neither draws what it drew before; and no ' +
       'rule outside the tones declares either property, or reads either role except as the fallback of its own ' +
-      'tone property, or `on-brand-tint` on the brand-tint ground it is measured against.',
+      'tone property, or `on-brand-tint` on the brand-tint ground it is measured against. An island that pins ' +
+      'the section ink because it repaints its own ground (the consent banner and panel, painting `surface` ' +
+      'inside whatever band or footer holds them) must pin both properties to that ground’s route too, or it ' +
+      'inherits the band’s route onto a ground the route was not chosen for.',
     check: (rules, all) => {
       const LINK = '--salt-section-link-hover'
       const LABEL = '--salt-section-on-brand-tint'
@@ -3497,6 +3500,11 @@ const CONTRACTS = [
       }
       const MEDIA = '.salt-section[data-media] > .salt-section__content'
       const tones = new Set()
+      /* Each tone's ground, `--color-surface` and so on, mapped to the tone and its ink. */
+      const grounds = new Map()
+      const groundOf = (value) => /^var\(\s*(--color-[\w-]+)\s*\)$/i.exec((value ?? '').trim())?.[1]?.toLowerCase()
+      const routeFor = (property, tone, inkRole) => (ROUTES[property][tone] === null ? `var(${inkRole})` : `var(${ROUTES[property][tone]}, var(${inkRole}))`)
+      const same = (a, b) => a.trim().replace(/\s+/g, '').toLowerCase() === b.trim().replace(/\s+/g, '').toLowerCase()
       for (const { attribute, scope } of [
         { attribute: 'data-tone', scope: '' },
         { attribute: 'data-tone-dark', scope: "[data-theme='dark'] " },
@@ -3512,6 +3520,8 @@ const CONTRACTS = [
             const ink = (owner.declarations['--salt-section-ink'] ?? '').trim()
             const inkRole = /^var\(\s*(--color-[\w-]+)\s*\)$/i.exec(ink)?.[1]
             if (inkRole === undefined) return `\`${band}\` writes \`--salt-section-ink: ${ink}\`, a spelling this contract does not read`
+            const ground = groundOf(owner.declarations['--salt-section-bg'])
+            if (scope === '' && ground !== undefined && !grounds.has(ground)) grounds.set(ground, { tone, inkRole })
             for (const [property, table] of Object.entries(ROUTES)) {
               if (!(tone in table)) return `no route for \`${property}\` on the \`${tone}\` tone; add one to this contract, naming a role measured against that ground or the tone’s ink`
               const declared = rule => rule.order.filter((name) => name === property).length
@@ -3533,14 +3543,52 @@ const CONTRACTS = [
         }
       }
 
-      /* Every declaration of either property outside the tone rules and the photograph rule. */
+      /* The ground a rule paints, as its tone; `undefined` where it paints none, `null` where it paints
+         something no tone routes. */
+      const paints = (rule) => {
+        const raw = rule.declarations['background-color'] ?? rule.declarations['background']
+        if (raw === undefined) return undefined
+        return grounds.get(groundOf(raw)) ?? null
+      }
+      const where = (rule, file) => `\`${rule.selectors.join(', ')}\` in \`${file}\``
+
+      /* Islands: rules outside the tones that pin the section ink because they repaint their own
+         ground. Each must paint a tone's ground and pin both properties to that ground's route,
+         with its own ink as the fallback. */
+      const islands = new Set()
+      for (const [file, fileRules] of all) {
+        for (const rule of fileRules) {
+          if (tones.has(rule) || !rule.order.includes('--salt-section-ink')) continue
+          islands.add(rule)
+          const ground = paints(rule)
+          if (ground === undefined || ground === null) {
+            return `${where(rule, file)} pins \`--salt-section-ink\` but paints no tone’s ground, so the brand text roles cannot be routed for it; paint \`background-color\` in a tone’s ground role`
+          }
+          const inkRole = groundOf(rule.declarations['--salt-section-ink'])
+          if (inkRole === undefined) return `${where(rule, file)} writes \`--salt-section-ink: ${rule.declarations['--salt-section-ink']}\`, a spelling this contract does not read`
+          for (const property of [LINK, LABEL]) {
+            const expected = routeFor(property, ground.tone, inkRole)
+            const count = rule.order.filter((name) => name === property).length
+            if (count !== 1) {
+              return `${where(rule, file)} repaints the \`${ground.tone}\` ground and pins the section ink but declares \`${property}\` ${count} times, so it inherits the surrounding band’s route; declare it once, as \`${expected}\``
+            }
+            const value = rule.declarations[property] ?? ''
+            if (isImportant(value)) return `${where(rule, file)} declares \`${property}\` as \`!important\`, which this contract cannot rank; remove it`
+            if (!same(value, expected)) {
+              return `${where(rule, file)} repaints the \`${ground.tone}\` ground but pins \`${property}\` to \`${value.trim()}\`; write \`${expected}\`, that ground’s route`
+            }
+          }
+        }
+      }
+
+      /* Every declaration of either property outside the tone rules, the islands and the photograph rule. */
       const media = rules.filter((rule) => rule.selectors.includes(MEDIA) && conditional(rule.at).length === 0 && rule.order.includes(LINK))
       for (const [file, fileRules] of all) {
         for (const rule of fileRules) {
-          if (tones.has(rule) || media.includes(rule)) continue
+          if (tones.has(rule) || islands.has(rule) || media.includes(rule)) continue
           const property = rule.order.find((name) => name === LINK || name === LABEL)
           if (property !== undefined) {
-            return `\`${rule.selectors.join(', ')}\` in \`${file}\` declares \`${property}\` outside the tone rules, which repoints brand text onto a ground its role is not measured against; route it in the tone rules`
+            return `${where(rule, file)} declares \`${property}\` outside the tone rules, which repoints brand text onto a ground its role is not measured against; route it in the tone rules`
           }
         }
       }
@@ -3566,16 +3614,14 @@ const CONTRACTS = [
         }
         return text
       }
-      const paintsBrandTint = (rule) =>
-        /^var\(\s*--color-brand-tint\s*\)$/i.test((rule.declarations['background-color'] ?? rule.declarations['background'] ?? '').trim())
       for (const [file, fileRules] of all) {
         for (const rule of fileRules) {
-          if (tones.has(rule)) continue
+          if (tones.has(rule) || islands.has(rule)) continue
           for (const [property, raw] of Object.entries(rule.declarations)) {
             const read = /--color-(?:link-hover|on-brand-tint)(?![\w-])/i.exec(withoutFallbacks(raw))
             if (read === null) continue
-            if (read[0].toLowerCase() === '--color-on-brand-tint' && paintsBrandTint(rule) && !/--color-link-hover/i.test(withoutFallbacks(raw))) continue
-            return `\`${rule.selectors.join(', ')}\` in \`${file}\` reads \`${read[0]}\` in \`${property}\` without going through its tone, so on a band it is not measured against it draws an unmeasured pairing; read \`var(${read[0].toLowerCase() === '--color-link-hover' ? LINK : LABEL}, …)\``
+            if (read[0].toLowerCase() === '--color-on-brand-tint' && paints(rule)?.tone === 'brand-tint' && !/--color-link-hover/i.test(withoutFallbacks(raw))) continue
+            return `${where(rule, file)} reads \`${read[0]}\` in \`${property}\` without going through its tone, so on a band it is not measured against it draws an unmeasured pairing; read \`var(${read[0].toLowerCase() === '--color-link-hover' ? LINK : LABEL}, …)\``
           }
         }
       }

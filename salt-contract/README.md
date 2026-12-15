@@ -395,10 +395,12 @@ each tone as it routes ink, into `--salt-section-link-hover` and `--salt-section
 | any band over a photograph | the tone's ink | the tone's ink |
 
 Each role falls back to the tone's ink, so an implementation that emits neither draws what it drew
-before. An implementation that emits a role takes on its contrast obligation, which its own
-conformance checks in light and in dark mode: `link.hover` at least 4.5:1 against `surface` and
-against `surface.alt`, and `on-brand-tint` at least 4.5:1 against `brand.tint` (design-foundations'
-own rule). `npm run salt-stylesheets` holds the routing and refuses `--color-brand` as a text colour.
+before. A component that repaints its own ground inside a band, as the consent banner and panel
+repaint `surface`, pins both properties to that ground's route, as it pins the section ink. An
+implementation that emits a role takes on its contrast obligation, which its own conformance checks
+in light and in dark mode: `link.hover` at least 4.5:1 against `surface` and against `surface.alt`,
+and `on-brand-tint` at least 4.5:1 against `brand.tint` (design-foundations' own rule).
+`npm run salt-stylesheets` holds the routing and refuses `--color-brand` as a text colour.
 
 ## Fixtures
 
