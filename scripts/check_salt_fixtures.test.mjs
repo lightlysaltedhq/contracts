@@ -1501,4 +1501,13 @@ test('mega menu: a link draws its picture, label and description exactly as its 
   // A plain item's link drawing a mega menu's naming.
   expectFail(HEADER, (io) => io.html('site-header/mega-rows.html', '<a class="salt-nav__sublink" href="/about/team/">Our team</a>', '<a class="salt-nav__sublink" href="/about/team/" aria-describedby="site-header__submenu-4-description-1">Our team</a>'),
     /About's link 1 \(Our team\) draws a mega menu's picture, label or description, but its item is not set to open one/)
+  // The item's link renamed so it reads no entry, with its first picture frame emptied: the links
+  // must still be checked, so the unmatched item itself fails.
+  expectFail(HEADER, (io) => io.write(`fixtures/${CARDS}.html`, first(io)
+    .replace('href="/services/">Services</a>', 'href="/services/">Our services</a>')
+    .replace(picture, '<span class="salt-nav__media"></span>')),
+  /mega-cards\.html: the menu item "Our services" draws a mega menu, but no single entry in the case's menu has that label/)
+  // The entry set to open a mega menu renamed so no item in the HTML reads it.
+  expectFail(HEADER, (io) => io.json(`${CARDS}.json`, (d) => { d.site.header.menu[1].label = 'Our services' }),
+    /mega-cards\.html: the case's menu entry "Our services" is set to open a mega menu, but no menu item in the HTML reads that label/)
 })

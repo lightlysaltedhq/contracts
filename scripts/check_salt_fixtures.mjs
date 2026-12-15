@@ -1368,8 +1368,15 @@ function checkMarkup(c) {
   for (const item of every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))) {
     const submenu = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__submenu'))
     const layout = submenu && megaLayout(c, item)
-    if (layout === undefined) continue
-    const label = textOf(elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link')))
+    const link = elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))
+    const label = link ? textOf(link) : ''
+    if (layout === undefined) {
+      // An item that reads no single entry cannot be checked against one, so it may not draw a
+      // mega menu at all: otherwise renaming its link would switch off every check below.
+      const drawsMega = hasAttr(item, 'data-mega') || (submenu ? descendants(submenu) : []).some((d) => MEGA_PARTS.some((name) => classesOf(d).includes(name)) || hasAttr(d, 'aria-labelledby') || hasAttr(d, 'aria-describedby'))
+      if (drawsMega) fail(`${at}.html: the menu item "${label}" draws a mega menu, but no single entry in the case's menu has that label (site-header.json)`)
+      continue
+    }
     const children = (input.site?.header?.menu ?? []).find((m) => m?.label === label)?.children ?? []
     const submenuId = attr(submenu, 'id') ?? ''
     elementsOf(submenu).filter((k) => classesOf(k).includes('salt-nav__subitem')).forEach((li, i) => {
@@ -1408,6 +1415,15 @@ function checkMarkup(c) {
         if (attr(descriptions[0], 'id') !== descriptionId || attr(sublink, 'aria-describedby') !== descriptionId) fail(`${where}'s description is ${attr(descriptions[0], 'id') ?? 'unnamed'} and the link's aria-describedby ${attr(sublink, 'aria-describedby') ?? 'missing'}; both are ${descriptionId} (SC-012)`)
       }
     })
+  }
+  // And each entry set to open a mega menu with children is drawn by an item that reads it.
+  const navLabels = every().filter((e) => e.name === 'li' && classesOf(e).includes('salt-nav__item'))
+    .map((item) => elementsOf(item).find((k) => classesOf(k).includes('salt-nav__link'))).filter(Boolean).map(textOf)
+  if (navLabels.length) {
+    for (const entry of input.site?.header?.menu ?? []) {
+      if (entry?.mega !== true || !Array.isArray(entry.children) || entry.children.length === 0) continue
+      if (!navLabels.includes(entry.label)) fail(`${at}.html: the case's menu entry "${entry.label}" is set to open a mega menu, but no menu item in the HTML reads that label (site-header.json)`)
+    }
   }
 
   // A section's call to action takes the site's arrow, in its label span, when the site supplies
