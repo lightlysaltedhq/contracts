@@ -2957,6 +2957,32 @@ describe('the end opacity rungs fall back to their own ends', () => {
 })
 
 /*
+ * Review of #44, F7: the filter's no-JS rules, each removed or weakened.
+ */
+describe('the filter’s no-JS rules hold', () => {
+  const GROUP = '.salt-block > .salt-filter {\n  display: var(--salt-filter-scriptless, flex);\n}'
+  const ITEM = '.salt-showcase > li[hidden] {\n  display: none;\n}'
+  const BADGE = '.salt-block[data-filtered] .salt-showcase__meta {\n  opacity: var(--opacity-invisible, 0);\n}'
+  const EASE = '  .salt-block[data-filter] .salt-showcase__meta {\n    transition: opacity var(--duration-moderate, 200ms) var(--ease-in-out, ease-in-out);\n  }'
+  const HIDDEN = 'a showcase’s filter group is hidden without script through the head’s noscript property'
+  const LEFT_OUT = 'a showcase item the chosen term leaves out is not drawn'
+  const FADE = 'a filter’s badge fades out once a term is chosen'
+  itEach([
+    ['the scriptless rule is dropped', replacing(GROUP, ''), HIDDEN, 'so the head’s noscript style hides nothing'],
+    ['the scriptless rule loses its fallback', replacing(GROUP, GROUP.replace(', flex', '')), HIDDEN, 'with the group’s own display as its fallback'],
+    ['the hidden item rule is dropped', replacing(ITEM, ''), LEFT_OUT, 'stays drawn'],
+    ['the hidden item is drawn as a block', replacing(ITEM, ITEM.replace('none', 'block')), LEFT_OUT, 'write `display: none`'],
+    ['the badge fade is dropped', replacing(BADGE, ''), FADE, 'so the badge stays once a term is chosen'],
+    ['the badge’s transition is dropped', replacing(EASE, ''), FADE, 'so the badge cuts out for every reader'],
+  ])('fails when %s', (_case, mutate, contract, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(contract)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+})
+
+/*
  * Every decision contract has failed in a case above. The contracts are read from the gate's own
  * source, so one added without a failing case fails here, by name.
  */

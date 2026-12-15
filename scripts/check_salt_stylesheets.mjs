@@ -6094,6 +6094,67 @@ const CONTRACTS = [
       return null
     },
   },
+  /*
+   * The filter's no-JS rules (review of #44, F7). Each is a line a tidy-up can drop with every
+   * markup test still green, and each loss is seen only with script off or after a choice.
+   */
+  {
+    file: 'blocks.css',
+    what: 'a showcase’s filter group is hidden without script through the head’s noscript property',
+    why:
+      'The group is drawn visible so a page with script never shifts (review of #44, F2), and its ' +
+      'buttons need the script. Without script the head’s noscript style sets ' +
+      '`--salt-filter-scriptless` to `none`, which only this rule reads; dropping it, or reading the ' +
+      'property with no `flex` fallback, shows inert buttons on every scriptless page or hides the ' +
+      'group from every page with script.',
+    check: (rules) => {
+      const GROUP = '.salt-block > .salt-filter'
+      const READ = 'var(--salt-filter-scriptless, flex)'
+      const flat = (value) => (value ?? '').trim().replace(/\s+/g, '').toLowerCase()
+      const found = rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(GROUP)) && rule.order.includes('display'))
+      if (found.length === 0) return `no unconditional \`${GROUP}\` rule sets \`display\`, so the head’s noscript style hides nothing; write \`display: ${READ}\``
+      const value = found.at(-1).declarations['display']
+      if (isImportant(value)) return `\`${GROUP}\` declares \`display\` as \`!important\`, which this contract cannot rank; remove it`
+      if (flat(value) !== flat(READ)) return `\`${GROUP}\` writes \`display: ${value.trim()}\`; write \`display: ${READ}\`, the scriptless property with the group’s own display as its fallback`
+      return null
+    },
+  },
+  {
+    file: 'blocks.css',
+    what: 'a showcase item the chosen term leaves out is not drawn',
+    why:
+      'The script hides a card with the `hidden` attribute, and every card is a `.salt-card` whose ' +
+      'list item a grid lays out; a `display` on the item from another rule beats the attribute’s ' +
+      'own `display: none`, so a choice would hide nothing. The rule is the only thing between the ' +
+      'filter and a list that never changes.',
+    check: (rules) => {
+      const ITEM = '.salt-showcase > li[hidden]'
+      const found = rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(ITEM)) && rule.order.includes('display'))
+      if (found.length === 0) return `no unconditional \`${ITEM}\` rule sets \`display: none\`, so a card the chosen term leaves out stays drawn`
+      const value = found.at(-1).declarations['display'] ?? ''
+      if (value.trim().toLowerCase() !== 'none') return `\`${ITEM}\` writes \`display: ${value.trim()}\`; write \`display: none\``
+      return null
+    },
+  },
+  {
+    file: 'blocks.css',
+    what: 'a filter’s badge fades out once a term is chosen',
+    why:
+      'Once a term is chosen (`data-filtered`, which only the script sets) every shown card shares ' +
+      'the term its badge names, so the badge is noise; it fades, and with reduced motion it cuts. ' +
+      'Dropping the opacity leaves every card naming the one term on screen; dropping the transition ' +
+      'turns the fade into a cut for everybody.',
+    check: (rules) => {
+      const FILTERED = '.salt-block[data-filtered] .salt-showcase__meta'
+      const META = '.salt-block[data-filter] .salt-showcase__meta'
+      const flat = (value) => (value ?? '').trim().replace(/\s+/g, '').toLowerCase()
+      const faded = rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(FILTERED)) && rule.order.includes('opacity'))
+      if (faded.length === 0 || flat(faded.at(-1).declarations['opacity']) !== flat('var(--opacity-invisible, 0)')) return `no unconditional \`${FILTERED}\` rule writes \`opacity: var(--opacity-invisible, 0)\`, so the badge stays once a term is chosen`
+      const eased = rules.filter((rule) => rule.at.some((at) => /prefers-reduced-motion:\s*no-preference/i.test(at)) && rule.selectors.includes(normalise(META)) && /\bopacity\b/i.test(rule.declarations['transition'] ?? ''))
+      if (eased.length === 0) return `no \`${META}\` rule under \`prefers-reduced-motion: no-preference\` transitions \`opacity\`, so the badge cuts out for every reader`
+      return null
+    },
+  },
   {
     file: 'blocks.css',
     what: 'a labelled icon in a grid or carousel card takes its link’s colour',
