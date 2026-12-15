@@ -1403,8 +1403,8 @@
 }
 
 /*
- * Outline: a plain card on the band whose edge turns brand on hover and while its link has keyboard
- * focus (the owner's rulings of 15/12/2026, R1 and R2): the border and a 1px ring outside it read the
+ * Outline: a plain card on the band whose edge takes the band's link hover colour on hover and
+ * while its link has keyboard focus (the owner's rulings of 15/12/2026, R1 and R2): the border and a 1px ring outside it read the
  * `link.hover` role through the band's `--salt-section-link-hover`, as the caption card's name does.
  * Where no `link.hover` is emitted, a band's route falls back to its tone's ink (sections.css), so
  * the edge darkens to the ink; only outside every band does it fall back to the page's control
