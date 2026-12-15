@@ -41,13 +41,26 @@ exception: each meets the three conditions of an opt-in addition. Each is named 
 - The showcase's `script` moves from `none` to `progressive` (ID-4468). The script runs only where a
   filter is drawn (by `collection-showcase.filter`, as above), so it never runs on an input valid
   against 3.1.0; there it sets `hidden` on the list's items and `data-filtered` on the list.
+- The mega menu's elements inside a top-level item (ID-4466): `span.salt-nav__media`,
+  `span.salt-nav__label` and `span.salt-nav__description` in each sublink, and the script-appended
+  `li.salt-nav__preview`. Drawn only where a `site.header.menu[]` entry sets the new optional key
+  `mega`.
+- The case-study view's sector link (ID-4484): `a.salt-case-study-view__sector-link` around the
+  sector name. Drawn only while sector pages (`sources.sectors.pages`, off by default) is on and the
+  case gives a safe `sectorHref`.
+- A card's borrowed picture (ID-4468): a service or sector card with no featured image of its own
+  draws one. Drawn only by the new optional field `collection-showcase.imageFallback`, off by
+  default.
+- A card's meta line set by `collection-showcase.cardLine` or `showCount` (ID-4468). These change
+  only that line's text, and only away from their defaults (`client`; off). A sector card exists
+  only under the `sectors` source, above.
 - An allowance, an opt-in for the implementation, not the editor (ID-4468): a platform may emit the
   filter's head `noscript` style on a page that draws no filter, where it hides nothing. A page that
   emits none, as under 3.1.0, still conforms.
 
 The rest of the release's new markup is vocabulary the rows already make MINOR: new optional data
-attributes, classes, elements and a view, each drawn only under a new optional field, key or
-setting, listed under Added with what draws it. No existing fixture's input or expected HTML
+attributes and classes, and a new view file (`markup/sector.json`), each listed under Added with
+what draws it. Every new element is one of the opt-in additions above. No existing fixture's input or expected HTML
 changes; 19 cases are new, so the package now carries 153.
 
 What changes for a conforming implementation, so the call can be checked. With nothing new set, an
@@ -97,9 +110,11 @@ client states (`CLIENT_STATES`), so an implementation may meet it after hydratio
   the `link.hover` role on hover and keyboard focus, through its section route (the owner's rulings
   R1 and R2 of 15/12/2026). The shared card's view props gain `terms`. A case-study item in a
   fixture may carry `sector`, `services` and `protected`, which an adapter passes on.
-  `normalise.mjs` lists `salt-filter` among its flex containers. The token layer gains
-  `--duration-slow`, `--opacity-invisible`, `--opacity-opaque` (each read with its rung's own end as
-  a fallback) and `--salt-filter-scriptless`, and `token-layer.schema.json` an optional `platforms`
+  `normalise.mjs` lists `salt-filter` among its flex containers. `image-sizes.json` gains the slot
+  `related-card`, for the case-study view's related list and the sector page's case study cards (the
+  sector page's picture uses `story`). The token layer gains
+  `--duration-slow` (read with a 600ms fallback), `--opacity-invisible` and `--opacity-opaque` (each
+  read with its rung's own end, 0 and 1, as a fallback) and `--salt-filter-scriptless`, and `token-layer.schema.json` an optional `platforms`
   block. Ten new cases: `collection-showcase/grid-case-studies-filter-caption`,
   `grid-services-outline-fallback`, `grid-sectors-count-caption`,
   `list-case-studies-line-services`, `grid-case-studies-outline-no-line-inverse`,
