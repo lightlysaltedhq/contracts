@@ -2,11 +2,11 @@
   "format": "salt-conformance/1",
   "contract": {
     "package": "@lightlysaltedhq/salt-contract",
-    "version": "3.0.0"
+    "version": "3.1.0"
   },
   "platform": "wordpress",
   "implementation": {
-    "version": "6.0.1"
+    "version": "6.2.0"
   },
   "adapter": {
     "kind": "command",
@@ -33,9 +33,9 @@
     "problems": []
   },
   "stylesheets": {
-    "served": "assets/dist/salt.a2f7a31e39/salt.css",
+    "served": "assets/dist/salt.2feafa4502/salt.css",
     "bundle": "styles/salt.css",
-    "contract": "3.0.0",
+    "contract": "3.1.0",
     "ok": true,
     "status": "identical"
   },
