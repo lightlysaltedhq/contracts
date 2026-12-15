@@ -368,8 +368,12 @@ test('R3: a source-select section with none of its sources is left out, unless i
   const list = layoutsOf({ sources: {} })
   assert.ok(!list.some((l) => l.name === 'collection-showcase'), list.map((l) => l.name).join(', '))
   assert.throws(() => layoutsOf({ sources: {}, sections: ['collection-showcase'] }),
-    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team \(collection-showcase\.source\)/)
+    /section collection-showcase needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
   assert.ok(layoutsOf({ sources: { team: {} } }).some((l) => l.name === 'collection-showcase'))
+  // Sectors installed with sector pages off lists nothing, and the message says why (review of #42, 3).
+  assert.throws(() => layoutsOf({ sources: { sectors: {} }, sections: ['collection-showcase'] }),
+    /needs one of the sources services, case-studies, testimonials, posts, team, sectors with sector pages on \(collection-showcase\.source\)/)
+  assert.ok(layoutsOf({ sources: { sectors: { pages: true } }, sections: ['collection-showcase'] }).some((l) => l.name === 'collection-showcase'))
   // The carousel's cards are written in place, so it stays, offering only that, with no query.
   const carousel = layout(list, 'carousel')
   assert.ok(carousel, 'carousel is kept')
@@ -767,4 +771,26 @@ test('sc-035: clients and sectors are off by default and switch on independently
     assert.equal(Boolean(groupOf(groups, 'sectors')), records.includes('sectorRecord'), `${combo}: the sectors group`)
   }
   assert.deepEqual(groupOf(toAcfFieldGroups({ icons, sources: { clients: {} } }), 'clients').salt.native, { title: 'title' })
+})
+
+// The owner's ruling of 15/12/2026 on sectors: sector pages, off by default, under sectors. Off,
+// the sectors group is the name alone and no showcase offers sectors; on, the summary, intro and
+// picture are WordPress's own excerpt, body and featured image, so the group records them as
+// native and generates no ACF field, and a showcase may list sectors.
+test('sector pages: off keeps sectors name-only and unlisted; on records the native fields and offers the source', () => {
+  const groups = (sectors) => toAcfFieldGroups({ icons, sources: { 'case-studies': {}, services: {}, sectors } })
+  const sourceOf = (sectors) => field(layout(groups(sectors)[0].fields[0].layouts, 'collection-showcase').sub_fields, 'source').choices
+  assert.deepEqual(groupOf(groups({}), 'sectors').salt.native, { title: 'title' })
+  assert.deepEqual(groupOf(groups({}), 'sectors').salt.targets, undefined)
+  assert.ok(!('sectors' in sourceOf({})))
+  const on = groupOf(groups({ pages: true }), 'sectors')
+  assert.deepEqual(on.salt.native, { title: 'title', summary: 'excerpt', intro: 'body', featuredImage: 'featured-image' })
+  assert.deepEqual(on.salt.targets, { summary: 300 })
+  assert.deepEqual(on.fields, [])
+  assert.ok('sectors' in sourceOf({ pages: true }))
+  const query = field(layout(groups({ pages: true })[0].fields[0].layouts, 'collection-showcase').sub_fields, 'query')
+  assert.ok(field(query.sub_fields, 'items').post_type.includes('sector'))
+  // The groups every other source emits are unchanged by the switch.
+  const others = (sectors) => JSON.stringify(groups(sectors).filter((g) => g.salt?.collection && g.salt.collection !== 'sectors'))
+  assert.equal(others({}), others({ pages: true }))
 })

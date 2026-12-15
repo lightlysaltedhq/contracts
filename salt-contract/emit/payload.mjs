@@ -42,7 +42,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 import { allowedFor, categorisedSources, categorySources, clauseHolds, clauses, collectionQueryShape, diffSnapshots, hasVisibleText,
   isFilled, isMainModule, LINK_SHAPE, loadContract, modeAllowed, normaliseLineEndings, parseEmitterArguments, planSections,
-  resolveCollection, siblingValue, sourceValues, SOURCES, DEFAULT_SOURCES, TEAM_TICK } from './_contract.mjs'
+  listedSources, resolveCollection, siblingValue, sourceValues, SOURCES, DEFAULT_SOURCES, TEAM_TICK, withSwitches } from './_contract.mjs'
 
 /**
  * Each source's Payload collection and category taxonomy, as Salt for Next.js names them by
@@ -59,7 +59,8 @@ export const SOURCE_DEFAULTS = {
   team: { collection: 'users', taxonomy: null },
   faqs: { collection: 'faqs', taxonomy: 'faq-categories' },
   locations: { collection: 'locations', taxonomy: 'areas' },
-  // The name-only records (SC-035): no route; off unless the site names them.
+  // The record collections (SC-035): off unless the site names them. Sectors take `pages: true`
+  // for the sector pages switch (the owner's ruling of 15/12/2026 on sectors); off, no route.
   clients: { collection: 'clients', taxonomy: null },
   sectors: { collection: 'sectors', taxonomy: null },
 }
@@ -416,15 +417,14 @@ function blocksOf(planned, base) {
 // The blocks of a collection's sections field: those of its sections the site can carry, as the
 // page's blocks are built; one whose sources the site lacks (an FAQ without faqs) is left out.
 function sectionBlocks(ctx, ids) {
-  const installed = new Set(Object.keys(ctx.sources))
-  const planned = planSections(ctx.contract, { installed }).sections
+  const planned = planSections(ctx.contract, { installed: listedSources(ctx.sources) }).sections
   return blocksOf(ids.flatMap((id) => planned.filter((p) => p.id === id)), ctx)
 }
 
 function build(options, snapshot) {
   const contract = options.contract ?? loadContract()
   const sources = sourcesFrom(options)
-  const plan = planSections(contract, { installed: new Set(Object.keys(sources)), sections: options.sections })
+  const plan = planSections(contract, { installed: listedSources(sources), sections: options.sections })
   const categorised = categorisedSources(contract)
   return blocksOf(plan.sections, { options, snapshot, sources, categorised, contract })
 }
@@ -438,7 +438,7 @@ function buildCollections(options, snapshot) {
   const categorised = categorisedSources(contract)
   const wanted = options.collections ?? SOURCES
   return SOURCES.filter((s) => wanted.includes(s) && s in sources && contract.collections?.[s]).map((source) => {
-    const { fields } = resolveCollection(contract, source)
+    const fields = withSwitches(resolveCollection(contract, source).fields, sources)
     const leftOut = []
     const kept = fields.filter((f) => {
       if (f.type === 'relationship' && f.to !== 'users' && !(f.to in sources)) { leftOut.push(`${f.name} (the source ${f.to})`); return false }
@@ -464,7 +464,8 @@ function buildCollections(options, snapshot) {
  *                   text field that allows headings, and may not add one the contract refuses
  *   icons           the site's icon registry, [{ value, label }]; required when a section uses it
  *   sources         { [source id]: { collection?, taxonomy? } } for the sources the site has;
- *                   all of them but clients and sectors, which are off unless named (SC-035), with SOURCE_DEFAULTS' slugs, when left out
+ *                   all of them but clients and sectors, which are off unless named (SC-035), with SOURCE_DEFAULTS' slugs, when left out;
+ *                   sectors: { pages: true } turns sector pages on (the owner's ruling of 15/12/2026 on sectors)
  *   richTextEditor  (allowed) => the Payload editor for that allowed list; required for rich text
  *   sections        the section ids to emit, in this order; one the site's sources cannot carry
  *                   throws. Left out or null: every section in sections.json the sources can

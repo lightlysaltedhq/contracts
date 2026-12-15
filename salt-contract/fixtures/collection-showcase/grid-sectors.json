@@ -1,0 +1,66 @@
+{
+  "section": "collection-showcase",
+  "$comment": "Sectors as a showcase source, which a site offers only while sector pages is on (the owner's ruling of 15/12/2026 on sectors): the generic card from contract/collections/sectors.json's display, the title linked to the sector's own page (its address is each platform's own, SC-003), the featured image and the summary. The second sector has no image and draws no icon, as sectors have none; the third has no summary. No view-all link: the contract gives sectors no index page.",
+  "summary": "Sectors as a three-column grid on a later band: linked cards with the featured image and summary where set, no view-all link.",
+  "values": {
+    "heading": "Sectors we work in",
+    "source": "sectors",
+    "layout": "grid",
+    "columns": "3",
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "sectors"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "media": {
+    "schools": {
+      "url": "https://uploads.example/schools-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A school playground planted with native hedging"
+    },
+    "hotels": {
+      "url": "https://uploads.example/hotels-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A hotel courtyard with clipped box and olive trees"
+    }
+  },
+  "collections": {
+    "sectors": [
+      {
+        "id": "education",
+        "title": "Education",
+        "href": "/sectors/education/",
+        "image": "schools",
+        "text": "Grounds for schools and colleges, planned around the school year."
+      },
+      {
+        "id": "healthcare",
+        "title": "Healthcare",
+        "href": "/sectors/healthcare/",
+        "text": "Calm, easy-care gardens for clinics and care homes."
+      },
+      {
+        "id": "hospitality",
+        "title": "Hospitality",
+        "href": "/sectors/hospitality/",
+        "image": "hotels"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→"
+  }
+}

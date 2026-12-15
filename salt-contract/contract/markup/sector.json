@@ -1,0 +1,183 @@
+{
+  "$schema": "../../schema/markup.schema.json",
+  "version": "3.1.0",
+  "id": "sector",
+  "kind": "view",
+  "summary": "A sector page, drawn only while the site has sector pages on.",
+  "root": {
+    "element": "main",
+    "attributes": {
+      "id": "main",
+      "tabindex": "-1"
+    },
+    "note": "Inside the document skeleton page.json draws once (section#landmarks)."
+  },
+  "elements": [
+    {
+      "role": "article",
+      "element": "article",
+      "classes": [
+        "salt-sector"
+      ],
+      "children": [
+        {
+          "role": "header",
+          "element": "header",
+          "classes": [
+            "salt-sector__header"
+          ],
+          "children": [
+            {
+              "role": "title",
+              "element": "h1",
+              "text": "from:sector.title"
+            },
+            {
+              "role": "summary",
+              "element": "p",
+              "classes": [
+                "salt-sector__summary"
+              ],
+              "text": "from:sector.summary",
+              "optional": true,
+              "when": "summary is set"
+            }
+          ]
+        },
+        {
+          "role": "intro",
+          "element": "div",
+          "classes": [
+            "salt-sector__intro"
+          ],
+          "optional": true,
+          "when": "the introduction has words",
+          "children": [
+            {
+              "role": "intro-body",
+              "component": "rich-text-body",
+              "note": "Paragraphs, lists and links only: the introduction's allowed list holds no headings (contract/collections/sectors.json), so it draws none."
+            }
+          ]
+        },
+        {
+          "role": "media",
+          "element": "div",
+          "classes": [
+            "salt-sector__media"
+          ],
+          "optional": true,
+          "when": "the featured image resolves",
+          "children": [
+            {
+              "role": "image",
+              "component": "media",
+              "note": "Content, filling the frame, with the upload's own alt text. The view's priority image (section#priority-media)."
+            }
+          ]
+        },
+        {
+          "role": "case-studies",
+          "element": "section",
+          "classes": [
+            "salt-related"
+          ],
+          "attributes": {
+            "aria-labelledby": "sector__case-studies-heading"
+          },
+          "optional": true,
+          "when": "a published case study's sectorRecord is this sector",
+          "children": [
+            {
+              "role": "case-studies-heading",
+              "element": "h2",
+              "attributes": {
+                "id": "sector__case-studies-heading"
+              },
+              "text": "from:labels.caseStudies"
+            },
+            {
+              "role": "case-studies-list",
+              "element": "ul",
+              "classes": [
+                "salt-grid",
+                "salt-showcase",
+                "salt-related__list"
+              ],
+              "attributes": {
+                "role": "list",
+                "data-layout": "grid"
+              },
+              "children": [
+                {
+                  "role": "case-study",
+                  "element": "li",
+                  "repeat": {
+                    "from": "caseStudies"
+                  },
+                  "children": [
+                    {
+                      "role": "case-study-card",
+                      "component": "card",
+                      "note": "Generic style, title at h3; a case study's card as contract/collections/case-studies.json maps it; never the priority image."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "note": "Every published case study whose sectorRecord is this sector, in the case studies' stored order (as a collection-showcase's automatic query orders them, SC-023), with no count limit and no pagination. Their number is the sector's project count, derived here and never stored."
+        }
+      ]
+    }
+  ],
+  "headings": {
+    "provides": "always",
+    "level": "fixed",
+    "fixedLevel": 1,
+    "rules": [
+      "section#single-h1"
+    ],
+    "role": "title"
+  },
+  "script": {
+    "kind": "none"
+  },
+  "uses": [
+    "rich-text-body",
+    "media",
+    "card"
+  ],
+  "ruleRefs": [
+    "section#landmarks",
+    "section#single-h1",
+    "section#priority-media"
+  ],
+  "notes": [
+    {
+      "topic": "ruling",
+      "text": "The owner's ruling of 15/12/2026 on sectors, which amends SC-035 for sectors only: with the site's sector pages switch on, each sector has this page, modelled on the service page (service.json): the header with the title and summary, the introduction, the picture, then the case studies that point at the sector. Its address is each platform's own (SC-003). With sector pages off no sector has a page, so nothing draws this view. The case studies reuse the service page's related list (salt-related, salt-related__list), so they take its measure, --container-5xl, and their images the related-card slot sized for it (contract/image-sizes.json). The heading id is sector__case-studies-heading (SC-012)."
+    }
+  ],
+  "platforms": {
+    "wordpress": {
+      "owes": [
+        "With sector pages on, a single-sector template writing the same markup as above, element for element and class for class (SC-007): the article with its header, intro, picture and case studies. With it off, nothing."
+      ]
+    },
+    "nextjs": {
+      "owes": [
+        "With sector pages on, a sector view writing the same markup as above, element for element and class for class (SC-007), on a route of the site's own. With it off, nothing.",
+        "The picture declares the story slot (contract/image-sizes.json): views.css caps the view's column at --container-2xl, as the case study's story is.",
+        "A case study card's image declares the related-card slot (contract/image-sizes.json): views.css caps the sector's related list at --container-5xl, so the full band's card sizes would over-declare it on a wide screen."
+      ]
+    }
+  },
+  "priorityMedia": {
+    "role": "image",
+    "when": "the featured image resolves",
+    "rules": [
+      "section#priority-media"
+    ]
+  }
+}

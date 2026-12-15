@@ -57,12 +57,16 @@
         {
           "value": "team",
           "label": "Team"
+        },
+        {
+          "value": "sectors",
+          "label": "Sectors"
         }
       ],
       "description": "Only the collections the site has installed are offered.",
       "platforms": {
         "nextjs": {
-          "owes": "no default source: the editor picks one, where today the first installed source is chosen (SC-006)"
+          "owes": "no default source: the editor picks one, where today the first installed source is chosen (SC-006); sectors offered only while sector pages is on (the owner's ruling of 15/12/2026 on sectors)"
         },
         "wordpress": {
           "formerly": [

@@ -362,7 +362,21 @@
                       "classes": [
                         "salt-case-study-view__detail-value"
                       ],
-                      "note": "The sector's name, by the client's rule: the chosen sector record's title when the site enables sectors and the record resolves, otherwise the free-text sector (SC-035). Never a link."
+                      "note": "The sector's name, by the client's rule: the chosen sector record's title when the site enables sectors and the record resolves, otherwise the free-text sector (SC-035). Plain text, but a link to the sector's page when the site has sector pages on and the record resolves to a published sector (the owner's ruling of 15/12/2026 on sectors). The free-text sector is never a link.",
+                      "children": [
+                        {
+                          "role": "sector-link",
+                          "element": "a",
+                          "classes": [
+                            "salt-case-study-view__sector-link"
+                          ],
+                          "optional": true,
+                          "when": "the sector's href is safe",
+                          "attributes": {
+                            "href": "from:sectorHref"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -602,7 +616,8 @@
         "The case-study view's markup above.",
         "The featured image drawn first in the story column, as the priority image, and caseStudyImage (an attachment ID) drawn in div.salt-case-study-view__flow-media between the challenge and the solution, lazy, and not at all when it is the featured image's attachment (SC-034). No data-media or data-aside-rows on the article.",
         "The section heading ids case-study__challenge-heading, case-study__solution-heading and case-study__gallery-heading, each named by its section's aria-labelledby (SC-012).",
-        "The header row, the story column and the aside (SC-036): the hero image moved into the story, the results and the details moved, the client line and the services section gone; Client and Sector from the record's title when its module is on and the record resolves, otherwise the free text; a service linked only when it is published and has a permalink, drawn plain when it has no public page, and left out when it may not be shown; the labels details, client and sector, with translators' comments."
+        "The header row, the story column and the aside (SC-036): the hero image moved into the story, the results and the details moved, the client line and the services section gone; Client and Sector from the record's title when its module is on and the record resolves, otherwise the free text; a service linked only when it is published and has a permalink, drawn plain when it has no public page, and left out when it may not be shown; the labels details, client and sector, with translators' comments.",
+        "With sector pages on (the owner's ruling of 15/12/2026 on sectors), the aside's sector name drawn as a.salt-case-study-view__sector-link to the sector's permalink when sectorRecord resolves to a published sector; with it off, plain text as before."
       ]
     },
     "nextjs": {
@@ -610,7 +625,8 @@
         "The featured image drawn first in the story column, as the priority image, and caseStudyImage drawn in div.salt-case-study-view__flow-media between the challenge and the solution, lazy, and not at all when it is the featured image's media item; the media prop and its image aside layout go, with data-media, the aside rows and the measure (SC-034).",
         "The header band's spacing from data-spacing alone, with no inline --salt-section-space (SC-029).",
         "Name its three sections: the ids case-study__challenge-heading, case-study__solution-heading and case-study__gallery-heading on their h2s, and aria-labelledby on each section (section#labelled-by, SC-012).",
-        "The header row, the story column and the aside (SC-036), as Salt for WordPress owes them; the services' cards go, and each story image declares the story slot contract/image-sizes.json gives for whether the aside is drawn."
+        "The header row, the story column and the aside (SC-036), as Salt for WordPress owes them; the services' cards go, and each story image declares the story slot contract/image-sizes.json gives for whether the aside is drawn.",
+        "With sector pages on (the owner's ruling of 15/12/2026 on sectors), the aside's sector name drawn as a.salt-case-study-view__sector-link to the sector's page when the record resolves to a published sector; with it off, plain text as before."
       ]
     }
   },

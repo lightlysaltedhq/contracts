@@ -341,6 +341,12 @@
         "condition": {
           "$ref": "#/$defs/condition"
         },
+        "switch": {
+          "description": "On a collection's top-level field: the site switch the field exists under. Each switch is off by default, and while it is off an emitter generates no field for it and records nothing of it, so a site that leaves it off keeps the fields it had. sector-pages: the sectors collection's pages, under the sectors switch (the owner's ruling of 15/12/2026 on sectors); a site turns it on with sources.sectors.pages true.",
+          "enum": [
+            "sector-pages"
+          ]
+        },
         "deprecated": {
           "type": "object",
           "required": [

@@ -1,0 +1,58 @@
+{
+  "$comment": "document: a sector's fields as contract/collections/sectors.json defines them while sector pages is on, as the sector view receives them (the owner's ruling of 15/12/2026 on sectors). Stored as defined: title, summary, intro (rich text: two paragraphs, as its allowed list holds no headings), featuredImage (a media id). Resolved for the view: caseStudies is every published case study whose sectorRecord is this sector, in the case studies' stored order, each as its card (the card mapping in case-studies.json); there are two, so the sector's project count is 2, derived and never stored. The view takes the label caseStudies from site.labels.",
+  "view": "sector",
+  "summary": "A sector page with every part set: title, summary, an introduction of two paragraphs, the featured image as the priority image, and two case study cards, one with a client.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/sectors/education/"
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "caseStudies": "Projects in this sector"
+    }
+  },
+  "media": {
+    "schools": {
+      "url": "https://uploads.example/schools-{width}.jpg",
+      "width": 1600,
+      "height": 1067,
+      "alt": "A school playground planted with native hedging"
+    },
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "orchard": {
+      "url": "https://uploads.example/orchard-{width}.jpg",
+      "width": 960,
+      "height": 640,
+      "alt": "Young apple trees in a school orchard"
+    }
+  },
+  "document": {
+    "title": "Education",
+    "summary": "Grounds for schools and colleges, planned around the school year.",
+    "intro": "<p>We plan the heavy work for the holidays and keep term-time visits quiet and short.</p><p>Every site gets a planting plan the school can teach from.</p>",
+    "featuredImage": "schools",
+    "caseStudies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "meta": "Hill School",
+        "text": "A sports-field margin sown as a meadow the pupils survey each June."
+      },
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "image": "orchard",
+        "text": "Twelve heritage apples planted with the year six class."
+      }
+    ]
+  }
+}

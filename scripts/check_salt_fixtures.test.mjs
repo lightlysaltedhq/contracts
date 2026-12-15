@@ -1462,3 +1462,41 @@ test('normalise: the space between a price\'s amount and its period is compared,
   assert.notEqual(plan, html)
   assert.equal(compare(html, plan).equal, true)
 })
+test("sectors ruling: the aside's sector links to its page exactly when the case gives a sectorHref", () => {
+  // Off (no sectorHref): a linked sector is refused, as before.
+  expectFail(['case-study'], (io) => io.html('case-study/sector-plain-service.html', '>Education<', '><a class="salt-case-study-view__sector-link" href="/sectors/education/">Education</a><'), /sector-plain-service\.html: the aside's sector links to \/sectors\/education\/; with no safe sectorHref it is plain text/)
+  // On: plain text, or a guessed address, is refused.
+  expectFail(['case-study'], (io) => io.html('case-study/sector-linked.html', '<a class="salt-case-study-view__sector-link" href="/sectors/education/">Education</a>', 'Education'), /sector-linked\.html: the aside's sector is plain text; it links to its page, \/sectors\/education\//)
+  expectFail(['case-study'], (io) => io.html('case-study/sector-linked.html', 'href="/sectors/education/"', 'href="/sectors/education"'), /sector-linked\.html: the aside's sector links to \/sectors\/education; it links to its page, \/sectors\/education\//)
+  // An unsafe address is never drawn as a link.
+  expectFail(['case-study'], (io) => io.json('case-study/sector-linked.json', (d) => { d.document.sectorHref = 'javascript:alert(1)' }), /sector-linked\.html: the aside's sector links to \/sectors\/education\/; with no safe sectorHref it is plain text/)
+})
+test('sectors ruling: the sector page draws its summary, picture and case studies only when it has them', () => {
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { delete d.document.summary }), /sector\/full\.html: summary is drawn, but the markup draws it only when summary is set/)
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { delete d.document.featuredImage }), /sector\/full\.html: media is drawn, but the markup draws it only when the featured image resolves/)
+  expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { d.document.caseStudies = [] }), /sector\/full\.html: case-studies is drawn, but the markup draws it only when a published case study's sectorRecord is this sector/)
+  expectFail(['sector'], (io) => io.json('sector/minimal.json', (d) => { d.document.summary = 'Shops and showrooms.' }), /sector\/minimal\.html: summary is not drawn, but summary is set/)
+})
+test("images: a sector page's picture takes the story slot, since views.css caps the view's column at --container-2xl (review of #42, 1)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const media = { name: 'div', attrs: [['class', 'salt-sector__media']], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media], 'sector', () => undefined)
+  assert.deepEqual(placed, { slot: 'story', band: false })
+  assert.equal(sizesOf(table, placed), '(min-width: 44rem) 42rem, calc(100vw - 2rem)')
+  // The content slot's 60rem over-declares by half again, and the fixture is held to the slot.
+  expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 44rem) 42rem, calc(100vw - 2rem)"', 'sizes="(min-width: 64rem) 60rem, 100vw"'), /sector\/full\.html: .* sizes="\(min-width: 64rem\) 60rem, 100vw"; its slot \(story\) gives/)
+})
+test("images: a sector page's case study card takes the related-card slot, sized for the list's --container-5xl cap (review of #42, 2)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const list = { name: 'ul', attrs: [['class', 'salt-grid salt-showcase salt-related__list']], children: [] }
+  const media = { name: 'div', attrs: [['class', 'salt-showcase__media']], children: [] }
+  const related = { name: 'section', attrs: [['class', 'salt-related']], children: [] }
+  const article = { name: 'article', attrs: [['class', 'salt-sector']], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media, list, related, article], 'sector', () => undefined)
+  assert.deepEqual(placed, { slot: 'related-card', band: false })
+  // At most a third of 64rem less two 1.5rem gaps, never the full band's third of the viewport.
+  assert.equal(sizesOf(table, placed), '(min-width: 66rem) 20.3333rem, (min-width: 48.01rem) calc((100vw - 5rem) / 3), (min-width: 40.01rem) calc((100vw - 3.5rem) / 2), calc(100vw - 2rem)')
+  expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 66rem) 20.3333rem, (min-width: 48.01rem) calc((100vw - 5rem) / 3), (min-width: 40.01rem) calc((100vw - 3.5rem) / 2), calc(100vw - 2rem)"', `sizes="${table.slots.card.bands.full['3']}"`), /sector\/full\.html: .* its slot \(related-card\) gives/)
+})

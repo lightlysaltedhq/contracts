@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/field-definition.schema.json",
   "version": "3.1.0",
-  "$comment": "A name-only record collection (SC-035, the founder's ruling of 23/11/2026): a sector is a name and nothing else, which a case study may point at (sectorRecord). A site enables sectors on its own, independently of the other name-only collection, and it is off by default, so an existing site changes nothing. A record has no page, no route and no public address: an association is not a link, and nothing in the markup draws one. No record is created, matched by name or deleted automatically, from free text or when the switch changes.",
+  "$comment": "A record collection a case study may point at (sectorRecord). A site enables sectors on its own, independently of clients, and it is off by default (SC-035, the founder's ruling of 23/11/2026). Under it sits a second switch, sector pages, also off by default (the owner's ruling of 15/12/2026 on sectors, which amends SC-035 for sectors only; clients stay name-only). With sector pages off a sector is a name and nothing else, exactly as SC-035 has it: no page, no route and no public address, an association is not a link, and the fields marked switch sector-pages do not exist. With sector pages on, each sector has a page (markup/sector.json) whose address is each platform's own (SC-003), it may be listed in a collection-showcase (source sectors), a case study's sector name links to it, and it carries the optional summary, intro and featured image. A sector's project count is derived when it is drawn, from the published case studies whose sectorRecord is this sector, and is never stored. No record is created, matched by name or deleted automatically, from free text or when either switch changes.",
   "collection": "sectors",
   "label": "Sector",
   "fields": [
@@ -13,13 +13,89 @@
       "description": "The sector's name, as a case study shows it.",
       "platforms": {
         "nextjs": {
-          "owes": "the sectors collection, off by default, with no route, no slug and no public read beyond what a case study draws"
+          "owes": "the sectors collection, off by default, with no route, no slug and no public read beyond what a case study draws while sector pages is off; with sector pages on, a route of the site's own for each sector and the public read its page and cards need"
         },
         "wordpress": {
           "native": "title",
-          "owes": "a sector post type, off by default, not public, not queryable and with no archive or rewrite"
+          "owes": "a sector post type, off by default, not public, not queryable and with no archive or rewrite while sector pages is off; with sector pages on, public and queryable with a rewrite of the site's own, and the excerpt, editor and thumbnail supports its fields are stored in"
+        }
+      }
+    },
+    {
+      "name": "summary",
+      "type": "textarea",
+      "label": "Summary",
+      "target": 300,
+      "switch": "sector-pages",
+      "description": "Optional. One or two sentences, shown under the name on the sector's page and on its card.",
+      "platforms": {
+        "nextjs": {
+          "owes": "the field while sector pages is on, with a target of 300 characters, shown with a count and never refused"
+        },
+        "wordpress": {
+          "native": "excerpt",
+          "owes": "the summary stored in the excerpt while sector pages is on, with a target of 300 characters, shown with a count and never refused"
+        }
+      }
+    },
+    {
+      "name": "intro",
+      "type": "rich-text",
+      "label": "Introduction",
+      "switch": "sector-pages",
+      "allowed": [
+        "paragraph",
+        "bold",
+        "italic",
+        "link",
+        "unordered-list",
+        "ordered-list"
+      ],
+      "description": "Optional. The opening of the sector's page.",
+      "platforms": {
+        "nextjs": {
+          "owes": "the field while sector pages is on"
+        },
+        "wordpress": {
+          "native": "body",
+          "owes": "the body while sector pages is on, held to the restricted list: paragraphs, bold, italic, links and lists"
+        }
+      }
+    },
+    {
+      "name": "featuredImage",
+      "type": "image",
+      "label": "Featured image",
+      "switch": "sector-pages",
+      "description": "Optional. The picture on the sector's page and its card.",
+      "platforms": {
+        "nextjs": {
+          "owes": "the field while sector pages is on"
+        },
+        "wordpress": {
+          "native": "featured-image",
+          "owes": "the featured image while sector pages is on, read on the sector's page and its card"
         }
       }
     }
-  ]
+  ],
+  "display": {
+    "$comment": "A sector's card in a collection-showcase (source sectors), offered only while sector pages is on (the owner's ruling of 15/12/2026 on sectors). The generic card; the card styles and the line drawing the project count are the collection filter and card work's (ID-4468).",
+    "as": "card",
+    "status": "approved",
+    "parts": {
+      "title": {
+        "from": "title"
+      },
+      "href": {
+        "note": "The sector's own page. Routing is each platform's own (SC-003)."
+      },
+      "image": {
+        "from": "featuredImage"
+      },
+      "text": {
+        "from": "summary"
+      }
+    }
+  }
 }
