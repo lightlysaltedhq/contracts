@@ -1462,3 +1462,43 @@ test('normalise: the space between a price\'s amount and its period is compared,
   assert.notEqual(plan, html)
   assert.equal(compare(html, plan).equal, true)
 })
+
+// A mega menu's links are tied to the case's menu (site-header.json, ID-4466): each part is drawn
+// exactly when its input is given, and named by the link exactly as the contract writes it.
+test('mega menu: a link draws its picture, label and description exactly as its entry gives them', () => {
+  const HEADER = ['site-header']
+  const CARDS = 'site-header/mega-cards'
+  const picture = /<span class="salt-nav__media"><img src="https:\/\/uploads\.example\/garden-design-1200\.jpg"[^>]*><\/span>/
+  const first = (io) => io.read(`${CARDS}.html`)
+  // The picture taken away where the input gives one.
+  expectFail(HEADER, (io) => io.write(`fixtures/${CARDS}.html`, first(io).replace(picture, '<span class="salt-nav__media"></span>')),
+    /Services's link 1 \(Garden design\) draws no picture, but the case gives it the media item "garden-design"/)
+  // A picture the input does not give.
+  expectFail(HEADER, (io) => io.json(`${CARDS}.json`, (d) => { delete d.site.header.menu[1].children[0].image }),
+    /Services's link 1 \(Garden design\) draws a picture, but the case gives it none/)
+  // The frame itself taken away.
+  expectFail(HEADER, (io) => io.write(`fixtures/${CARDS}.html`, first(io).replace(picture, '')),
+    /Services's link 1 \(Garden design\) draws 0 picture frames/)
+  // The description and its aria-describedby taken away where the input gives one.
+  expectFail(HEADER, (io) => {
+    io.html(`${CARDS}.html`, ' aria-describedby="site-header__submenu-2-description-1"', '')
+    io.html(`${CARDS}.html`, '\n                <span class="salt-nav__description" id="site-header__submenu-2-description-1">A plan for the whole garden, from survey to planting.</span>', '')
+  }, /Services's link 1 \(Garden design\) draws 0 description spans; the case gives it a description/)
+  // A description the input does not give.
+  expectFail(HEADER, (io) => io.json(`${CARDS}.json`, (d) => { delete d.site.header.menu[1].children[0].description }),
+    /Services's link 1 \(Garden design\) draws a description or aria-describedby, but the case gives the link no description/)
+  // A description that is not the input's.
+  expectFail(HEADER, (io) => io.html(`${CARDS}.html`, 'from survey to planting.</span>', 'from survey.</span>'),
+    /Services's link 1 \(Garden design\)'s description reads "A plan for the whole garden, from survey\."/)
+  // The label and its aria-labelledby taken away.
+  expectFail(HEADER, (io) => {
+    io.html(`${CARDS}.html`, ' aria-labelledby="site-header__submenu-2-label-1"', '')
+    io.html(`${CARDS}.html`, '<span class="salt-nav__label" id="site-header__submenu-2-label-1">Garden design</span>', 'Garden design')
+  }, /Services's link 1 \(Garden design\) draws 0 label spans/)
+  // aria-describedby naming another link's description.
+  expectFail(HEADER, (io) => io.html(`${CARDS}.html`, 'aria-describedby="site-header__submenu-2-description-1"', 'aria-describedby="site-header__submenu-2-description-2"'),
+    /aria-describedby site-header__submenu-2-description-2; both are site-header__submenu-2-description-1/)
+  // A plain item's link drawing a mega menu's naming.
+  expectFail(HEADER, (io) => io.html('site-header/mega-rows.html', '<a class="salt-nav__sublink" href="/about/team/">Our team</a>', '<a class="salt-nav__sublink" href="/about/team/" aria-describedby="site-header__submenu-4-description-1">Our team</a>'),
+    /About's link 1 \(Our team\) draws a mega menu's picture, label or description, but its item is not set to open one/)
+})
