@@ -1477,3 +1477,13 @@ test('sectors ruling: the sector page draws its summary, picture and case studie
   expectFail(['sector'], (io) => io.json('sector/full.json', (d) => { d.document.caseStudies = [] }), /sector\/full\.html: case-studies is drawn, but the markup draws it only when a published case study's sectorRecord is this sector/)
   expectFail(['sector'], (io) => io.json('sector/minimal.json', (d) => { d.document.summary = 'Shops and showrooms.' }), /sector\/minimal\.html: summary is not drawn, but summary is set/)
 })
+test("images: a sector page's picture takes the story slot, since views.css caps the view's column at --container-2xl (review of #42, 1)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const media = { name: 'div', attrs: [['class', 'salt-sector__media']], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media], 'sector', () => undefined)
+  assert.deepEqual(placed, { slot: 'story', band: false })
+  assert.equal(sizesOf(table, placed), '(min-width: 44rem) 42rem, calc(100vw - 2rem)')
+  // The content slot's 60rem over-declares by half again, and the fixture is held to the slot.
+  expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 44rem) 42rem, calc(100vw - 2rem)"', 'sizes="(min-width: 64rem) 60rem, 100vw"'), /sector\/full\.html: .* sizes="\(min-width: 64rem\) 60rem, 100vw"; its slot \(story\) gives/)
+})

@@ -36,8 +36,6 @@ export function slotOf(img, ancestors, outer, effective) {
   // The views (blog-views.tsx, catalogue-views.tsx): the post's image is the content slot, the
   // archive's portrait and the author box's photo thumbs, and a related card the card slot.
   if (within('salt-post__media')) return { slot: 'content', band: false }
-  // A sector page's picture (sector.json) is framed as a post's image is.
-  if (within('salt-sector__media')) return { slot: 'content', band: false }
   if (within('salt-archive__portrait') || within('salt-author-box__media')) return { slot: 'thumb', band: false }
   // The related list is a three-column .salt-grid straight in the view's main, which no shared
   // stylesheet gives a measure (nor does Salt for Next.js's core; only its example app's site.css
@@ -48,6 +46,9 @@ export function slotOf(img, ancestors, outer, effective) {
   // reference gutter the aside does not narrow the story, so one slot serves either layout.
   if (within('salt-case-study-view__frame')) return { slot: 'story-gallery', band: false }
   if (within('salt-case-study-view__media') || within('salt-case-study-view__flow-media')) return { slot: 'story', band: false }
+  // A sector page's picture (sector.json) sits in the view's column, which views.css caps at
+  // --container-2xl as the case study's story is, so it takes the story slot.
+  if (within('salt-sector__media')) return { slot: 'story', band: false }
   if (!within('salt-showcase__media')) return null
   if (section === 'collection-showcase') {
     const layout = effective('layout')

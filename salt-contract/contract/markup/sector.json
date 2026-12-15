@@ -168,6 +168,7 @@
     "nextjs": {
       "owes": [
         "With sector pages on, a sector view writing the same markup as above, element for element and class for class (SC-007), on a route of the site's own. With it off, nothing.",
+        "The picture declares the story slot (contract/image-sizes.json): views.css caps the view's column at --container-2xl, as the case study's story is.",
         "A case study card's image declares the card slot for the full band at three columns (contract/image-sizes.json), as a related service's card does."
       ]
     }
