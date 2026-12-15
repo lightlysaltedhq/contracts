@@ -1056,7 +1056,10 @@ button.salt-nav__toggle {
     position: relative;
   }
 
+  /* The padding and the hairline are inside the measure, so a full-width panel spans the header's
+     measure exactly rather than overhanging it by both. */
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {
+    box-sizing: border-box;
     display: grid;
     inset-inline-start: 50%;
     translate: -50% 0;

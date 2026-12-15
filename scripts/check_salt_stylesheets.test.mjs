@@ -2424,6 +2424,21 @@ describe('each remaining contract fails when the property it holds is taken away
   })
 })
 
+/* A mega menu's open panel stays inside the viewport (site-header.json, ID-4466). */
+const MEGA_OPEN = '  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n    box-sizing: border-box;\n'
+describe('a mega menu\u2019s open panel stays inside the viewport', () => {
+  itEach([
+    ['the full-width panel adds its padding to its width', replacing(MEGA_OPEN, MEGA_OPEN.replace('    box-sizing: border-box;\n', '')), 'a grid panel with script spans -13px to 782px of a 769px viewport'],
+    ['a later rule puts the padding back outside the width', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu {\n  box-sizing: content-box;\n}\n`, 'a rows panel with script spans'],
+    ['the panel is placed by a transform the contract cannot follow', (css) => `${css}\n.salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n  transform: translateX(-50%);\n}\n`, 'which this contract does not read'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('chrome.css', mutate)
+    expect(output).toContain('✗ chrome.css: a mega menu\u2019s open panel stays inside the viewport\n')
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+})
+
 /* SC-011: every framed image fills its frame, and the header logo's contract tells a frame's image
    from the logo's by its parent. */
 describe('every framed image fills its frame', () => {
