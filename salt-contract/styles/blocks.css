@@ -1386,7 +1386,8 @@
   text-decoration-line: none;
 }
 
-.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link {
+.salt-showcase[data-card-style='caption'] .salt-card:hover .salt-card__link,
+.salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible {
   color: var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)));
   text-decoration-line: underline;
   text-underline-offset: 0.15em;
@@ -1402,8 +1403,14 @@
 }
 
 /*
- * Outline: a plain card on the band, its hairline turning to the band's control line on hover and
- * while its link has focus (no ring beside it: a card's box-shadow is the shadows dial's alone). The photograph fills the card's top edge
+ * Outline: a plain card on the band whose edge turns brand on hover and while its link has keyboard
+ * focus (the owner's rulings of 15/12/2026, R1 and R2): the border and a 1px ring outside it read the
+ * `link.hover` role through the band's `--salt-section-link-hover`, as the caption card's name does,
+ * falling back to the band's control line where no `link.hover` is emitted. `link.hover` is held to
+ * 4.5:1 against the surface tones, more than WCAG 1.4.11's 3:1 for a boundary; the brand-tint tone
+ * routes `on-brand-tint`, measured against its own ground, and the inverse tone and a band over a
+ * photograph its ink. The ring is an outline, so the shadows dial keeps the card's box-shadow, and the
+ * focused link's own focus ring is drawn as well. The photograph fills the card's top edge
  * at 4:3 and the words sit inside a padding of their own; a card with no photograph keeps the
  * photograph's place as a pale tile, so a row of services lines up. The tile is decorative and
  * carries no text, so it has no contrast to meet.
@@ -1443,9 +1450,15 @@
   text-decoration-line: none;
 }
 
-.salt-showcase[data-card-style='outline'] > li > .salt-card:hover,
+.salt-showcase[data-card-style='outline'] > li > .salt-card:hover {
+  border-color: var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+  outline: 1px solid var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+}
+
+/* Keyboard focus draws as the hover does (R2), in a rule of its own so the focus rules own it. */
 .salt-showcase[data-card-style='outline'] > li > .salt-card:has(.salt-card__link:focus-visible) {
-  border-color: var(--salt-section-boundary, var(--color-border-strong));
+  border-color: var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
+  outline: 1px solid var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))));
 }
 
 /*

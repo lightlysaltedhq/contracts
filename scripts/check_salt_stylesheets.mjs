@@ -3946,7 +3946,12 @@ const CONTRACTS = [
                 return `${where(rule, file)} paints the \`${painted.tone}\` ground but reads \`${route}\` in \`${property}\` without pinning it, so inside another band it draws that band’s route on this ground; pin the section ink and both routes to this ground’s, as the consent banner does${painted.tone === 'brand-tint' ? ', or read `var(--color-on-brand-tint, var(--color-ink))` directly' : ''}`
               }
               if (page === undefined) return `no tone paints \`--color-surface\`, the page’s ground, so this contract cannot route a read outside every band`
-              const expected = routeFor(route, page.tone, page.inkRole)
+              /* A boundary (the outline card's edge and ring, the owner's ruling R1 of 15/12/2026) reads
+                 `link.hover` as a non-text colour, which its 4.5:1 surface obligation more than covers
+                 against 1.4.11's 3:1. Its page fallback is the surface's boundary, not its ink, so an
+                 implementation emitting no `link.hover` keeps the neutral edge outside every band. */
+              const boundary = route === LINK && /^(?:border(?:-[\w-]+)?|outline(?:-color)?)$/i.test(property)
+              const expected = boundary ? 'var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong)))' : routeFor(route, page.tone, page.inkRole)
               if (fallback === undefined || !same(fallback, expected)) {
                 return `${where(rule, file)} reads \`${route}\` in \`${property}\` with the fallback \`${fallback ?? 'none'}\`, but outside every band it sits on the page’s \`${page.tone}\` ground; write \`var(${route}, ${expected})\``
               }
@@ -4141,6 +4146,9 @@ const CONTRACTS = [
       const EXCEPTIONS = [
         "primitives.css .salt-contact__input[aria-invalid='true']:not(:focus-visible) box-shadow",
         'primitives.css .salt-card box-shadow',
+        /* An outline card's 1px ring on hover (R1, 15/12/2026). The card is never the focused
+           element, its link is, so the ring never meets the focus indicator's outline. */
+        "blocks.css .salt-showcase[data-card-style='outline'] > li > .salt-card:hover outline",
       ]
       const found = []
       for (const [file, rules] of all) {
@@ -6065,32 +6073,62 @@ const CONTRACTS = [
   },
   {
     file: 'blocks.css',
-    what: 'a caption card’s name turns to the link role on hover, underlined, and its arrow fades in',
+    what: 'a caption card’s name turns to the link role on hover and on keyboard focus, underlined, and its arrow fades in',
     why:
-      'The owner’s ruling of 15/12/2026: a caption card’s name turns brand on hover. Brand-register text ' +
+      'The owner’s ruling of 15/12/2026: a caption card’s name turns brand on hover, and keyboard focus on ' +
+      'its link draws the same (R2), beside the standard focus ring. Brand-register text ' +
       'reads `link.hover` through the band’s `--salt-section-link-hover`, never the brand seed, so the ' +
       'colour is measured on whatever tone the card sits on; the routing contract holds the fallback. ' +
       'The underline and the arrow stay, so the hover is still seen where no `link.hover` is emitted and ' +
-      'the route falls back to the tone’s ink. A tidy-up dropping the colour, the underline or the ' +
-      'arrow leaves every markup test green.',
+      'the route falls back to the tone’s ink. A tidy-up dropping the colour, the underline, the arrow ' +
+      'or the focus selector leaves every markup test green.',
     check: (rules) => {
       const CARD = ".salt-showcase[data-card-style='caption'] .salt-card:hover"
+      const FOCUS = ".salt-showcase[data-card-style='caption'] .salt-card__link:focus-visible"
       const READ = 'var(--salt-section-link-hover, var(--color-link-hover, var(--color-ink)))'
       const flat = (value) => (value ?? '').trim().replace(/\s+/g, '').toLowerCase()
       const owner = (selector, property) =>
         rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(selector)) && rule.order.includes(property))
-      const NAME = `${CARD} .salt-card__link`
-      const colours = owner(NAME, 'color')
-      if (colours.length === 0) return `no unconditional \`${NAME}\` rule in blocks.css sets \`color\`, so the name keeps the band’s ink on hover; write \`color: ${READ}\``
-      if (colours.length > 1) return `\`${NAME}\` sets \`color\` in ${colours.length} rules; set it once`
-      const colour = colours[0].declarations['color']
-      if (isImportant(colour)) return `\`${NAME}\` declares \`color\` as \`!important\`, which this contract cannot rank; remove it`
-      if (flat(colour) !== flat(READ)) return `\`${NAME}\` writes \`color: ${colour.trim()}\`; write \`color: ${READ}\`, the band’s link route`
-      const underline = owner(NAME, 'text-decoration-line').map((rule) => rule.declarations['text-decoration-line'])
-      if (!underline.some((value) => /\bunderline\b/i.test(value))) return `no unconditional \`${NAME}\` rule underlines the name, so where no \`link.hover\` is emitted the hover shows no change to the name`
-      const ARROW = `${CARD} .salt-arrow`
-      const shown = owner(ARROW, 'opacity').map((rule) => flat(rule.declarations['opacity']))
-      if (!shown.includes(flat('var(--opacity-opaque, 1)'))) return `no unconditional \`${ARROW}\` rule writes \`opacity: var(--opacity-opaque, 1)\`, so the arrow stays hidden on hover`
+      for (const [NAME, state] of [[`${CARD} .salt-card__link`, 'on hover'], [FOCUS, 'on keyboard focus']]) {
+        const colours = owner(NAME, 'color')
+        if (colours.length === 0) return `no unconditional \`${NAME}\` rule in blocks.css sets \`color\`, so the name keeps the band’s ink ${state}; write \`color: ${READ}\``
+        if (colours.length > 1) return `\`${NAME}\` sets \`color\` in ${colours.length} rules; set it once`
+        const colour = colours[0].declarations['color']
+        if (isImportant(colour)) return `\`${NAME}\` declares \`color\` as \`!important\`, which this contract cannot rank; remove it`
+        if (flat(colour) !== flat(READ)) return `\`${NAME}\` writes \`color: ${colour.trim()}\`; write \`color: ${READ}\`, the band’s link route`
+        const underline = owner(NAME, 'text-decoration-line').map((rule) => rule.declarations['text-decoration-line'])
+        if (!underline.some((value) => /\bunderline\b/i.test(value))) return `no unconditional \`${NAME}\` rule underlines the name, so where no \`link.hover\` is emitted ${state} shows no change to the name`
+      }
+      for (const [ARROW, state] of [[`${CARD} .salt-arrow`, 'on hover'], [`${FOCUS} .salt-arrow`, 'on keyboard focus']]) {
+        const shown = owner(ARROW, 'opacity').map((rule) => flat(rule.declarations['opacity']))
+        if (!shown.includes(flat('var(--opacity-opaque, 1)'))) return `no unconditional \`${ARROW}\` rule writes \`opacity: var(--opacity-opaque, 1)\`, so the arrow stays hidden ${state}`
+      }
+      return null
+    },
+  },
+  {
+    file: 'blocks.css',
+    what: 'an outline card’s edge and a 1px ring turn to the link role on hover and on keyboard focus',
+    why:
+      'The owner’s rulings of 15/12/2026, R1 and R2: an outline card’s border turns brand on hover and ' +
+      'while its link has keyboard focus, with a 1px ring of the same colour outside it, read through the ' +
+      'band’s `--salt-section-link-hover` and falling back to the neutral boundary, so the colour is a ' +
+      'role measured on the tone (4.5:1 on the surfaces, over the 3:1 a boundary needs). A tidy-up ' +
+      'dropping the ring, the focus state or the route back to the control line leaves every markup ' +
+      'test green.',
+    check: (rules) => {
+      const CARD = ".salt-showcase[data-card-style='outline'] > li > .salt-card"
+      const READ = 'var(--salt-section-link-hover, var(--color-link-hover, var(--salt-section-boundary, var(--color-border-strong))))'
+      const flat = (value) => (value ?? '').trim().replace(/\s+/g, '').toLowerCase()
+      for (const [selector, state] of [[`${CARD}:hover`, 'on hover'], [`${CARD}:has(.salt-card__link:focus-visible)`, 'on keyboard focus']]) {
+        const found = rules.filter((rule) => rule.at.length === 0 && rule.selectors.includes(normalise(selector)))
+        const last = (property) => found.filter((rule) => rule.order.includes(property)).at(-1)?.declarations[property]
+        const border = last('border-color')
+        if (border === undefined) return `no unconditional \`${selector}\` rule sets \`border-color\`, so the edge does not turn ${state}; write \`border-color: ${READ}\``
+        if (isImportant(border) || flat(border) !== flat(READ)) return `\`${selector}\` writes \`border-color: ${border.trim()}\`; write \`border-color: ${READ}\`, the band’s link route`
+        const ring = last('outline')
+        if (ring === undefined || flat(ring) !== flat(`1px solid ${READ}`)) return `\`${selector}\` draws no \`outline: 1px solid ${READ}\`, so the edge has no ring ${state}`
+      }
       return null
     },
   },

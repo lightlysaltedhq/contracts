@@ -338,7 +338,7 @@
         },
         {
           "value": "outline",
-          "label": "Outline (a plain card whose edge strengthens on hover)"
+          "label": "Outline (a plain card whose edge turns brand on hover and focus)"
         }
       ],
       "default": "standard",
