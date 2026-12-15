@@ -1581,6 +1581,21 @@ test("images: a sector page's picture takes the story slot, since views.css caps
   // The content slot's 60rem over-declares by half again, and the fixture is held to the slot.
   expectFail(['sector'], (io) => io.html('sector/full.html', 'sizes="(min-width: 44rem) 42rem, calc(100vw - 2rem)"', 'sizes="(min-width: 64rem) 60rem, 100vw"'), /sector\/full\.html: .* sizes="\(min-width: 64rem\) 60rem, 100vw"; its slot \(story\) gives/)
 })
+test("images: a case study's related card takes the related-card slot, since views.css caps the list after the article at --container-5xl (review of #44, F1)", async () => {
+  const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
+  const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
+  const list = { name: 'ul', attrs: [['class', 'salt-grid salt-showcase salt-related__list']], children: [] }
+  const media = { name: 'div', attrs: [['class', 'salt-showcase__media']], children: [] }
+  const related = { name: 'section', attrs: [['class', 'salt-related']], children: [] }
+  const main = { name: 'main', attrs: [], children: [] }
+  const placed = slotOf({ attrs: [], children: [] }, [media, list, related, main], 'case-study', () => undefined)
+  assert.deepEqual(placed, { slot: 'related-card', band: false })
+  const placement = table.placements.find((p) => p.markup === 'case-study' && p.image === '.salt-related__list .salt-showcase__media img')
+  assert.equal(placement.slot, 'related-card')
+  assert.equal(placement.band, false)
+  // The full band's third over-declares past 64rem; the fixture is held to the capped slot.
+  expectFail(['case-study'], (io) => io.html('case-study/related-shared-sector.html', `sizes="${sizesOf(table, placed)}"`, `sizes="${table.slots.card.bands.full['3']}"`), /related-shared-sector\.html: .* its slot \(related-card\) gives/)
+})
 test("images: a sector page's case study card takes the related-card slot, sized for the list's --container-5xl cap (review of #42, 2)", async () => {
   const { slotOf, sizesOf } = await import('./salt_image_slots.mjs')
   const table = JSON.parse(readFileSync(path.join(pkg, 'contract/image-sizes.json'), 'utf8'))
