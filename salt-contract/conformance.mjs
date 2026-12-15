@@ -29,7 +29,8 @@
 // normalise.mjs, SC-023): the links, their order, labels and current-page state are checked, and
 // the shape of their URLs, which is routing (SC-003), is not.
 //
-// Four chrome cases draw a state only a page's script reaches (CLIENT_STATES, ID-4144, 3.1.0). An
+// Five chrome cases draw a state only a page's script reaches (CLIENT_STATES, ID-4144, 3.1.0; the
+// mega menu's open drawer, ID-4466). An
 // implementation whose server render cannot draw one may meet it by a check after hydration
 // instead: --client-states names a file of results, each the DOM its own check left once script
 // brought the chrome to the case's state, named by that check. A case with a result is judged on it,
@@ -69,8 +70,8 @@ export const REQUIRED_FILES = [...CHROME, 'post', 'service', 'case-study', 'arch
 export const fileKind = (id) => (CHROME.includes(id) ? 'chrome' : id === PAGE ? 'page' : 'view')
 // The chrome cases whose state only a page's script reaches, which a check after hydration may
 // meet instead of the adapter (ID-4144): the open drawer, the open consent panel and the theme
-// toggle's button form, in the header and the footer.
-export const CLIENT_STATES = ['site-header/drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
+// toggle's button form, in the header and the footer; and the open drawer over a mega menu (ID-4466).
+export const CLIENT_STATES = ['site-header/drawer-open', 'site-header/mega-drawer-open', 'site-header/theme-toggle-button', 'site-footer/consent-panel-open', 'site-footer/theme-toggle-button']
 export const CLIENT_STATES_FORMAT = 'salt-client-states/1'
 // Cases only the named platforms run (ID-4144): maps is WordPress's own consent category (SC-030).
 export const PLATFORM_CASES = { 'site-footer/consent-panel-maps': ['wordpress'] }

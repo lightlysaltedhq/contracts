@@ -19,6 +19,13 @@ export function slotOf(img, ancestors, outer, effective) {
   const columns = String(effective('columns') ?? '3')
   if (cls.includes('salt-section__media')) return { slot: 'full', band: false }
   if (cls.includes('salt-logo__image')) return { slot: 'logo', band: false }
+  // A mega menu's picture (site-header.json): its slot is its item's layout, the same in the bar
+  // and in the drawer's copy.
+  if (within('salt-nav__media')) {
+    const item = ancestors.find((a) => classesOf(a).includes('salt-nav__item'))
+    const layout = item?.attrs.find(([n]) => n === 'data-mega')?.[1]
+    return ['cards', 'grid', 'rows'].includes(layout) ? { slot: `menu-${layout}`, band: false } : null
+  }
   if (cls.includes('salt-hero__image')) return { slot: effective('variant') === 'split' ? 'half' : 'content', band: true }
   if (cls.includes('salt-media-text__image')) {
     const row = within('salt-media-text__row')

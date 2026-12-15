@@ -1,0 +1,119 @@
+{
+  "$comment": "site shape: { name, home, logo: { light, dark? } (media ids), logoHeight, labels: { navigation, submenu, menu, closeMenu, phone?, theme? }, header: { menu: [{ label, href?, mega?, children?: [{ label, href, description?, image? }] }], phone: { text, tel }, cta: { label, href }, sticky }, themeToggle }. An item with children and no href draws its label as the span form. mega: true opts a top-level item into a mega menu (site-header.json); it takes effect only with children, and the item then carries data-mega by their number: cards for one or two, grid for three or four, rows for five or more. Each link in it draws span.salt-nav__media (with the picture when image is set: alt empty, lazy, the menu-<layout> slot's sizes), span.salt-nav__label (id site-header__submenu-<n>-label-<m>, which the link names in aria-labelledby) and, when description is set, span.salt-nav__description (id site-header__submenu-<n>-description-<m>, in aria-describedby). image is the media id the picture rule resolves to (the linked document's featured image, else its first published, unprotected case study's); the case gives it resolved.",
+  "chrome": "site-header",
+  "summary": "A mega menu of six links (data-mega rows) beside an item with a plain submenu, which is not set, and a set item with no children, which draws no data-mega: the opt-in is per item and takes effect only with children.",
+  "context": {
+    "locale": "en-GB",
+    "path": "/"
+  },
+  "site": {
+    "name": "Hollow Oak Garden Design",
+    "home": "/",
+    "labels": {
+      "navigation": "Main",
+      "submenu": "Show submenu",
+      "menu": "Menu",
+      "closeMenu": "Close menu"
+    },
+    "header": {
+      "menu": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Sectors",
+          "href": "/sectors/",
+          "mega": true,
+          "children": [
+            {
+              "label": "Private gardens",
+              "href": "/sectors/private-gardens/",
+              "description": "Town and country gardens, large and small.",
+              "image": "private-gardens"
+            },
+            {
+              "label": "Schools",
+              "href": "/sectors/schools/",
+              "description": "Grounds that teach and stand up to play.",
+              "image": "schools"
+            },
+            {
+              "label": "Care homes",
+              "href": "/sectors/care-homes/",
+              "description": "Calm, level gardens with places to sit."
+            },
+            {
+              "label": "Hotels",
+              "href": "/sectors/hotels/",
+              "description": "Arrival courts, terraces and kitchen gardens.",
+              "image": "hotels"
+            },
+            {
+              "label": "Offices",
+              "href": "/sectors/offices/",
+              "description": "Roof terraces and courtyards for working days.",
+              "image": "offices"
+            },
+            {
+              "label": "Public spaces",
+              "href": "/sectors/public-spaces/",
+              "image": "public-spaces"
+            }
+          ]
+        },
+        {
+          "label": "About",
+          "href": "/about/",
+          "children": [
+            {
+              "label": "Our team",
+              "href": "/about/team/"
+            },
+            {
+              "label": "Awards",
+              "href": "/about/awards/"
+            }
+          ]
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/",
+          "mega": true
+        }
+      ]
+    }
+  },
+  "media": {
+    "private-gardens": {
+      "url": "https://uploads.example/private-gardens-{width}.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": ""
+    },
+    "schools": {
+      "url": "https://uploads.example/schools-{width}.jpg",
+      "width": 800,
+      "height": 800,
+      "alt": ""
+    },
+    "hotels": {
+      "url": "https://uploads.example/hotels-{width}.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": ""
+    },
+    "offices": {
+      "url": "https://uploads.example/offices-{width}.jpg",
+      "width": 1000,
+      "height": 750,
+      "alt": ""
+    },
+    "public-spaces": {
+      "url": "https://uploads.example/public-spaces-{width}.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": ""
+    }
+  }
+}

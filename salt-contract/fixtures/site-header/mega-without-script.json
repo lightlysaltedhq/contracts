@@ -1,0 +1,47 @@
+{
+  "$comment": "site shape: { name, home, logo: { light, dark? } (media ids), logoHeight, labels: { navigation, submenu, menu, closeMenu, phone?, theme? }, header: { menu: [{ label, href?, mega?, children?: [{ label, href, description?, image? }] }], phone: { text, tel }, cta: { label, href }, sticky }, themeToggle }. An item with children and no href draws its label as the span form. mega: true opts a top-level item into a mega menu (site-header.json); it takes effect only with children, and the item then carries data-mega by their number: cards for one or two, grid for three or four, rows for five or more. Each link in it draws span.salt-nav__media (with the picture when image is set: alt empty, lazy, the menu-<layout> slot's sizes), span.salt-nav__label (id site-header__submenu-<n>-label-<m>, which the link names in aria-labelledby) and, when description is set, span.salt-nav__description (id site-header__submenu-<n>-description-<m>, in aria-describedby). image is the media id the picture rule resolves to (the linked document's featured image, else its first published, unprotected case study's); the case gives it resolved.",
+  "chrome": "site-header",
+  "summary": "A mega menu as a visitor without script receives it, which is the server form every case draws: Services has no address, so its label is the focusable span that opens the submenu by focus, and its two links have descriptions and no pictures. chrome.css hides each frame in the bar until script marks the item data-enhanced, so the list reads as names and lines.",
+  "context": {
+    "locale": "en-GB",
+    "path": "/"
+  },
+  "site": {
+    "name": "Hollow Oak Garden Design",
+    "home": "/",
+    "labels": {
+      "navigation": "Main",
+      "submenu": "Show submenu",
+      "menu": "Menu",
+      "closeMenu": "Close menu"
+    },
+    "header": {
+      "menu": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Services",
+          "mega": true,
+          "children": [
+            {
+              "label": "Garden design",
+              "href": "/services/garden-design/",
+              "description": "A plan for the whole garden, from survey to planting."
+            },
+            {
+              "label": "Planting plans",
+              "href": "/services/planting-plans/",
+              "description": "Borders chosen for your soil, light and season."
+            }
+          ]
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    }
+  }
+}

@@ -319,6 +319,16 @@
 }
 
 /*
+ * Over a photograph, the brand text roles take the tone's ink too. Neither is measured against
+ * a photograph, and the tone's ink is the one colour the contrast manifest proves there, for the
+ * reason the rule above gives. Declared on the content for the same reason as well.
+ */
+.salt-section[data-media] > .salt-section__content {
+  --salt-section-link-hover: var(--salt-section-ink);
+  --salt-section-on-brand-tint: var(--salt-section-ink);
+}
+
+/*
  * Under forced colours, neither layer is painted.
  *
  * This is the one rule here that is a correctness fix rather than a style, and the reason
@@ -376,6 +386,26 @@
  */
 
 /*
+ * The brand text roles, routed as ink is. `brand` is the exact seed and is never a text colour: it
+ * holds no contrast obligation as a foreground, and on the inverted band and in dark mode it fails.
+ * Brand-register text reads one of two tone properties instead, each naming the design-foundations
+ * role whose job it is on that ground, and the tone's own ink where no role is measured there.
+ *
+ * `--salt-section-link-hover` is link text under the pointer. On `surface` and `surface-alt` it is
+ * `link.hover`, which an implementation that emits it holds to 4.5:1 against both grounds in both
+ * modes. On `brand-tint` it is `on-brand-tint`, the role foundations names for a link drawn on the
+ * wash and measures against it. On `surface-inverse` no role fits: `link.hover` is chosen against
+ * `surface` and the inverted band flips, and the `$onDark` family answers for a ground dark in both
+ * modes, which no tone is. So the inverted band keeps its ink.
+ *
+ * `--salt-section-on-brand-tint` is a brand-register label on the band itself. Only the brand-tint
+ * band is measured against `on-brand-tint`, so every other tone gives its ink.
+ *
+ * Both fall back to the tone's ink, the colour that text has today, so an implementation emitting
+ * neither role draws exactly what it drew before. `verify:stylesheet-contracts` holds this table.
+ */
+
+/*
  * Tone resolution, light mode. Each tone names its own background and the two foregrounds
  * BD-023's routing table pairs with it — body and muted — so a caption inside an inverted
  * band cannot reach for the wrong muted rung.
@@ -393,6 +423,8 @@
   --salt-section-border: var(--color-border);
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 }
 
 .salt-section[data-tone='surface-alt'],
@@ -404,6 +436,8 @@
   /* Muted ink on the default light alternate surface falls below 4.5:1. */
   --salt-section-ink-muted: var(--color-ink);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 }
 
 .salt-section[data-tone='brand-tint'],
@@ -414,6 +448,8 @@
   --salt-section-border: var(--color-border);
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-on-brand-tint, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-on-brand-tint, var(--color-ink));
 }
 
 .salt-section[data-tone='surface-inverse'],
@@ -424,6 +460,8 @@
   --salt-section-border: var(--color-border-inverse);
   --salt-section-ink-muted: var(--color-ink-muted-inverse);
   --salt-section-boundary: var(--color-border-strong-inverse);
+  --salt-section-link-hover: var(--color-ink-inverse);
+  --salt-section-on-brand-tint: var(--color-ink-inverse);
 }
 
 /*
@@ -440,6 +478,8 @@
   --salt-section-border: var(--color-border);
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 }
 
 [data-theme='dark'] .salt-section[data-tone-dark='surface-alt'],
@@ -450,6 +490,8 @@
   --salt-section-border: var(--color-border);
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 }
 
 [data-theme='dark'] .salt-section[data-tone-dark='brand-tint'],
@@ -460,6 +502,8 @@
   --salt-section-border: var(--color-border);
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-on-brand-tint, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-on-brand-tint, var(--color-ink));
 }
 
 [data-theme='dark'] .salt-section[data-tone-dark='surface-inverse'],
@@ -470,6 +514,8 @@
   --salt-section-border: var(--color-border-inverse);
   --salt-section-ink-muted: var(--color-ink-muted-inverse);
   --salt-section-boundary: var(--color-border-strong-inverse);
+  --salt-section-link-hover: var(--color-ink-inverse);
+  --salt-section-on-brand-tint: var(--color-ink-inverse);
 }
 
 /*

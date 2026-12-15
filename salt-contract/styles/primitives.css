@@ -637,6 +637,23 @@ body {
   white-space: nowrap;
 }
 
+/*
+ * The text arrow, the contract's default (`&#x2060;→`), takes the gaps the icon takes below: about
+ * .3em after a label, .5em in a button (ID-4470). Before, only the icon was spaced, and the glyph
+ * touched the label's last letter. The margin is on the wrapper, after the label's last letter and
+ * before the word joiner, so the joiner still holds the arrow to the word: an inline box's edge is
+ * no break opportunity. Logical, so in right-to-left text the gap is on the arrow's other side. The
+ * icon arrow is left out, as its own margin already spaces it; an engine without `:has()` drops
+ * these rules and draws the text arrow as before.
+ */
+.salt-arrow:not(:has(> .salt-icon)) {
+  margin-inline-start: 0.3em;
+}
+
+.salt-button .salt-arrow:not(:has(> .salt-icon)) {
+  margin-inline-start: 0.5em;
+}
+
 .salt-arrow > .salt-icon {
   --salt-icon-size: 0.7em;
 
@@ -1261,7 +1278,10 @@ body {
  *
  * The section variables are pinned rather than inherited. `.salt-button` reads
  * `--salt-section-ink` before `--color-ink`, and a site that renders the banner inside an
- * inverted band would otherwise hand a secondary control `ink-inverse` on this `surface`.
+ * inverted band would otherwise hand a secondary control `ink-inverse` on this `surface`. The
+ * brand text routes are pinned with them, to the `surface` tone's own, so brand-register text in
+ * the banner is not handed the route of the band or footer around it (`on-brand-tint` from a
+ * brand-tint footer, say), which was measured against that band's ground and not this one.
  *
  * It stacks at `--salt-consent-banner-layer`, declared once above, whose note says why.
  *
@@ -1274,6 +1294,8 @@ body {
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-border: var(--color-border);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 
   position: fixed;
   inset-inline: 0;
@@ -1381,7 +1403,8 @@ body:has(.salt-consent-banner)::after {
  * run off the screen (WCAG 1.4.10).
  *
  * It paints the banner's roles, `surface`, `ink` and `border-strong`, and pins the section
- * variables for the same reason the banner does: its buttons read `--salt-section-ink` first.
+ * variables for the same reason the banner does: its buttons read `--salt-section-ink` first. It
+ * pins the brand text routes to the `surface` tone's for the banner's reason too.
  * The backdrop is left to the browser, because a tint needs a colour this file may not write.
  */
 .salt-consent-panel {
@@ -1390,6 +1413,8 @@ body:has(.salt-consent-banner)::after {
   --salt-section-ink-muted: var(--color-ink-muted);
   --salt-section-border: var(--color-border);
   --salt-section-boundary: var(--color-border-strong);
+  --salt-section-link-hover: var(--color-link-hover, var(--color-ink));
+  --salt-section-on-brand-tint: var(--color-ink);
 
   box-sizing: border-box;
   inline-size: var(--container-2xl);
