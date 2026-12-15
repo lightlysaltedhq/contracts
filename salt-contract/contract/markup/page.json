@@ -12,7 +12,7 @@
     {
       "role": "head",
       "element": "head",
-      "note": "Only what the contract owns, which a page fixture compares (SC-019): the link to the served salt.css, then the scriptless phone layout's noscript, then the filter's noscript where a showcase draws one. Each platform writes the rest of head natively, and the comparison ignores it (normalise.mjs pageOf).",
+      "note": "Only what the contract owns, which a page fixture compares (SC-019): the link to the served salt.css, then the scriptless phone layout's noscript, then the filter's noscript, required where a showcase draws its filter and allowed on any other page, where it hides nothing and is not compared. Each platform writes the rest of head natively, and the comparison ignores it (normalise.mjs pageOf).",
       "children": [
         {
           "role": "stylesheet",
@@ -43,7 +43,7 @@
           "role": "filter-scriptless",
           "element": "noscript",
           "optional": true,
-          "when": "a collection-showcase on the page draws its filter (the filter is on, collection-showcase.json)",
+          "when": "required where a collection-showcase on the page draws its filter (the filter is on, collection-showcase.json); allowed on any other page",
           "children": [
             {
               "role": "filter-scriptless-style",
@@ -51,7 +51,7 @@
               "text": ".salt-filter{--salt-filter-scriptless:none}"
             }
           ],
-          "note": "The showcase's filter group is drawn visible, so that a page with script never shifts; this hides it where no script will ever run its buttons (review of #44, F2), through the custom property blocks.css reads, as the scriptless phone layout does."
+          "note": "The showcase's filter group is drawn visible, so that a page with script never shifts; this hides it where no script will ever run its buttons (review of #44, F2), through the custom property blocks.css reads, as the scriptless phone layout does. A platform that cannot know before printing head whether a filter will be drawn (a showcase inside a synced pattern, template part or widget area) may emit it on every page; where no filter is drawn it hides nothing (review of #44, N2)."
         }
       ]
     },
@@ -222,7 +222,7 @@
       "owes": [
         "Rename skip-link to salt-skip-link; chrome.css draws it hidden until focused.",
         "The header's noscript style in the document head, moved from inside the header.",
-        "The filter's noscript style in the document head on any page where a showcase draws its filter (ID-4468)."
+        "The filter's noscript style in the document head on any page where a showcase draws its filter; it may emit it on every page, where it hides nothing (ID-4468)."
       ]
     },
     "wordpress": {
@@ -245,7 +245,7 @@
       "owes": [
         "salt-skip-link; tabindex -1 on main; the hidden h1 as fallback-heading; the consent banner, gate, preferences panel, categories and cookie format ported from Salt for Next.js, drawn only when the consent condition holds: an integration needs consent and a WP Consent API plugin is wired; without one every such integration stays denied (SC-006, SC-030).",
         "The header's noscript style in the document head (wp_head).",
-        "The filter's noscript style in the document head (wp_head) on any page where a showcase draws its filter, known before wp_head runs from the page's parsed blocks (ID-4468)."
+        "The filter's noscript style in the document head (wp_head) on any page where a showcase draws its filter. Where that cannot be known before wp_head runs (a showcase inside a synced pattern, template part or widget area), emit it on every page; where no filter is drawn it hides nothing (ID-4468)."
       ]
     }
   }

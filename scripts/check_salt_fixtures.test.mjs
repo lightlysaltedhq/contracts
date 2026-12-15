@@ -1104,6 +1104,16 @@ test('pageOf: WordPress-shaped body attributes and footer delivery do not count 
   differ(pageOf(ours), pageOf(wp.replace('</main>', '</main><p>Extra</p>')))
 })
 
+test("pageOf: the filter's noscript counts only on a page that draws a filter (review of #44, N1, N2)", async () => {
+  const { pageOf } = await import('../salt-contract/normalise.mjs')
+  const noscript = '<noscript><style>.salt-filter{--salt-filter-scriptless:none}</style></noscript>'
+  const page = (head, body) => `<html><head><link rel="stylesheet" href="/salt.css">${head}</head><body>${body}</body></html>`
+  const filterless = '<main id="main"></main>'
+  same(pageOf(page('', filterless)), pageOf(page(noscript, filterless)))
+  const filtered = '<main id="main"><div class="salt-filter" role="group"></div></main>'
+  differ(pageOf(page(noscript, filtered)), pageOf(page('', filtered)))
+})
+
 test('pageOf: the stylesheet link is its rel and its file name only (review of #14, 3)', async () => {
   const { pageOf } = await import('../salt-contract/normalise.mjs')
   const page = (link) => `<html><head>${link}</head><body></body></html>`
@@ -1583,10 +1593,12 @@ test('ID-4468: the project count leaves out a protected case study, and the fall
   // The first published, unprotected case study has no image, so the next one lends its own.
   expectFail(['collection-showcase'], (io) => io.json(`${FALLBACK}.json`, (d) => { d.collections['case-studies'].find((cs) => cs.id === 'sown-verge').image = 'gated' }), /grid-services-outline-fallback\.html: card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows sown-verge's image/)
 })
-test("ID-4468: a page drawing the filter hides it without script from its head, and only such a page does (review of #44, F2)", () => {
+test("ID-4468: a page drawing the filter hides it without script from its head; any other page may carry the style too (review of #44, F2, N2)", () => {
   const noscript = '    <noscript>\n      <style>.salt-filter{--salt-filter-scriptless:none}</style>\n    </noscript>\n'
   expectFail(['page'], (io) => io.html('page/filter-showcase.html', noscript, ''), /filter-showcase\.html: the page draws a showcase's filter, so its head carries the filter's noscript style/)
-  expectFail(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html: the page draws no showcase filter, so its head carries no filter noscript style/)
+  // Salt for WordPress cannot always know before wp_head that a showcase will draw a filter (one
+  // inside a synced pattern, template part or widget area), and the style hides nothing elsewhere.
+  expectNoComplaint(['page'], (io) => io.html('page/header-section-footer.html', '  </head>\n', `${noscript}  </head>\n`), /header-section-footer\.html/)
 })
 test("ID-4468: the script's All undoes each thing a term's choice does, by name (review of #44, F6)", () => {
   const markup = JSON.parse(readFileSync(path.join(pkg, 'contract/markup/collection-showcase.json'), 'utf8'))

@@ -379,7 +379,8 @@ function maskPerRequest(el, insideForm = false) {
 /**
  * The part of a whole document a page fixture compares (SC-019): the head elements the contract
  * owns, the stylesheet link to salt.css, the noscript holding the header's scriptless style and,
- * where the body draws a filter, the noscript hiding it without script; and the body, whole but for its own attributes and the script, style and link elements each
+ * where the body draws a filter, the noscript hiding it without script (on any other page that
+ * noscript may be there or not, and is not compared); and the body, whole but for its own attributes and the script, style and link elements each
  * platform delivers there (as the head's other content is); the contract's body markup draws none. The stylesheet's address is the platform's, so its href is reduced to the
  * file name; the conformance runner's stylesheet pin compares the bytes it serves. The html
  * element's attributes are the platform's too. Returns HTML for normalise() or compare().
