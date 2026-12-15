@@ -3548,10 +3548,12 @@ const CONTRACTS = [
       }
 
       /* The ground a rule paints, as its tone; `undefined` where it paints none, `null` where it paints
-         something no tone routes. */
+         something no tone routes. A transparent background, or the section's own, shows the band's
+         ground, so it paints none of its own. */
       const paints = (rule) => {
         const raw = rule.declarations['background-color'] ?? rule.declarations['background']
         if (raw === undefined) return undefined
+        if (/^(?:transparent|none|var\(\s*--salt-section-bg\s*[,)].*)$/is.test(raw.trim())) return undefined
         return grounds.get(groundOf(raw)) ?? null
       }
       const where = (rule, file) => `\`${rule.selectors.join(', ')}\` in \`${file}\``
