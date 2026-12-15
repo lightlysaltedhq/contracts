@@ -1576,6 +1576,13 @@ test('ID-4468: the filter is on only in grid or list with two or more terms carr
   expectFail(['collection-showcase'], (io) => io.json(`${KEPT}.json`, (d) => { d.values.query.count = 1 }), /featured-case-studies-filter-kept\.html: 2 card\(s\) drawn; the filter is not on, so the count applies: at most 1/)
   expectFail(['collection-showcase'], (io) => io.html(`${KEPT}.html`, '<div class="salt-block" data-block="collection-showcase" data-source="case-studies">', '<div class="salt-block" data-block="collection-showcase" data-source="case-studies" data-filter="services">'), /featured-case-studies-filter-kept\.html: .*data-filter/)
 })
+test('ID-4468: the project count leaves out a protected case study, and the fallback passes over one with no image (review of #44, F5)', () => {
+  const COUNT = 'collection-showcase/grid-sectors-count-caption'
+  const FALLBACK = 'collection-showcase/grid-services-outline-fallback'
+  expectFail(['collection-showcase'], (io) => io.json(`${COUNT}.json`, (d) => { delete d.collections['case-studies'].find((cs) => cs.id === 'private-school-garden').protected }), /grid-sectors-count-caption\.html: card 1's line reads "2 projects"; the case gives "3 projects"/)
+  // The first published, unprotected case study has no image, so the next one lends its own.
+  expectFail(['collection-showcase'], (io) => io.json(`${FALLBACK}.json`, (d) => { d.collections['case-studies'].find((cs) => cs.id === 'sown-verge').image = 'gated' }), /grid-services-outline-fallback\.html: card 2 draws https:\/\/uploads\.example\/meadow-800\.jpg; it borrows sown-verge's image/)
+})
 test("ID-4468: imageFallback is owed on the showcase's own cards, never by changing the item's thumbnail (review of #44, F3)", () => {
   const fields = JSON.parse(readFileSync(path.join(pkg, 'contract/fields/collection-showcase.json'), 'utf8'))
   const field = fields.fields.find((f) => f.name === 'imageFallback')

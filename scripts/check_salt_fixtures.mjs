@@ -1317,8 +1317,10 @@ function checkMarkup(c) {
         want = n > 0 && typeof label === 'string' ? label.replace('{n}', String(n)) : n > 0 ? line : null
       } else want = line
       if (line !== want) fail(`${at}.html: card ${k + 1}'s line reads ${JSON.stringify(line)}; the case gives ${JSON.stringify(want)} (collection-showcase.json: cardLine, the filter's terms, or a sector's project count)`)
-      // The image fallback: a service or sector with no image of its own borrows the first published,
-      // unprotected case study's that points at it, in the case studies' stored order.
+      // The image fallback: a service or sector with no image of its own borrows the image of the
+      // first published, unprotected case study with a featured image that points at it, in the case
+      // studies' stored order. The project count, above, leaves protected ones out too (review of
+      // #44, F5).
       // With the fallback off, or an image of its own, a card draws its own image or none.
       if (['services', 'sectors'].includes(source) && !isImage(c, item.image)) {
         const on = effective(c, 'imageFallback') === true
@@ -1326,7 +1328,7 @@ function checkMarkup(c) {
         const img = descendants(card).find((e) => e.name === 'img')
         const record = from ? c.input.media[from.image] : null
         const wantSrc = img && record && imageTable ? sourcesOf(imageTable, record, attr(img, 'sizes') ?? '').src : null
-        if (from ? !img || (imageTable && attr(img, 'src') !== wantSrc) || attr(img, 'alt') !== record.alt : img) fail(`${at}.html: card ${k + 1} ${img ? `draws ${attr(img, 'src')}` : 'draws no image'}; ${from ? `it borrows ${from.id}'s image, the first unprotected case study pointing at it` : on ? 'no unprotected case study pointing at it has an image, so it draws none' : 'it has no image and imageFallback is off, so it draws none'} (collection-showcase.json, imageFallback)`)
+        if (from ? !img || (imageTable && attr(img, 'src') !== wantSrc) || attr(img, 'alt') !== record.alt : img) fail(`${at}.html: card ${k + 1} ${img ? `draws ${attr(img, 'src')}` : 'draws no image'}; ${from ? `it borrows ${from.id}'s image, the first published, unprotected case study with a featured image pointing at it` : on ? 'no unprotected case study pointing at it has an image, so it draws none' : 'it has no image and imageFallback is off, so it draws none'} (collection-showcase.json, imageFallback)`)
       }
     })
     // The filter's buttons: All, then each term some card carries, in the term collection's order.
