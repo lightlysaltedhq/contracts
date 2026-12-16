@@ -10,7 +10,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { PACKAGE_DIR } from './salt_parity_matrix.mjs'
-import { checkLag, judgeLag } from './salt_lag_rule.mjs'
+import { checkLag, judgeLag, resolvePin } from './salt_lag_rule.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -104,4 +104,45 @@ test('--live reads each pin from main, warns on a stale committed report, and fa
   await withFixture('3.1.0', {}, async (dir) => {
     assert.match((await checkLag({ dir, live: true, fetch })).failures[0], /^Salt for Next\.js 0\.12\.0 \(nextjs\) pins @lightlysaltedhq\/salt-contract as "\^3\.1\.0", which is not an exact version/)
   })
+})
+
+test('--live reads a candidate pin as its version: a packed tarball, or one commit of this repository', async () => {
+  const sha = 'a'.repeat(40)
+  const urls = []
+  const fetch = async (url) => {
+    urls.push(url)
+    if (url.includes('salt-nextjs')) return { status: 200, text: async () => JSON.stringify({ dependencies: { '@lightlysaltedhq/salt-contract': `github:lightlysaltedhq/contracts#${sha}&path:/salt-contract` } }) }
+    if (url.includes('salt-wordpress')) return { status: 200, text: async () => JSON.stringify({ devDependencies: { '@lightlysaltedhq/salt-contract': 'file:vendor-contract/lightlysaltedhq-salt-contract-3.2.0-rc.2.tgz' } }) }
+    if (url.endsWith(`contracts/contents/salt-contract/package.json?ref=${sha}`)) return { status: 200, text: async () => JSON.stringify({ name: '@lightlysaltedhq/salt-contract', version: '3.2.0-rc.2' }) }
+    return { status: 404, text: async () => '' }
+  }
+  await withFixture('3.2.0', { nextjs: '3.2.0-rc.2', wordpress: '3.2.0-rc.2' }, async (dir) => {
+    assert.deepEqual(await checkLag({ dir, live: true, fetch, token: 't' }), { failures: [], warnings: [] })
+  })
+  assert.ok(urls.some((u) => u.endsWith(`?ref=${sha}`)), urls.join('\n'))
+  // A candidate two minors behind still fails, read through its pin.
+  await withFixture('3.4.0', { nextjs: '3.2.0-rc.2', wordpress: '3.2.0-rc.2' }, async (dir) => {
+    assert.equal((await checkLag({ dir, live: true, fetch, token: 't' })).failures.length, 2)
+  })
+})
+
+test('resolvePin: only a candidate tarball or a full commit of this repository is read; the rest stays unexact', async () => {
+  const fetch = async () => { throw new Error('no fetch expected') }
+  assert.equal(await resolvePin('3.1.0', { fetch }), '3.1.0')
+  assert.equal(await resolvePin('file:vendor-contract/lightlysaltedhq-salt-contract-3.2.0-rc.2.tgz', { fetch }), '3.2.0-rc.2')
+  for (const pin of [
+    'file:vendor-contract/other-package-3.2.0.tgz',
+    'file:../contracts/salt-contract',
+    'github:lightlysaltedhq/contracts#main&path:/salt-contract',
+    'github:lightlysaltedhq/contracts#abc1234&path:/salt-contract',
+    `github:someone/contracts#${'a'.repeat(40)}&path:/salt-contract`,
+  ]) {
+    const got = await resolvePin(pin, { fetch })
+    assert.equal(got, pin)
+    assert.match(judgeLag({ platform: 'nextjs', implementation: '1.0.0' }, got, '3.2.0').failure, /not an exact version/)
+  }
+  // A commit whose package.json is not this package's stays unexact.
+  const other = async () => ({ status: 200, text: async () => JSON.stringify({ name: 'something-else', version: '3.2.0' }) })
+  const pin = `github:lightlysaltedhq/contracts#${'b'.repeat(40)}&path:/salt-contract`
+  assert.equal(await resolvePin(pin, { fetch: other }), pin)
 })
