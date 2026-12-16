@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "3.2.0-rc.2",
+  "version": "3.2.0",
   "id": "archive",
   "kind": "view",
   "summary": "Archive and category pages: a listing with a heading.",

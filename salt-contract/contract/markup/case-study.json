@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "3.2.0-rc.2",
+  "version": "3.2.0",
   "id": "case-study",
   "kind": "view",
   "summary": "A case study, drawn by core's case-study view.",
