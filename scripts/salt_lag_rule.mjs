@@ -7,7 +7,12 @@
 //   majors behind fails, so a tree at a new major (a release PR, or the tag the release workflow
 //   stages) is refused while the previous major is unadopted. One major behind passes with a
 //   warning that the next major is refused until it is adopted;
-// - a pin that is not an exact version (a range, a tag, a path) fails: a claim needs its version.
+// - a pin that is not an exact version (a range, a tag, a branch) fails: a claim needs its version.
+//   Two pins of an unpublished candidate (section 5) are exact too, and are read as its version:
+//   a tarball npm packed from it (`file:…/lightlysaltedhq-salt-contract-<version>.tgz`, the
+//   version npm names it by) and one commit of this repository
+//   (`github:lightlysaltedhq/contracts#<40-hex sha>&path:/salt-contract`, the version its
+//   package.json held at that commit).
 //
 // Every failure names the implementation, its version and both contract versions.
 //
@@ -27,6 +32,8 @@ import { isMainModule } from '../salt-contract/emit/_contract.mjs'
 
 const PACKAGE = '@lightlysaltedhq/salt-contract'
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/
+const PACKED = /^file:(?:.*\/)?lightlysaltedhq-salt-contract-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/
+const COMMIT = /^github:lightlysaltedhq\/contracts#([0-9a-f]{40})&path:\/salt-contract$/
 
 /**
  * The rule for one implementation pinned to `pinned` against this contract's `current` version:
@@ -66,16 +73,34 @@ export function readPins(dir = PACKAGE_DIR) {
   return pins
 }
 
-/** One package.json from a repository's main branch, through GitHub's contents API. */
-async function fetchPackageJson({ repository, path: file }, { fetch = globalThis.fetch, token } = {}) {
+/** One package.json from a repository at `ref` (its main branch by default), through GitHub's contents API. */
+async function fetchPackageJson({ repository, path: file }, { fetch = globalThis.fetch, token, ref = 'main' } = {}) {
   const headers = { accept: 'application/vnd.github.raw+json', 'user-agent': 'salt-lag-rule' }
   if (token) headers.authorization = `Bearer ${token}`
-  const url = `https://api.github.com/repos/${repository}/contents/${file}?ref=main`
+  const url = `https://api.github.com/repos/${repository}/contents/${file}?ref=${ref}`
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(30000) })
   if (res.status !== 200) {
-    throw new Error(`${repository}/${file} on main could not be read (HTTP ${res.status})${token ? '' : '; a private repository needs SALT_LAG_TOKEN with read access'}`)
+    const at = ref === 'main' ? 'on main' : `at ${ref}`
+    throw new Error(`${repository}/${file} ${at} could not be read (HTTP ${res.status})${token ? '' : '; a private repository needs SALT_LAG_TOKEN with read access'}`)
   }
   return JSON.parse(await res.text())
+}
+
+/**
+ * The version a pin on main names. An exact version is itself; a candidate's packed tarball or
+ * commit of this repository is read as the candidate's version (see the header); anything else is
+ * returned unchanged, for judgeLag to refuse.
+ */
+export async function resolvePin(pinned, options = {}) {
+  if (typeof pinned !== 'string') return pinned
+  const packed = PACKED.exec(pinned)
+  if (packed) return packed[1]
+  const commit = COMMIT.exec(pinned)
+  if (commit) {
+    const pkg = await fetchPackageJson({ repository: 'lightlysaltedhq/contracts', path: 'salt-contract/package.json' }, { ...options, ref: commit[1] })
+    return pkg.name === PACKAGE && typeof pkg.version === 'string' ? pkg.version : pinned
+  }
+  return pinned
 }
 
 /**
@@ -100,6 +125,7 @@ export async function checkLag({ dir = PACKAGE_DIR, live = false, fetch, token }
         failures.push(`${nameOf(r.platform)} (${r.platform}) has no ${PACKAGE} in ${at.repository}/${at.path} on main`)
         continue
       }
+      pinned = await resolvePin(pinned, { fetch, token })
       if (EXACT.test(pinned) && pinned !== r.contract.version) {
         warnings.push(`${nameOf(r.platform)} (${r.platform}) pins ${pinned} on main, and parity/reports/${r.platform}.json ran against ${r.contract.version}: copy its new conformance report and regenerate the matrix`)
       }
