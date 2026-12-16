@@ -87,10 +87,11 @@ receives and the choices on offer.
 
 ## Status
 
-`3.2.0-rc.2` is the release candidate for `3.2.0`: private, never on the registry, and held until
-both implementations have run `salt-conformance` against it in reports that name `3.2.0-rc.2`
-(SC-020; `RELEASE-POLICY.md` sections 5 and 6). The latest release is `3.1.0`. See `CHANGELOG.md`
-for what the candidate adds and what each Salt owes.
+`3.2.0` is the latest release. Both implementations ran `salt-conformance` against its final
+candidate, rc.2, and conform in full: Salt for WordPress in every shipped section (pricing is not
+shipped) and every chrome, view and page file, and Salt for Next.js in all 145 cases (SC-020;
+`RELEASE-POLICY.md` sections 5 and 6). See `CHANGELOG.md` for what 3.2.0 adds and what each Salt
+owes.
 
 Salt for WordPress passed the full `salt-conformance` run against candidate 10 for `1.0.0`
 (SC-017, SC-018, SC-020, SC-022; `RELEASE-POLICY.md` section 5). See `CHANGELOG.md` for
@@ -680,7 +681,7 @@ report).
 ```json
 {
   "format": "salt-conformance/1",
-  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.2.0-rc.2" },
+  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.2.0" },
   "platform": "nextjs",
   "implementation": { "version": "0.4.0" },
   "adapter": { "kind": "command", "target": "node scripts/salt-adapter.mjs" },
@@ -689,7 +690,7 @@ report).
   "summary": { "pass": 15, "fail": 1, "incomplete": 0, "notShipped": 1 },
   "fields": { "platform": "payload", "snapshot": "…", "options": "…", "problems": [] },
   "problems": [],
-  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.2.0-rc.2", "ok": true, "status": "identical" },
+  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.2.0", "ok": true, "status": "identical" },
   "sections": [
     {
       "id": "hero",
