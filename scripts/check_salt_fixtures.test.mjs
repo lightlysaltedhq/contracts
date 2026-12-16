@@ -616,6 +616,10 @@ test('form: a normaliser that masks an empty token fails the mutation proof', ()
 test('display: a phone written with an extension in brackets draws no link', () => {
   expectFail(['contact'], (io) => io.html('contact/closed-with-details.html', '<a class="salt-contact__link" href="tel:01174960123">0117 496 0123</a>', '<a class="salt-contact__link" href="tel:0117496012323">0117 496 0123 (23)</a>'), /section#display-forms gives no link/)
 })
+test('arrows: a drawn arrow needs the site to supply one', () => {
+  expectFail(['page'], (io) => io.json('page/filter-showcase.json', (d) => { delete d.site.arrow }), /draws an arrow, but the case's site supplies none/)
+})
+
 test('arrows: only a section\'s call to action takes the site\'s arrow', () => {
   expectFail(['pricing'], (io) => {
     io.json('pricing/three-plans-featured.json', (d) => { d.site = { ...(d.site ?? {}), arrow: '→' } })

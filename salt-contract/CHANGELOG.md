@@ -4,7 +4,12 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
-## 3.2.0 (candidate `3.2.0-rc.1`, prepared 15/12/2026; not published, dated when tagged)
+## 3.2.0 (candidate `3.2.0-rc.2`, prepared 16/12/2026; not published, dated when tagged)
+
+**Candidates.** `3.2.0-rc.1` (15/12/2026) was superseded by `3.2.0-rc.2` (16/12/2026), whose only
+change is a fixture input: `page/filter-showcase` now supplies the site's arrow that its expected
+HTML already drew, which arrow.json's zeroState requires. No requirement changed; the expected HTML
+is unchanged. The fixtures gate now fails any case that draws an arrow its site does not supply.
 
 **Semver call: MINOR, for ID-4484, ID-4466, ID-4468, ID-4489, ID-4467 and ID-4470.** The release
 adds sector pages, mega menus, the collection filter and card styles, related case studies and two
@@ -151,7 +156,7 @@ client states (`CLIENT_STATES`), so an implementation may meet it after hydratio
 
 Both Salt for WordPress and Salt for Next.js, to adopt 3.2.0:
 
-- Move the exact pin to `3.2.0-rc.1` for the candidate run (then to `3.2.0`), and serve the new
+- Move the exact pin to `3.2.0-rc.2` for the candidate run (then to `3.2.0`), and serve the new
   `styles/salt.css`.
 - Build sector pages behind the switch: the three fields, the sector view, the `sectors` showcase
   source and the case study's sector link. Or declare the sector view `--not-shipped`.
@@ -169,7 +174,7 @@ Both Salt for WordPress and Salt for Next.js, to adopt 3.2.0:
   (`token-layer.json`, `platforms`); until then the fallbacks, 0 and 1, hold.
 - Emit `--color-link-hover` and `--color-on-brand-tint` in the palette, and check their contrast as
   above. Without them each read falls back to the tone's ink.
-- Run conformance against `3.2.0-rc.1` and report it; the report must name the candidate.
+- Run conformance against `3.2.0-rc.2` and report it; the report must name the candidate.
 
 ## 3.1.0 (01/12/2026)
 
