@@ -1584,6 +1584,12 @@ function checkMarkup(c) {
 
   const all = [root, ...descendants(root)]
   const ctx = input.context
+  // Anywhere else the arrow is drawn (a card's title link, a list's link), it is the site's own:
+  // with none supplied, no arrow is drawn (arrow.json, zeroState).
+  if (!filledText(input.site?.arrow)) {
+    const drawn = all.find((el) => classesOf(el).includes('salt-arrow'))
+    if (drawn) fail(`${at}.html: ${describe(c.parents.get(drawn) ?? drawn)} draws an arrow, but the case's site supplies none (arrow.json)`)
+  }
   const ids = new Map()
   // The contact form's challenge and its two tokens come from the form's own response to a send,
   // never from the page as first drawn, which may be cached (contact-form.json, SC-025). This holds
