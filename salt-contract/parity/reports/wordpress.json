@@ -2,11 +2,11 @@
   "format": "salt-conformance/1",
   "contract": {
     "package": "@lightlysaltedhq/salt-contract",
-    "version": "3.2.0"
+    "version": "3.3.0"
   },
   "platform": "wordpress",
   "implementation": {
-    "version": "6.3.0"
+    "version": "6.4.0"
   },
   "adapter": {
     "kind": "command",
@@ -35,7 +35,7 @@
   "stylesheets": {
     "served": "assets/dist/salt.0ba824e8e9/salt.css",
     "bundle": "styles/salt.css",
-    "contract": "3.2.0",
+    "contract": "3.3.0",
     "ok": true,
     "status": "identical"
   },
@@ -319,8 +319,8 @@
       "id": "collection-showcase",
       "status": "pass",
       "fixtures": {
-        "total": 16,
-        "passed": 16,
+        "total": 17,
+        "passed": 17,
         "failed": 0,
         "failures": []
       },
@@ -369,8 +369,8 @@
       "id": "listing",
       "status": "pass",
       "fixtures": {
-        "total": 5,
-        "passed": 5,
+        "total": 6,
+        "passed": 6,
         "failed": 0,
         "failures": []
       },
@@ -565,8 +565,8 @@
       "kind": "view",
       "status": "pass",
       "fixtures": {
-        "total": 11,
-        "passed": 11,
+        "total": 12,
+        "passed": 12,
         "failed": 0,
         "failures": []
       },

@@ -1035,11 +1035,11 @@ button.salt-nav__toggle {
 
 .salt-nav__description {
   color: var(--color-ink-muted);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-  letter-spacing: var(--text-small--letter-spacing);
-  font-weight: var(--text-small--font-weight);
-  font-family: var(--text-small--font-family);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: var(--text-caption--font-weight);
+  font-family: var(--text-caption--font-family);
 }
 
 /* Before script, and without it: the plain list of names and lines. */
@@ -1061,6 +1061,16 @@ button.salt-nav__toggle {
 
 .salt-nav__item[data-mega] .salt-nav__sublink:hover .salt-nav__label {
   text-decoration: underline;
+}
+
+/* Keep the label and description together when the neighbouring link wraps. */
+.salt-nav__item[data-mega='rows'] .salt-nav__sublink:has(.salt-nav__description) {
+  align-content: start;
+  row-gap: 0.125rem;
+}
+
+.salt-nav__item[data-mega='rows'] .salt-nav__label {
+  text-wrap: balance;
 }
 
 /* Rows: every mega menu in the drawer, and the bar's five or more. */
@@ -1166,13 +1176,19 @@ button.salt-nav__toggle {
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 0 1rem;
+    gap: 1.5rem 2rem;
+    padding: 2.25rem;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-enhanced] .salt-nav__sublink {
+    padding: 0;
+    column-gap: 0.875rem;
   }
 }
 
 /*
  * The rows panel's preview, which script appends (site-header.json, preview), from 64rem, where
- * two columns of rows and a 20rem picture fit the measure. Below it the rows take the room. Every
+ * two columns of rows and a responsive picture fit the measure. Below it the rows take the room. Every
  * rule waits on `:has()`, so a browser without it draws the rows alone rather than the preview
  * over them.
  */
@@ -1206,15 +1222,17 @@ button.salt-nav__toggle {
 @media (min-width: 64rem) {
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'][data-open] > .salt-nav__submenu:has(> .salt-nav__preview) {
     min-block-size: 19.5rem;
-    padding-inline-end: 23.25rem;
+    --salt-preview-width: clamp(14rem, 40vw - 16rem, 17.5rem);
+    padding-inline-end: calc(2.25rem + var(--salt-preview-width) + 2rem);
   }
 
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega='rows'] > .salt-nav__submenu:has(> .salt-nav__preview) > .salt-nav__preview {
     display: block;
     position: absolute;
-    inset-block: 1.75rem;
-    inset-inline-end: 1.75rem;
-    inline-size: 20rem;
+    inset-block: 2.25rem;
+    inset-inline-end: 2.25rem;
+    inline-size: var(--salt-preview-width);
+    max-block-size: 15.375rem;
     overflow: hidden;
     border-radius: var(--radius-sm);
     background: var(--color-brand-tint);

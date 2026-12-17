@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "id": "site-header",
   "kind": "component",
   "root": {
@@ -284,9 +284,9 @@
                               "component": "media",
                               "attributes": {
                                 "alt": "",
-                                "sizes": "20rem"
+                                "sizes": "clamp(14rem, 40vw - 16rem, 17.5rem)"
                               },
-                              "note": "The shown link's picture: script copies its src, srcset, width and height and writes sizes 20rem, the preview's drawn width, so the browser picks a larger candidate from the same srcset. Not lazy: it is drawn when the panel opens."
+                              "note": "The shown link's picture: script copies its src, srcset, width and height and sets sizes to the responsive preview width, so the browser picks a larger candidate from the same srcset. Not lazy: it is drawn when the panel opens."
                             },
                             {
                               "role": "preview-caption",
