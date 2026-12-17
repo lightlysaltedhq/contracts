@@ -4,6 +4,15 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 3.4.0 (17/12/2026)
+
+MINOR by owner decision on 17/12/2026, an exception to the stylesheet rule in section 2 of the release policy. Existing row menus adopt the new spacing by default. No content or field migrations are required.
+
+### Changed
+
+- Keep labels and smaller descriptions together in the five-or-more layout, even when neighbouring links wrap.
+- Give desktop rows more space and reduce the preview width to 14–17.5rem. Both platforms set the preview image's sizes attribute to match the new width.
+
 ## 3.3.0 (17/12/2026)
 
 MINOR (ID-4354). Sector projects and service projects are opt-in additions.

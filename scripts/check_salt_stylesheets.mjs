@@ -1524,7 +1524,7 @@ const COMPONENT_ROLES = [
   { file: 'chrome.css', selector: '.salt-nav__link', role: 'label' },
   { file: 'chrome.css', selector: '.salt-nav__sublink', role: 'label' },
   { file: 'chrome.css', selector: '.salt-header__phone', role: 'label' },
-  { file: 'chrome.css', selector: '.salt-nav__description', role: 'small' },
+  { file: 'chrome.css', selector: '.salt-nav__description', role: 'caption' },
   { file: 'chrome.css', selector: '.salt-nav__preview-caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-gallery__caption', role: 'caption' },
   { file: 'blocks.css', selector: '.salt-showcase__meta', role: 'small' },
@@ -1904,6 +1904,7 @@ const megaLonghands = (declarations) => {
     const value = raw.replace(/\s*!important\s*$/, '').trim().toLowerCase()
     switch (property) {
       case 'position': case 'box-sizing': case 'translate': case 'inline-size': case 'min-inline-size': case 'max-inline-size':
+      case '--salt-preview-width':
       case 'inset-inline-start': case 'inset-inline-end': case 'padding-inline-start': case 'padding-inline-end':
         out[property] = value; break
       case 'width': out['inline-size'] = value; break
@@ -1997,7 +1998,7 @@ const megaPanelOverflow = (rules, states) => {
           const starts = itemPositioned ? [lo, viewport / 2 - ITEM / 2, viewport - lo - ITEM - 200, viewport - lo - ITEM] : [lo]
           for (const itemStart of starts) {
             for (const offset of [undefined, -500, 0, lo, viewport / 2, viewport - lo - ITEM, viewport + 500]) {
-              const vars = { '--space-gutter': `${gutter}px`, '--container-7xl': `${measure}px`, ...(offset === undefined ? {} : { '--salt-mega-inline-start': `${offset}px` }) }
+              const vars = { '--salt-preview-width': submenu['--salt-preview-width'], '--space-gutter': `${gutter}px`, '--container-7xl': `${measure}px`, ...(offset === undefined ? {} : { '--salt-mega-inline-start': `${offset}px` }) }
               const cbStart = itemPositioned ? itemStart : 0
               const cbSize = itemPositioned ? ITEM : viewport
               const env = { viewport, reference: cbSize, vars }

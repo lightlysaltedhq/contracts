@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/field-definition.schema.json",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "$comment": "A case study's stored fields, by the founder's rulings of 18/11/2026 on the ID-3944 field names. A case study is fixed fields: it has no page body. The address (slug) and the editor's order are each platform's own (SC-003). The view's document (fixtures/case-study) is these fields as the case-study view receives them, with services resolved to cards for display. Use each distinct selected sector in editor order for the aside, filters, counts, related projects and picture fallback. Retain sectorRecord and sector. When enabling multiple sectors, copy an existing record ID only into an unset relationship, once. An explicit empty selection stays empty. Never infer a record from free text. With multiple sectors off retain the previous single-record and text behaviour.",
   "collection": "case-studies",
   "label": "Case study",
