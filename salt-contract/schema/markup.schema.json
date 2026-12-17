@@ -826,6 +826,34 @@
           "$ref": "#/$defs/platformNotes"
         }
       }
+    },
+    "archive": {
+      "type": "object",
+      "required": [
+        "route",
+        "section",
+        "examples"
+      ],
+      "properties": {
+        "route": {
+          "type": "string"
+        },
+        "section": {
+          "const": "listing"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "page",
+              "visible",
+              "status"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

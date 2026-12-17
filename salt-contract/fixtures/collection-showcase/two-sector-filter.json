@@ -1,0 +1,139 @@
+{
+  "section": "collection-showcase",
+  "summary": "The first project appears once and matches either of its two sectors.",
+  "values": {
+    "heading": "Our projects",
+    "source": "case-studies",
+    "layout": "grid",
+    "columns": "3",
+    "cardStyle": "caption",
+    "filter": "sectors",
+    "query": {
+      "mode": "automatic",
+      "count": 3
+    },
+    "viewAll": false,
+    "settings": {
+      "anchorId": "projects"
+    }
+  },
+  "context": {
+    "headingLevel": 2,
+    "headingRendered": true,
+    "priorityMedia": false,
+    "track": "collection-showcase-2",
+    "index": 1
+  },
+  "media": {
+    "meadow": {
+      "url": "https://uploads.example/meadow-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A wildflower meadow beside a sports field"
+    },
+    "courtyard": {
+      "url": "https://uploads.example/courtyard-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A hotel courtyard with clipped box and olive trees"
+    },
+    "river": {
+      "url": "https://uploads.example/river-{width}.jpg",
+      "width": 800,
+      "height": 600,
+      "alt": "A lawn running down to a river"
+    }
+  },
+  "collections": {
+    "case-studies": [
+      {
+        "id": "hill-school-meadow",
+        "title": "A meadow for Hill School",
+        "href": "/work/hill-school-meadow/",
+        "image": "meadow",
+        "meta": "Hill School",
+        "services": [
+          "meadow-sowing"
+        ],
+        "text": "A sports-field margin sown as a meadow.",
+        "sectors": [
+          "hospitality",
+          "education"
+        ]
+      },
+      {
+        "id": "harbour-hotel",
+        "title": "The Harbour Hotel courtyard",
+        "href": "/work/harbour-hotel/",
+        "image": "courtyard",
+        "meta": "Harbour Hotels",
+        "sector": "hospitality",
+        "services": [
+          "planting-design"
+        ],
+        "text": "Clipped box and olives in a sheltered courtyard."
+      },
+      {
+        "id": "orchard-primary",
+        "title": "The orchard at Orchard Primary",
+        "href": "/work/orchard-primary/",
+        "meta": "Orchard Primary",
+        "sector": "education",
+        "services": [
+          "planting-design"
+        ],
+        "text": "Twelve heritage apples planted with the year six class."
+      },
+      {
+        "id": "riverside-garden",
+        "title": "A garden by the river",
+        "href": "/work/riverside-garden/",
+        "image": "river",
+        "meta": "Private client",
+        "services": [
+          "planting-design"
+        ],
+        "text": "A private garden with no sector."
+      }
+    ],
+    "sectors": [
+      {
+        "id": "education",
+        "title": "Education",
+        "href": "/sectors/education/"
+      },
+      {
+        "id": "healthcare",
+        "title": "Healthcare",
+        "href": "/sectors/healthcare/"
+      },
+      {
+        "id": "hospitality",
+        "title": "Hospitality",
+        "href": "/sectors/hospitality/"
+      }
+    ],
+    "services": [
+      {
+        "id": "planting-design",
+        "title": "Planting design",
+        "href": "/services/planting-design/"
+      },
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ]
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "filterSectors": "Filter projects by sector",
+      "filterServices": "Filter projects by service",
+      "filterAll": "All projects",
+      "filterShowing": "Showing {n} projects",
+      "filterShowingOne": "Showing {n} project"
+    }
+  }
+}

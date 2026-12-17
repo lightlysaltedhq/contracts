@@ -1022,7 +1022,7 @@ test('sector pages: off keeps sectors name-only and unlisted; on adds the fields
   assert.deepEqual(sectorsOf({ pages: false }).fields.map((f) => f.name), ['title'])
   assert.deepEqual(sourceOf({}), ['services', 'case-studies'])
   const on = sectorsOf({ pages: true })
-  assert.deepEqual(on.fields.map((f) => [f.name, f.type]), [['title', 'text'], ['summary', 'textarea'], ['intro', 'richText'], ['featuredImage', 'upload']])
+  assert.deepEqual(on.fields.map((f) => [f.name, f.type]), [['title', 'text'], ['summary', 'textarea'], ['intro', 'richText'], ['featuredImage', 'upload'], ['sections', 'blocks']])
   assert.ok(on.fields.every((f) => !('switch' in f)), 'the switch is the contract\'s, never a Payload key')
   assert.deepEqual(sourceOf({ pages: true }), ['services', 'case-studies', 'sectors'])
   // Without the sectors source there is nothing to list, whatever else is installed.

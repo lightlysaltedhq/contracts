@@ -789,7 +789,7 @@ test('sector pages: off keeps sectors name-only and unlisted; on records the nat
   const on = groupOf(groups({ pages: true }), 'sectors')
   assert.deepEqual(on.salt.native, { title: 'title', summary: 'excerpt', intro: 'body', featuredImage: 'featured-image' })
   assert.deepEqual(on.salt.targets, { summary: 300 })
-  assert.deepEqual(on.fields, [])
+  assert.deepEqual(on.fields.map(f => f.key), ['field_salt_collection_sectors_sections'])
   assert.ok('sectors' in sourceOf({ pages: true }))
   const query = field(layout(groups({ pages: true })[0].fields[0].layouts, 'collection-showcase').sub_fields, 'query')
   assert.ok(field(query.sub_fields, 'items').post_type.includes('sector'))

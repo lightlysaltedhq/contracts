@@ -4,6 +4,21 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 3.3.0 (17/12/2026)
+
+MINOR (ID-4354). Sector projects and service projects are opt-in additions.
+The existing fixtures and output stay unchanged with both switches off.
+The new fixtures cover two sector links and the second page of the sector index.
+
+- Set `sources.sectors.projects` to true for reciprocal project links.
+  Independently, `sources.sectors.pages` enables sector sections and the paginated index.
+  Turning off public pages removes the routes and links without deleting data.
+- Set `sources.services.projects` to true for the inverse of project services.
+  WordPress uses ACF bidirectional targets. Payload exposes each inverse in
+  `custom.salt.inverse` so adapters can keep the two sides in sync.
+- Keep single references and free text. Never match a record by title.
+  See the collection definitions and sector view for migration and schema rules.
+
 ## 3.2.0 (16/12/2026)
 
 **Candidates.** Cut first as two private candidates, rc.1 (15/12/2026) and rc.2 (16/12/2026). rc.2's

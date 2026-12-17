@@ -1,0 +1,42 @@
+{
+  "view": "case-study",
+  "summary": "A project in two sectors with both sector pages enabled.",
+  "context": {
+    "priorityMedia": true,
+    "path": "/work/school-meadow/"
+  },
+  "site": {
+    "labels": {
+      "results": "The project in numbers",
+      "challenge": "The challenge",
+      "solution": "What we did",
+      "gallery": "Gallery",
+      "liveSite": "Visit the site",
+      "services": "Services delivered",
+      "details": "Project details",
+      "client": "Client",
+      "sector": "Sector"
+    }
+  },
+  "document": {
+    "title": "A meadow for the school",
+    "challenge": "<p>The school wanted a margin of its sports field the pupils could survey each summer.</p>",
+    "services": [
+      {
+        "id": "meadow-sowing",
+        "title": "Meadow sowing",
+        "href": "/services/meadow-sowing/"
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Education",
+        "href": "/sectors/education/"
+      },
+      {
+        "title": "Community",
+        "href": "/sectors/community/"
+      }
+    ]
+  }
+}

@@ -248,6 +248,11 @@ function convertField(f, ctx) {
       if (f.to) {
         out.post_type = [ctx.sources[f.to].postType]
         salt.to = f.to
+        if (f.inverse && ctx.sources[ctx.collection === 'case-studies' ? f.to : ctx.collection]?.projects === true) {
+          salt.inverse = f.inverse
+          out.bidirectional = 1
+          out.bidirectional_target = [`field_salt_collection_${snake(f.to)}_${snake(f.inverse)}`]
+        }
       } else if (ctx.link) {
         out.post_type = [...(options.linkTo ?? ['page'])]
       }

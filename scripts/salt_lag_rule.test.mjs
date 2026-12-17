@@ -34,8 +34,8 @@ async function withFixture(contract, reported, fn) {
   try { return await fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
-const NEXT = 'Salt for Next.js 0.12.0 (nextjs)'
-const WP = 'Salt for WordPress 6.2.0 (wordpress)'
+const NEXT = 'Salt for Next.js 0.17.0 (nextjs)'
+const WP = 'Salt for WordPress 6.3.0 (wordpress)'
 
 // How far behind each committed report is moves with every report copied in, so only the verdict
 // is asserted here; the fixture tests below pin the versions they reason about.
@@ -102,7 +102,7 @@ test('--live reads each pin from main, warns on a stale committed report, and fa
   // A range on main fails.
   packages['lightlysaltedhq/salt-nextjs/packages/core/package.json'] = { dependencies: { '@lightlysaltedhq/salt-contract': '^3.1.0' } }
   await withFixture('3.1.0', {}, async (dir) => {
-    assert.match((await checkLag({ dir, live: true, fetch })).failures[0], /^Salt for Next\.js 0\.12\.0 \(nextjs\) pins @lightlysaltedhq\/salt-contract as "\^3\.1\.0", which is not an exact version/)
+    assert.match((await checkLag({ dir, live: true, fetch })).failures[0], /^Salt for Next\.js 0\.17\.0 \(nextjs\) pins @lightlysaltedhq\/salt-contract as "\^3\.1\.0", which is not an exact version/)
   })
 })
 

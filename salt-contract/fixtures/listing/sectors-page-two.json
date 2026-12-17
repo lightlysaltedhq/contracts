@@ -1,0 +1,45 @@
+{
+  "section": "listing",
+  "summary": "The second page of the sectors index with its own slice of results.",
+  "values": {
+    "heading": "Sectors",
+    "settings": {
+      "anchorId": "sectors"
+    }
+  },
+  "context": {
+    "headingLevel": 1,
+    "priorityMedia": true,
+    "track": "listing-1",
+    "index": 0,
+    "locale": "en-GB"
+  },
+  "route": {
+    "cards": [
+      {
+        "id": "retail",
+        "title": "Retail",
+        "href": "/sectors/retail/"
+      }
+    ],
+    "pagination": {
+      "current": 2,
+      "total": 3,
+      "hrefs": {
+        "1": "/sectors/",
+        "2": "/sectors/page/2/",
+        "3": "/sectors/page/3/"
+      }
+    }
+  },
+  "site": {
+    "arrow": "→",
+    "labels": {
+      "nav": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {n}",
+      "empty": "There are no posts to show yet."
+    }
+  }
+}

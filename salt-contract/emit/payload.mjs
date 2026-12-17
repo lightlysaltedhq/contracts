@@ -236,6 +236,9 @@ function convertField(f, ctx) {
         out.relationTo = f.to === 'users' ? options.usersSlug ?? SOURCE_DEFAULTS.team.collection : ctx.sources[f.to].collection
         if (f.to === 'team') out.filterOptions = { [TEAM_TICK]: { equals: true } }
         salt.to = f.to
+        if (f.inverse && ctx.sources[ctx.collection === 'case-studies' ? f.to : ctx.collection]?.projects === true) {
+          salt.inverse = f.inverse
+        }
       } else if (ctx.link) {
         out.relationTo = [...(options.linkTo ?? ['pages'])]
       }
