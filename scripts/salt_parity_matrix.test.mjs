@@ -54,8 +54,8 @@ test('a lagging pin warns, naming the implementation and both versions, in the w
     edit(report(dir, 'wordpress'), (r) => { r.contract.version = '3.0.0' })
     const { markdown, warnings } = parityMatrix(readParity(dir))
     assert.deepEqual(warnings, [
-      'Salt for Next.js 0.17.0 (nextjs) is pinned to salt-contract 3.1.0, behind 3.2.0: one minor behind, which section 5 allows.',
-      'Salt for WordPress 6.3.0 (wordpress) is pinned to salt-contract 3.0.0, behind 3.2.0: 2 minors behind, where section 5 allows one.',
+      'Salt for Next.js 0.18.0 (nextjs) is pinned to salt-contract 3.1.0, behind 3.2.0: one minor behind, which section 5 allows.',
+      'Salt for WordPress 6.4.0 (wordpress) is pinned to salt-contract 3.0.0, behind 3.2.0: 2 minors behind, where section 5 allows one.',
     ])
     for (const w of warnings) assert.ok(markdown.includes(`- ⚠ ${w}`), w)
     assert.doesNotMatch(markdown, /Every report ran against/)
