@@ -2,11 +2,11 @@
   "format": "salt-conformance/1",
   "contract": {
     "package": "@lightlysaltedhq/salt-contract",
-    "version": "3.1.0"
+    "version": "3.2.0"
   },
   "platform": "nextjs",
   "implementation": {
-    "version": "0.12.0"
+    "version": "0.17.0"
   },
   "adapter": {
     "kind": "command",
@@ -21,7 +21,7 @@
     "incomplete": 0,
     "notShipped": 2,
     "files": {
-      "pass": 9,
+      "pass": 10,
       "fail": 0,
       "notShipped": 0
     }
@@ -35,7 +35,7 @@
   "stylesheets": {
     "served": "apps/example/public/salt.css",
     "bundle": "styles/salt.css",
-    "contract": "3.1.0",
+    "contract": "3.2.0",
     "ok": true,
     "status": "identical"
   },
@@ -319,8 +319,8 @@
       "id": "collection-showcase",
       "status": "pass",
       "fixtures": {
-        "total": 8,
-        "passed": 8,
+        "total": 16,
+        "passed": 16,
         "failed": 0,
         "failures": []
       },
@@ -430,14 +430,18 @@
       "kind": "chrome",
       "status": "pass",
       "fixtures": {
-        "total": 6,
-        "passed": 6,
+        "total": 11,
+        "passed": 11,
         "failed": 0,
         "failures": [],
         "afterHydration": [
           {
             "case": "drawer-open",
             "check": "apps/example/conformance/client-states.tsx › site-header/drawer-open (Chrome, 390px: hydrated, then .salt-header__burger pressed with the mouse)"
+          },
+          {
+            "case": "mega-drawer-open",
+            "check": "apps/example/conformance/client-states.tsx › site-header/mega-drawer-open (Chrome, 390px: hydrated, then .salt-header__burger pressed with the mouse)"
           },
           {
             "case": "theme-toggle-button",
@@ -496,8 +500,8 @@
       "kind": "page",
       "status": "pass",
       "fixtures": {
-        "total": 4,
-        "passed": 4,
+        "total": 5,
+        "passed": 5,
         "failed": 0,
         "failures": []
       },
@@ -549,12 +553,31 @@
       }
     },
     {
+      "id": "sector",
+      "kind": "view",
+      "status": "pass",
+      "fixtures": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "failures": []
+      },
+      "classes": {
+        "status": "pass",
+        "unknown": []
+      },
+      "inlineStyles": {
+        "status": "pass",
+        "cases": []
+      }
+    },
+    {
       "id": "case-study",
       "kind": "view",
       "status": "pass",
       "fixtures": {
-        "total": 8,
-        "passed": 8,
+        "total": 11,
+        "passed": 11,
         "failed": 0,
         "failures": []
       },

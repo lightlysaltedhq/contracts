@@ -342,9 +342,11 @@
           "$ref": "#/$defs/condition"
         },
         "switch": {
-          "description": "On a collection's top-level field: the site switch the field exists under. Each switch is off by default, and while it is off an emitter generates no field for it and records nothing of it, so a site that leaves it off keeps the fields it had. sector-pages: the sectors collection's pages, under the sectors switch (the owner's ruling of 15/12/2026 on sectors); a site turns it on with sources.sectors.pages true.",
+          "description": "On a collection's top-level field: the site switch the field exists under. Each switch is off by default, and while it is off an emitter generates no field for it and records nothing of it, so a site that leaves it off keeps the fields it had. sector-pages: the sectors collection's pages, under the sectors switch (the owner's ruling of 15/12/2026 on sectors); a site turns it on with sources.sectors.pages true. sector-projects and service-projects enable reciprocal case studies through sources.sectors.projects or sources.services.projects.",
           "enum": [
-            "sector-pages"
+            "sector-pages",
+            "sector-projects",
+            "service-projects"
           ]
         },
         "deprecated": {
@@ -1139,6 +1141,11 @@
               }
             }
           ]
+        },
+        "inverse": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$",
+          "description": "The field on the other collection that edits the same set of pairs. Only active when both fields are installed."
         }
       },
       "unevaluatedProperties": false,

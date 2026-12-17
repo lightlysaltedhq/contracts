@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "id": "sector",
   "kind": "view",
   "summary": "A sector page, drawn only while the site has sector pages on.",
@@ -86,7 +86,7 @@
             "aria-labelledby": "sector__case-studies-heading"
           },
           "optional": true,
-          "when": "a published case study's sectorRecord is this sector",
+          "when": "there is a visible project for this sector",
           "children": [
             {
               "role": "case-studies-heading",
@@ -126,7 +126,7 @@
               ]
             }
           ],
-          "note": "Every published case study whose sectorRecord is this sector, in the case studies' stored order (as a collection-showcase's automatic query orders them, SC-023), with no count limit and no pagination. Their number is the sector's project count, derived here and never stored."
+          "note": "With sector projects on, draw each visible linked project once, newest first. Otherwise draw every published case study whose sectorRecord is this sector, in the case studies' stored order (as a collection-showcase's automatic query orders them, SC-023), with no count limit and no pagination. Their number is the sector's project count, derived here and never stored."
         }
       ]
     }
@@ -157,6 +157,26 @@
     {
       "topic": "ruling",
       "text": "The owner's ruling of 15/12/2026 on sectors, which amends SC-035 for sectors only: with the site's sector pages switch on, each sector has this page, modelled on the service page (service.json): the header with the title and summary, the introduction, the picture, then the case studies that point at the sector. Its address is each platform's own (SC-003). With sector pages off no sector has a page, so nothing draws this view. The case studies reuse the service page's related list (salt-related, salt-related__list), so they take its measure, --container-5xl, and their images the related-card slot sized for it (contract/image-sizes.json). The heading id is sector__case-studies-heading (SC-012)."
+    },
+    {
+      "topic": "ruling",
+      "text": "With sector pages enabled, /sectors/ lists sectors and /sectors/{slug}/ shows a sector. Warn editors that disabling pages or sectors removes these routes and their links. Return 404 while disabled and retain all stored values. If multiple links are disabled use sectorRecord for related projects."
+    },
+    {
+      "topic": "ruling",
+      "text": "After the title band, optional introduction and image, render the sector sections in order at heading level two, then its published projects newest first, breaking ties by stable ID. Use the related list below with each project image and linked title. With no visible projects omit the list and its heading."
+    },
+    {
+      "topic": "ruling",
+      "text": "Use the listing section with the heading Sectors. Filter unpublished, protected and blank-title records before counting or paging. Order by editorial order then stable ID. Slice the requested page before rendering, with a distinct link per page. Return 404 beyond the last page. An empty first page keeps its heading."
+    },
+    {
+      "topic": "ruling",
+      "text": "Omit protected, unpublished and blank-title cards and duplicates from both HTML and structured data. Only a non-empty visible list gives the page type CollectionPage and an ItemList. Emit one ListItem per displayed card in display order. Use the exact WebPage @id for ItemList.mainEntityOfPage, including any retained query before the fragment."
+    },
+    {
+      "topic": "ruling",
+      "text": "Reserve field_salt_collection_services_sectors and field_salt_collection_sectors_services for a later service to sector relationship. Do not emit these fields yet."
     }
   ],
   "platforms": {
@@ -178,6 +198,45 @@
     "when": "the featured image resolves",
     "rules": [
       "section#priority-media"
+    ]
+  },
+  "archive": {
+    "route": "/sectors/",
+    "section": "listing",
+    "examples": [
+      {
+        "page": 1,
+        "visible": [],
+        "status": 200,
+        "pageType": "WebPage"
+      },
+      {
+        "page": 2,
+        "visible": [
+          "retail"
+        ],
+        "status": 200,
+        "pageType": "CollectionPage",
+        "pageId": "/sectors/page/2/?ref=work#webpage",
+        "itemList": {
+          "@type": "ItemList",
+          "mainEntityOfPage": {
+            "@id": "/sectors/page/2/?ref=work#webpage"
+          },
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "url": "/sectors/retail/"
+            }
+          ]
+        }
+      },
+      {
+        "page": 4,
+        "visible": [],
+        "status": 404
+      }
     ]
   }
 }

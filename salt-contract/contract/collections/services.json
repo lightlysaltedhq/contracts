@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/field-definition.schema.json",
-  "version": "3.2.0",
-  "$comment": "A service's stored fields, by the founder's rulings of 18/11/2026 on the ID-3944 field names. The address (slug) and the editor's order are each platform's own (SC-003). The view's document (fixtures/service) is these fields as the service view receives them, with relatedServices resolved to cards for display (related).",
+  "version": "3.3.0",
+  "$comment": "A service's stored fields, by the founder's rulings of 18/11/2026 on the ID-3944 field names. The address (slug) and the editor's order are each platform's own (SC-003). The view's document (fixtures/service) is these fields as the service view receives them, with relatedServices resolved to cards for display (related). With service projects enabled, show published projects newest first under Projects like yours. A site may keep its own services index page. Reserve sectors for a later relationship to sectors.services.",
   "collection": "services",
   "label": "Service",
   "fields": [
@@ -201,6 +201,16 @@
           "owes": "the contract's link shape in place of ACF's link, so an internal link holds the document it points at"
         }
       }
+    },
+    {
+      "name": "caseStudies",
+      "type": "relationship",
+      "label": "Case studies",
+      "to": "case-studies",
+      "many": true,
+      "inverse": "services",
+      "switch": "service-projects",
+      "description": "Edit the same links from either record. Removing a link keeps both records."
     }
   ],
   "dropped": [

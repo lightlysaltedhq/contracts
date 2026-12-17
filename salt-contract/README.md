@@ -87,7 +87,14 @@ receives and the choices on offer.
 
 ## Status
 
-`3.2.0` is the latest release. Both implementations ran `salt-conformance` against its final
+Version 3.3.0 adds reciprocal project fields. Set `sources.sectors.projects` or
+`sources.services.projects` to true alongside the case studies source. Enable
+`sources.sectors.pages` independently for the index and section editor. ACF emits
+bidirectional targets. Payload adapters use `custom.salt.inverse` to reconcile
+both sides. Filter buttons and card lines follow the sector collection order.
+One project can match several buttons and counts once in each sector.
+
+For 3.2.0 the implementation reports are committed under `parity/reports`. Both implementations ran `salt-conformance` against its final
 candidate, rc.2, and conform in full: Salt for WordPress in every shipped section (pricing is not
 shipped) and every chrome, view and page file, and Salt for Next.js in all 145 cases (SC-020;
 `RELEASE-POLICY.md` sections 5 and 6). See `CHANGELOG.md` for what 3.2.0 adds and what each Salt

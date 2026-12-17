@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "id": "case-study",
   "kind": "view",
   "summary": "A case study, drawn by core's case-study view.",
@@ -362,7 +362,7 @@
                       "classes": [
                         "salt-case-study-view__detail-value"
                       ],
-                      "note": "The sector's name, by the client's rule: the chosen sector record's title when the site enables sectors and the record resolves, otherwise the free-text sector (SC-035). Plain text, but a link to the sector's page when the site has sector pages on and the record resolves to a published sector (the owner's ruling of 15/12/2026 on sectors). The free-text sector is never a link.",
+                      "note": "With sector projects on, one dd per resolved sector in order, with its title and safe href when pages are on. Otherwise use one dd with the existing rule. The sector's name, by the client's rule: the chosen sector record's title when the site enables sectors and the record resolves, otherwise the free-text sector (SC-035). Plain text, but a link to the sector's page when the site has sector pages on and the record resolves to a published sector (the owner's ruling of 15/12/2026 on sectors). The free-text sector is never a link.",
                       "children": [
                         {
                           "role": "sector-link",
@@ -376,7 +376,10 @@
                             "href": "from:sectorHref"
                           }
                         }
-                      ]
+                      ],
+                      "repeat": {
+                        "from": "sectors"
+                      }
                     }
                   ]
                 },

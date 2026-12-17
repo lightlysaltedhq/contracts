@@ -226,7 +226,15 @@ export const DEFAULT_SOURCES = SOURCES.filter((s) => !OPTIONAL_SOURCES.includes(
  * an emitter reads them from its resolved `sources`. sector-pages (the owner's ruling of 15/12/2026
  * on sectors): sources.sectors.pages is true, and only with sectors installed.
  */
-export const switchesOf = (sources) => new Set(sources.sectors?.pages === true ? ['sector-pages'] : [])
+export function switchesOf(sources) {
+  const enabled = new Set()
+  if (sources.sectors?.pages === true) enabled.add('sector-pages')
+  if (sources.sectors?.projects === true && sources['case-studies']) {
+    enabled.add('sector-projects')
+  }
+  if (sources.services?.projects === true && sources['case-studies']) enabled.add('service-projects')
+  return enabled
+}
 
 /**
  * The installed sources a section's source select may offer: every one but sectors, which a

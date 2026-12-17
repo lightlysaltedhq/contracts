@@ -750,8 +750,12 @@ const columnTitled = (c, el) => elementsOf(c.parents.get(el) ?? { children: [] }
 // or more of its terms (review of #44, F4). A case study's terms are its sector (its sectorRecord, given as
 // the sector's id) or its services (their ids), each resolved in the case's own collection of that
 // source, in that collection's stored order. null when the filter is not on.
+function sectorIds(item) {
+  return Array.isArray(item.sectors) ? item.sectors : typeof item.sector === 'string' ? [item.sector] : []
+}
+
 function termsOf(c, item, kind) {
-  const ids = kind === 'sectors' ? (typeof item.sector === 'string' ? [item.sector] : []) : arr(item.services)
+  const ids = kind === 'sectors' ? sectorIds(item) : arr(item.services)
   return (c.input.collections?.[kind] ?? []).filter((t) => ids.includes(t.id))
 }
 function showcaseFilter(c) {
@@ -1209,12 +1213,13 @@ function checkMarkup(c) {
     const services = caseStudy.services ?? []
     expectations.push(['detail', details.length > 0, 'a project detail has a label and a value'])
     expectations.push(['client', filledText(caseStudy.client), "the client's name is not empty"])
-    expectations.push(['sector', filledText(caseStudy.sector), "the sector's name is not empty"])
+    const hasSector = filledText(caseStudy.sector) || arr(caseStudy.sectors).length > 0
+    expectations.push(['sector', hasSector, "the sector's name is not empty"])
     expectations.push(['services', services.length > 0, 'a delivered service is drawn'])
     const storyDrawn = isImage(c, caseStudy.image) || filledText(caseStudy.challenge) || isImage(c, caseStudy.caseStudyImage) || filledText(caseStudy.solution) ||
       (caseStudy.results ?? []).length > 0 || (caseStudy.gallery ?? []).some((id) => isImage(c, id)) || safeHref(caseStudy.externalUrl)
     expectations.push(['story', storyDrawn, 'a part of the story is drawn'])
-    expectations.push(['aside', details.length > 0 || filledText(caseStudy.client) || filledText(caseStudy.sector) || services.length > 0, 'a detail, the client, the sector or a service is drawn'])
+    expectations.push(['aside', details.length > 0 || filledText(caseStudy.client) || hasSector || services.length > 0, 'a detail, the client, the sector or a service is drawn'])
   }
   // The sector page (sector.json, the owner's ruling of 15/12/2026 on sectors): the summary when
   // it has words, the picture when the featured image resolves, and the case studies when any
@@ -1250,6 +1255,18 @@ function checkMarkup(c) {
     rowsOf('detail').forEach((dds, i) => { if (dds.length !== 1 || textOf(dds[0]) !== details[i]?.value) fail(`${at}.html: the aside's detail ${i + 1} draws "${dds.map(textOf).join(' | ')}"; the case gives "${details[i]?.value}" (case-study.json, SC-036)`) })
     for (const role of ['client', 'sector']) {
       for (const dds of rowsOf(role)) {
+        if (role === 'sector' && arr(caseStudy.sectors).length) {
+          if (dds.length !== caseStudy.sectors.length) fail(`${at}: wrong sector count`)
+          dds.forEach((dd, i) => {
+            const sector = caseStudy.sectors[i]
+            const links = descendants(dd).filter((e) => e.name === 'a')
+            if (!sector || textOf(dd) !== sector.title ||
+              (safeHref(sector.href) ? links.length !== 1 || attr(links[0], 'href') !== sector.href : links.length)) {
+              fail(`${at}: incorrect sector name or link at position ${i + 1}`)
+            }
+          })
+          continue
+        }
         if (dds.length !== 1 || textOf(dds[0]) !== caseStudy[role]) fail(`${at}.html: the aside's ${role} draws "${dds.map(textOf).join(' | ')}"; the case gives "${caseStudy[role]}" (case-study.json, SC-036)`)
         const links = dds.flatMap((dd) => descendants(dd).filter((e) => e.name === 'a'))
         if (role === 'client' && links.length) fail(`${at}.html: the aside's client is a link; a client is never a link (SC-035)`)
@@ -1312,7 +1329,7 @@ function checkMarkup(c) {
         const terms = filter ? termsOf(c, item, filter.kind).map((t) => t.id).join(' ') : undefined
         if (attr(li, 'data-terms') !== terms) fail(`${at}.html: card ${k + 1}'s data-terms is ${JSON.stringify(attr(li, 'data-terms'))}; the case gives ${JSON.stringify(terms)} (its ${filter?.kind ?? 'terms'}, only while the filter is drawn)`)
       } else if (source === 'sectors' && effective(c, 'showCount') === true) {
-        const n = caseStudies.filter((cs) => cs.sector === item.id).length
+        const n = caseStudies.filter((cs) => sectorIds(cs).includes(item.id)).length
         const label = n === 1 ? labels.projectCountOne : labels.projectCount
         want = n > 0 && typeof label === 'string' ? label.replace('{n}', String(n)) : n > 0 ? line : null
       } else want = line
