@@ -184,6 +184,29 @@
 }
 
 /*
+ * A grid under a block's heading or intro stands a section step below it.
+ *
+ * The rule above zeroes the grid's margin at (0,1,0) and comes after the block's owl, so the owl's
+ * 1rem never reached a grid: the cards sat flush under the intro, 0px at every width, while the
+ * cards' own rows stood 32 to 40px apart, so the intro read as the first card's caption. The gap
+ * is the section rhythm's smallest step, `--space-section-sm`, 32px at 320 and 56px at 1280, so
+ * the space before the cards is never less than the space between their rows. (0,2,0), so it
+ * outranks the zeroing above wherever either is written. Only a grid that follows something: a
+ * block opening on its grid keeps no leading margin, as the owl intends.
+ */
+.salt-block > :where(:not(.salt-sr-only)) + .salt-grid {
+  margin-block-start: var(--space-section-sm);
+}
+
+/* A visible filter supplies its own gap. Without script, look past the hidden filter and its
+   status to the introductory content, if any. */
+@media (scripting: none) {
+  .salt-block > * + .salt-filter + .salt-sr-only + .salt-grid {
+    margin-block-start: var(--space-section-sm);
+  }
+}
+
+/*
  * ── `:where()`, and it is the whole reason the steps below work ─────────────────
  *
  * A media query adds NO specificity. So `.salt-grid[data-columns='4']` at (0,2,0)
@@ -796,6 +819,31 @@
   .salt-media-text__row[data-media-side] {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /*
+   * Stacked, every row is image first, whichever side the editor chose for the wide layout.
+   *
+   * The right-hand flip below is `order: 1` at every width, so without this a right-hand
+   * row stacked words then picture while its neighbours stacked picture then words: on a
+   * team page, every other person's bio sat above their photograph (Salt for WordPress
+   * ID-4380, fixed here as ID-4435).
+   *
+   * `grid-row: 1` rather than an `order` reset. Grid places an item with a definite row
+   * before any auto-placed item, so the media takes the first row and the body, which sets
+   * no row, goes to the next free one; `order` still says 1 and simply stops mattering.
+   * The flip stays the only `order` in the block, which is the shape the stylesheet gate
+   * can hold without ranking two declarations of one property against each other. Not
+   * unconditional: in two columns a definite row would put the media in the first free
+   * column of that row, the left one, and undo the flip.
+   *
+   * Visual order only, and here it is the DOM's own: the media is the first child in every
+   * row, so stacked, what a screen reader and a keyboard meet is what is painted (WCAG 1.3.2,
+   * 2.4.3). Nothing focusable moves at any width either. The media holds one image and no
+   * link; every link and button is inside the body, whose own order is untouched.
+   */
+  .salt-media-text__row[data-media-side] .salt-media-text__media {
+    grid-row: 1;
+  }
 }
 
 /*
@@ -811,20 +859,13 @@
  * same in a left row and a right one, and WCAG 1.3.2's meaningful sequence is the DOM's
  * rather than the paint's.
  *
- * **Nothing here has been measured in a browser.** The behaviour is what CSS Box Alignment
- * and Flexbox specify for `order` and what Grid takes from them; confirming the paint is
- * WP13's DOM harness, and this comment does not claim to have done it.
+ * **Measured** for ID-4435, in Playwright's chrome-headless-shell over the built `salt.css`
+ * and the `media-text/alternating-inverse` fixture: at 1280 by 900 both left rows drew the
+ * picture left of the words and the right row drew it on the right; at 320 and at 768 every
+ * row was one column, picture above words, with no second scrollbar.
  *
- * ── It is NOT undone at one column, and that is a decision rather than an omission ──
- *
- * Below the breakpoint above, a right-hand row stacks body then media while a left-hand row
- * stacks media then body, so a phone does not get a uniform section. Evening that up means
- * a second `order` declaration for the same property on the same element inside a media
- * query — which is a rank `verify-stylesheet-contracts.ts` refuses to attempt, on that
- * file's standing position that a checker which cannot rank must forbid. Three contracts in
- * it have already been defeated by exactly that shape: a value undone inside a media query,
- * green. The uneven stacking is the cheaper of the two — it is each row's own visual order
- * carried down, and no reader loses anything by it.
+ * It is not undone at one column by a second `order`. The rule in the narrow query above
+ * pins the media to the first row instead, for the reason given there.
  */
 .salt-media-text__row[data-media-side='right'] .salt-media-text__media {
   order: 1;
@@ -1652,8 +1693,20 @@
  * "link", never a colour alone (WCAG 1.4.1), and the ink is the pairing the band's text already
  * clears on every tone and in both themes. Declared, not inherited, so a page with no reset still
  * draws the band's ink and never the browser's link colour.
+ *
+ * Each stands alone in its list, so the inline exception of WCAG 2.5.8 does not cover it, and the
+ * spacing exception held only by the width of the words: a line of text is under 24px tall, and
+ * the list's 0.25rem row gap shrinks with the root, so two links wrapped one above the other at an
+ * 8px root under Tailwind's preflight sit 14px apart, centre to centre (ID-3754). Floored on the
+ * link, both axes, as `.salt-showcase__link` is and for its reasons: `inline-block` so the floor
+ * applies, `max-inline-size: 100%` so a long address still wraps, and `24px` rather than a `rem` so
+ * no root size shrinks it.
  */
 .salt-showcase__contact-link {
+  display: inline-block;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  max-inline-size: 100%;
   color: var(--salt-section-ink, var(--color-ink));
   text-decoration-line: underline;
   text-underline-offset: 0.15em;
@@ -1711,6 +1764,31 @@
   .salt-hero[data-media-side] {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /*
+   * Stacked, every split is headline first, whichever side its picture takes in two columns
+   * (ID-4443, the owner's ruling of 11/12/2026).
+   *
+   * The left-hand flip below is `order: -1` at every width, so without this a stacked left
+   * split drew its picture above its headline while a right split drew its headline first.
+   *
+   * `grid-row: 1` on the words rather than an `order` reset, as `.salt-media-text__row` does
+   * for its picture (ID-4435). Grid places an item with a definite row before any auto-placed
+   * item, so the words take the first row and the media, which sets no row, goes to the next
+   * free one; its `order` still says -1 and simply stops mattering. The flip stays the only
+   * `order` in the block, which is the shape the stylesheet gate can hold without ranking two
+   * declarations of one property against each other. Not unconditional: in two columns a
+   * definite row would put the words in the first free column of that row, the left one, and
+   * push a left-hand picture to the right.
+   *
+   * Visual order only, and here it is the DOM's own: the words are the first child in every
+   * split, so stacked, what a screen reader and a keyboard meet is what is painted (WCAG 1.3.2,
+   * 2.4.3). The full-bleed, stacked and minimal variants carry no `data-media-side` and are
+   * not reached.
+   */
+  .salt-hero[data-media-side] .salt-hero__text {
+    grid-row: 1;
+  }
 }
 
 /*
@@ -1740,14 +1818,9 @@
  * `main` at `--container-2xl`, so the section's own measure never governs there. BD-108
  * records them with that container named, which is the only way they mean anything.
  *
- * It is NOT undone at one column, and that is a decision rather than an omission. Below the
- * breakpoint above, a left hero stacks picture-then-words and a right one words-then-picture
- * — measured in the same build at 320 by 256, one track, with
- * `document.documentElement.scrollWidth` equal to its `clientWidth`, so no second scrollbar
- * (WCAG 1.4.10). Evening the stacking up means a second `order` on the same element inside a
- * media query, which is the shape `verify-stylesheet-contracts.ts` refuses to rank and which
- * has defeated three contracts in it already. The uneven stacking is each hero's own visual
- * order carried down, and no reader loses anything by it.
+ * It is not undone at one column by a second `order`, which is the shape the stylesheet gate
+ * refuses to rank. The rule in the narrow query above pins the words to the first row
+ * instead, so every stacked split is headline first; the reason is given there.
  */
 .salt-hero[data-media-side='left'] .salt-hero__media {
   order: -1;

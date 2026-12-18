@@ -1,0 +1,7 @@
+{
+  "$schema": "../../schema/migration.schema.json",
+  "version": "4.0.0-rc.1",
+  "from": "3.4.0",
+  "renames": [],
+  "retypes": []
+}

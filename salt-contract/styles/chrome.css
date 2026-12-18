@@ -12,10 +12,22 @@
 /*
  * ── The header ──────────────────────────────────────────────────────────────────
  *
+ * Sticky only when the site asks for it. The markup draws `data-sticky` on the header when its
+ * sticky setting is on and leaves it off otherwise (`contract/markup/site-header.json`, SC-006),
+ * so the attribute is the setting and this file reads nothing else. Until ID-4434 every header
+ * was sticky, and a site that had turned the setting off still got one (Salt for WordPress
+ * ID-4361).
+ *
  * Sticky rather than fixed. Fixed takes the header out of flow, so every page underneath
  * needs a top padding that somebody has to keep equal to a height nobody measures; sticky
  * leaves the space it occupies and stops at the top. The reveal-on-scroll machine (WP9
- * unit 3) drives this same element by `[data-site-header]`.
+ * unit 3) drives this same element by `[data-site-header]`, and only a sticky header stays on
+ * screen to be revealed: without `data-sticky` the header scrolls away with the page.
+ *
+ * A header that is not sticky is still `position: relative` with the same `z-index`, because
+ * its submenus are absolutely placed and open over the page below it. Without a stacking
+ * context above the page's own positioned boxes, a card's raised links (`z-index: 1`) would
+ * paint over an open submenu.
  *
  * `z-index` is a bare number rather than a token because this package stacks almost nothing —
  * this against the page, and the drawer's close button against the menu beside it inside the
@@ -24,12 +36,16 @@
  * stacking context on the page by definition.
  */
 .salt-header {
-  position: sticky;
-  inset-block-start: 0;
+  position: relative;
   z-index: 10;
   background: var(--color-surface);
   border-block-end: 1px solid var(--color-border);
   color: var(--color-ink);
+}
+
+.salt-header[data-sticky] {
+  position: sticky;
+  inset-block-start: 0;
 }
 
 .salt-header__inner {
@@ -192,7 +208,8 @@
  *
  * An image logo never gets taller: it is drawn smaller inside a `--logo-height` box. A
  * wordmark that no longer fits on one line wraps, and each wrapped line adds height to a
- * header that is `position: sticky` — so on a short viewport the header takes the screen.
+ * header that, when its sticky setting is on (`[data-sticky]`), stays on screen — so on a short
+ * viewport a sticky header takes the screen.
  * That is why a wrapped wordmark takes a TEXT line-height below rather than `--logo-height`:
  * when the line-height was `--logo-height`, every wrapped line cost a full logo height, and a
  * site with no upload named "Pembrokeshire Coast Holiday Cottages and Glamping" at
@@ -210,7 +227,9 @@
  * more than a third of a 256px viewport (85.3px) at both widths, and this rule does not claim
  * otherwise.** A long enough wordmark on a short enough screen still costs a sticky header a
  * large share of it, and what to give up for that (a smaller wordmark, a clamped one, or the
- * header not being sticky there) is a decision rather than a fix, and it is left open here.
+ * header not being sticky there) is a decision rather than a fix, and it is left open here. A
+ * site can already turn the sticky setting off, which takes the header out of the viewport once
+ * the page scrolls; the stylesheet does not turn it off for a site on a short screen.
  *
  * Where the WIDE row runs out of room, the logo gives way there too, and that is a change
  * from before rather than a free one. The wordmark figures in this paragraph were measured on
@@ -575,7 +594,14 @@ span.salt-nav__sublink {
   inset-block-start: 100%;
   inset-inline-start: 0;
   flex-direction: column;
+  /* As wide as its longest label, so a two-word label holds one line: from 12rem, its floor, to
+     20rem, where a longer one wraps rather than running a right-hand panel off the screen. An
+     absolute box shrinks to fit its containing block, here the parent item, a word and a toggle
+     wide, so without this the panel was 12rem whatever it held and a label over 10.5rem broke
+     inside it. The two in-flow submenus below take their row's width instead. */
+  inline-size: max-content;
   min-inline-size: 12rem;
+  max-inline-size: 20rem;
   padding-block: 0.5rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -745,12 +771,19 @@ button.salt-nav__toggle {
   .salt-header__inner > .salt-nav .salt-nav__submenu {
     position: static;
     flex-basis: 100%;
+    inline-size: auto;
+    max-inline-size: none;
   }
 }
 
-/* A wrapped menu can be taller than the space reserved for a fragment target. */
+/*
+ * A wrapped menu can be taller than the space reserved for a fragment target, so a sticky header
+ * stops being sticky here. The selector repeats the one that made it sticky, so it weighs the
+ * same and wins by coming later; a bare `.salt-header` would lose. A header without
+ * `data-sticky` is already `relative`.
+ */
 @media (max-width: 48rem) and (scripting: none) {
-  .salt-header {
+  .salt-header[data-sticky] {
     position: relative;
   }
 }
@@ -976,7 +1009,9 @@ button.salt-nav__toggle {
 .salt-drawer .salt-nav__submenu {
   position: static;
   flex-basis: 100%;
+  inline-size: auto;
   min-inline-size: 0;
+  max-inline-size: none;
   padding-block: 0;
   padding-inline-start: 1rem;
   background: none;
@@ -1098,6 +1133,21 @@ button.salt-nav__toggle {
 }
 
 @media (min-width: 48.01rem) {
+  /* Place ordinary panels against the header so the widest can still fit at the end of the
+     row. Follow the parent where anchor positioning is available; otherwise use the end edge. */
+  .salt-header__inner > .salt-nav .salt-nav__item:not([data-mega]) {
+    position: static;
+    anchor-scope: --salt-parent;
+    anchor-name: --salt-parent;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item:not([data-mega]) > .salt-nav__submenu {
+    box-sizing: border-box;
+    inset-inline-start: auto;
+    inset-inline-end: var(--space-gutter);
+    inset-inline-start: min(anchor(--salt-parent start), 100% - var(--space-gutter) - 20rem);
+  }
+
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-enhanced] {
     position: static;
   }
@@ -1113,6 +1163,7 @@ button.salt-nav__toggle {
 
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega]:not([data-enhanced]) > .salt-nav__submenu {
     box-sizing: border-box;
+    inline-size: auto;
     inset-inline-start: auto;
     inset-inline-end: max(var(--space-gutter), (100% - var(--container-7xl)) / 2);
     max-inline-size: min(36rem, 100% - 2 * var(--space-gutter));
@@ -1126,6 +1177,7 @@ button.salt-nav__toggle {
     inset-inline-start: 50%;
     translate: -50% 0;
     inline-size: min(var(--container-7xl), calc(100% - 2 * var(--space-gutter)));
+    max-inline-size: none;
     gap: 1.5rem;
     padding: 1.75rem;
   }
@@ -1497,7 +1549,7 @@ span.salt-footer__link {
 
 /*
  * The skip link: visually hidden until it takes focus, then drawn at the top of the viewport above
- * the sticky header, so the first Tab on a page shows it and Enter moves focus to main. Hidden by
+ * the header, sticky or not, so the first Tab on a page shows it and Enter moves focus to main. Hidden by
  * clipping, never by `display` or `visibility`, so it stays in the tab order and the accessibility
  * tree. Shown on `:focus`, so it appears for any focus, and ringed on `:focus-visible` with every
  * other control (`primitives.css`). Above the header's 10, the one other number this package

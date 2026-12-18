@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "organisation-types.schema.json",
+  "title": "The Organisation type choices",
+  "description": "contract/organisation-types.json: each type a site may tell search engines it is. A choice is either a schema.org type (Organization, LocalBusiness or a schema.org subtype of LocalBusiness) or a named Salt addition (addition: true) for a business schema.org has no type for, whose type is its nearest schema.org type and which may carry an additionalType, a stable URL for the precise concept. Each has a stable value, a type, a label and the parent to group it under; the file names the schema.org release it was generated from.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "version",
+    "source",
+    "rule",
+    "emits",
+    "default",
+    "types"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "vocabulary",
+        "release",
+        "url",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vocabulary": {
+          "const": "schema.org"
+        },
+        "release": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "emits": {
+      "type": "string",
+      "minLength": 1
+    },
+    "default": {
+      "const": "organization"
+    },
+    "types": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "value",
+          "type",
+          "label",
+          "parent"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "addition": {
+            "const": true,
+            "description": "A Salt addition: schema.org has no type for this business, so type is its nearest schema.org type."
+          },
+          "additionalType": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$",
+            "description": "A stable URL for the precise concept (a Wikidata entity), emitted as the brand node's additionalType. Only a Salt addition carries one."
+          }
+        },
+        "dependentRequired": {
+          "additionalType": [
+            "addition"
+          ]
+        }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nextjs": {
+          "$ref": "#/$defs/note"
+        },
+        "wordpress": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "note": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "owes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

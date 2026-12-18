@@ -1,0 +1,831 @@
+{
+  "$schema": "../schema/organisation-types.schema.json",
+  "version": "4.0.0-rc.1",
+  "$comment": "The Organisation type a site tells search engines it is (the site setting Salt for WordPress keeps under Site Settings, Company, Schema, and Salt for Next.js in its company global's orgType). Both platforms offered only organization and local_business. The owner ruled on 11/12/2026 (ID-4436) that the list is the contract's, built on both platforms, and that it holds every schema.org subtype of LocalBusiness, ProfessionalService among them, so a design practice can say it is one (Salt for WordPress ID-4371). For 4.0.0 he added an architectural practice and a renewable energy installer, which schema.org has no type for (Salt additions, below). Generated from the schema.org vocabulary by scripts/salt_organisation_types.mjs, which also checks it; the labels are the contract's own.",
+  "source": {
+    "vocabulary": "schema.org",
+    "release": "30.1",
+    "url": "https://raw.githubusercontent.com/schemaorg/schemaorg/v30.1/data/releases/30.1/schemaorg-current-https.jsonld",
+    "sha256": "0a4b8c4c910fc831ec8695196510973390906a5ee34dc6b862dfec4d21a12f74"
+  },
+  "rule": "A choice is one of two kinds. Most are schema.org types: Organization, LocalBusiness, and every class the cited schema.org release makes a subclass of LocalBusiness at any depth, from core or a hosted extension (health-lifesci gives MedicalBusiness, MedicalClinic and Optician). A pending type is left out until schema.org adopts it, because it may change or go and removing a choice is MAJOR; a type in the attic or superseded is left out because schema.org has withdrawn it. Release 30.1 has no pending, attic or superseded type below LocalBusiness, so all 130 are offered. ProfessionalService is offered: schema.org's description calls it deprecated in favour of more specific types, but it is in core, not superseded, and the owner asked for it by name. A value is the type name in snake case and never changes once offered. A type's parent is the deepest of its schema.org superclasses among the choices, the type name breaking a tie, so a platform can group the choices by it; a type schema.org also files elsewhere (Hospital is a CivicStructure too) is grouped once. The rest are Salt additions (addition: true): a business schema.org has no type for, named by Salt, whose type is the nearest schema.org type offered here and which sits under that type's choice, with an optional additionalType, a stable URL for the precise concept (a Wikidata entity), given only when one means exactly that business. A near miss is left out, not given. An addition's value is never a schema.org type's, and like any value never changes once offered. architectural_practice is a ProfessionalService with the additionalType Q4387609 (architectural firm). renewable_energy_installer (solar panels, heat pumps and the like) is a HomeAndConstructionBusiness without one: on 11/12/2026 Wikidata had no class for an installer of solar or other renewable energy systems (it files such firms only as a business or company), and RESCO (Q7276382) is a company that supplies renewable energy as a service, not one that installs it. The file's order is a tree walk, alphabetical at each level, with a type's additions after the schema.org types grouped under it, ordered by value; it carries no meaning a platform must keep.",
+  "emits": "The site's brand node (#organization) takes the chosen choice's type as its @type: Organization, LocalBusiness, the subtype, or for a Salt addition its nearest schema.org type; and, when the choice has an additionalType, that URL as the node's additionalType. SEO01 still holds: when any office node is queued (a Location's LocalBusiness or flagged subtype node), the brand stays Organization, with no additionalType, whatever is chosen, because two local-business claims about one entity are worse than the less specific one, and the platform logs that the choice was set aside.",
+  "default": "organization",
+  "types": [
+    {
+      "value": "organization",
+      "type": "Organization",
+      "label": "Organisation",
+      "parent": null
+    },
+    {
+      "value": "local_business",
+      "type": "LocalBusiness",
+      "label": "Local business",
+      "parent": "organization"
+    },
+    {
+      "value": "animal_shelter",
+      "type": "AnimalShelter",
+      "label": "Animal shelter",
+      "parent": "local_business"
+    },
+    {
+      "value": "archive_organization",
+      "type": "ArchiveOrganization",
+      "label": "Archive",
+      "parent": "local_business"
+    },
+    {
+      "value": "automotive_business",
+      "type": "AutomotiveBusiness",
+      "label": "Motor trade",
+      "parent": "local_business"
+    },
+    {
+      "value": "auto_body_shop",
+      "type": "AutoBodyShop",
+      "label": "Car body shop",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "auto_dealer",
+      "type": "AutoDealer",
+      "label": "Car dealer",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "auto_parts_store",
+      "type": "AutoPartsStore",
+      "label": "Car parts shop",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "auto_rental",
+      "type": "AutoRental",
+      "label": "Car hire",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "auto_repair",
+      "type": "AutoRepair",
+      "label": "Car repair garage",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "auto_wash",
+      "type": "AutoWash",
+      "label": "Car wash",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "gas_station",
+      "type": "GasStation",
+      "label": "Petrol station",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "motorcycle_dealer",
+      "type": "MotorcycleDealer",
+      "label": "Motorcycle dealer",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "motorcycle_repair",
+      "type": "MotorcycleRepair",
+      "label": "Motorcycle repair",
+      "parent": "automotive_business"
+    },
+    {
+      "value": "child_care",
+      "type": "ChildCare",
+      "label": "Childcare",
+      "parent": "local_business"
+    },
+    {
+      "value": "dry_cleaning_or_laundry",
+      "type": "DryCleaningOrLaundry",
+      "label": "Dry cleaner or launderette",
+      "parent": "local_business"
+    },
+    {
+      "value": "emergency_service",
+      "type": "EmergencyService",
+      "label": "Emergency service",
+      "parent": "local_business"
+    },
+    {
+      "value": "fire_station",
+      "type": "FireStation",
+      "label": "Fire station",
+      "parent": "emergency_service"
+    },
+    {
+      "value": "hospital",
+      "type": "Hospital",
+      "label": "Hospital",
+      "parent": "emergency_service"
+    },
+    {
+      "value": "police_station",
+      "type": "PoliceStation",
+      "label": "Police station",
+      "parent": "emergency_service"
+    },
+    {
+      "value": "employment_agency",
+      "type": "EmploymentAgency",
+      "label": "Employment agency",
+      "parent": "local_business"
+    },
+    {
+      "value": "entertainment_business",
+      "type": "EntertainmentBusiness",
+      "label": "Entertainment venue",
+      "parent": "local_business"
+    },
+    {
+      "value": "adult_entertainment",
+      "type": "AdultEntertainment",
+      "label": "Adult entertainment",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "amusement_park",
+      "type": "AmusementPark",
+      "label": "Amusement park",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "art_gallery",
+      "type": "ArtGallery",
+      "label": "Art gallery",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "casino",
+      "type": "Casino",
+      "label": "Casino",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "comedy_club",
+      "type": "ComedyClub",
+      "label": "Comedy club",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "movie_theater",
+      "type": "MovieTheater",
+      "label": "Cinema",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "night_club",
+      "type": "NightClub",
+      "label": "Nightclub",
+      "parent": "entertainment_business"
+    },
+    {
+      "value": "financial_service",
+      "type": "FinancialService",
+      "label": "Financial services",
+      "parent": "local_business"
+    },
+    {
+      "value": "accounting_service",
+      "type": "AccountingService",
+      "label": "Accountant",
+      "parent": "financial_service"
+    },
+    {
+      "value": "automated_teller",
+      "type": "AutomatedTeller",
+      "label": "Cash machine",
+      "parent": "financial_service"
+    },
+    {
+      "value": "bank_or_credit_union",
+      "type": "BankOrCreditUnion",
+      "label": "Bank or credit union",
+      "parent": "financial_service"
+    },
+    {
+      "value": "insurance_agency",
+      "type": "InsuranceAgency",
+      "label": "Insurance broker",
+      "parent": "financial_service"
+    },
+    {
+      "value": "food_establishment",
+      "type": "FoodEstablishment",
+      "label": "Food and drink",
+      "parent": "local_business"
+    },
+    {
+      "value": "bakery",
+      "type": "Bakery",
+      "label": "Bakery",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "bar_or_pub",
+      "type": "BarOrPub",
+      "label": "Bar or pub",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "brewery",
+      "type": "Brewery",
+      "label": "Brewery",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "cafe_or_coffee_shop",
+      "type": "CafeOrCoffeeShop",
+      "label": "Café or coffee shop",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "distillery",
+      "type": "Distillery",
+      "label": "Distillery",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "fast_food_restaurant",
+      "type": "FastFoodRestaurant",
+      "label": "Fast food restaurant",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "ice_cream_shop",
+      "type": "IceCreamShop",
+      "label": "Ice cream parlour",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "restaurant",
+      "type": "Restaurant",
+      "label": "Restaurant",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "winery",
+      "type": "Winery",
+      "label": "Winery",
+      "parent": "food_establishment"
+    },
+    {
+      "value": "government_office",
+      "type": "GovernmentOffice",
+      "label": "Government office",
+      "parent": "local_business"
+    },
+    {
+      "value": "post_office",
+      "type": "PostOffice",
+      "label": "Post office",
+      "parent": "government_office"
+    },
+    {
+      "value": "health_and_beauty_business",
+      "type": "HealthAndBeautyBusiness",
+      "label": "Health and beauty",
+      "parent": "local_business"
+    },
+    {
+      "value": "beauty_salon",
+      "type": "BeautySalon",
+      "label": "Beauty salon",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "day_spa",
+      "type": "DaySpa",
+      "label": "Day spa",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "hair_salon",
+      "type": "HairSalon",
+      "label": "Hairdresser",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "health_club",
+      "type": "HealthClub",
+      "label": "Health club",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "nail_salon",
+      "type": "NailSalon",
+      "label": "Nail salon",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "tattoo_parlor",
+      "type": "TattooParlor",
+      "label": "Tattoo parlour",
+      "parent": "health_and_beauty_business"
+    },
+    {
+      "value": "home_and_construction_business",
+      "type": "HomeAndConstructionBusiness",
+      "label": "Home and building trade",
+      "parent": "local_business"
+    },
+    {
+      "value": "electrician",
+      "type": "Electrician",
+      "label": "Electrician",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "general_contractor",
+      "type": "GeneralContractor",
+      "label": "Builder",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "hvac_business",
+      "type": "HVACBusiness",
+      "label": "Heating and air conditioning",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "house_painter",
+      "type": "HousePainter",
+      "label": "Painter and decorator",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "locksmith",
+      "type": "Locksmith",
+      "label": "Locksmith",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "moving_company",
+      "type": "MovingCompany",
+      "label": "Removals firm",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "plumber",
+      "type": "Plumber",
+      "label": "Plumber",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "roofing_contractor",
+      "type": "RoofingContractor",
+      "label": "Roofer",
+      "parent": "home_and_construction_business"
+    },
+    {
+      "value": "renewable_energy_installer",
+      "type": "HomeAndConstructionBusiness",
+      "label": "Renewable energy installer",
+      "parent": "home_and_construction_business",
+      "addition": true
+    },
+    {
+      "value": "internet_cafe",
+      "type": "InternetCafe",
+      "label": "Internet café",
+      "parent": "local_business"
+    },
+    {
+      "value": "legal_service",
+      "type": "LegalService",
+      "label": "Legal services",
+      "parent": "local_business"
+    },
+    {
+      "value": "attorney",
+      "type": "Attorney",
+      "label": "Solicitor",
+      "parent": "legal_service"
+    },
+    {
+      "value": "notary",
+      "type": "Notary",
+      "label": "Notary",
+      "parent": "legal_service"
+    },
+    {
+      "value": "library",
+      "type": "Library",
+      "label": "Library",
+      "parent": "local_business"
+    },
+    {
+      "value": "lodging_business",
+      "type": "LodgingBusiness",
+      "label": "Accommodation",
+      "parent": "local_business"
+    },
+    {
+      "value": "bed_and_breakfast",
+      "type": "BedAndBreakfast",
+      "label": "Bed and breakfast",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "campground",
+      "type": "Campground",
+      "label": "Campsite",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "hostel",
+      "type": "Hostel",
+      "label": "Hostel",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "hotel",
+      "type": "Hotel",
+      "label": "Hotel",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "motel",
+      "type": "Motel",
+      "label": "Motel",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "resort",
+      "type": "Resort",
+      "label": "Resort",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "ski_resort",
+      "type": "SkiResort",
+      "label": "Ski resort",
+      "parent": "resort"
+    },
+    {
+      "value": "vacation_rental",
+      "type": "VacationRental",
+      "label": "Holiday let",
+      "parent": "lodging_business"
+    },
+    {
+      "value": "medical_business",
+      "type": "MedicalBusiness",
+      "label": "Medical practice",
+      "parent": "local_business"
+    },
+    {
+      "value": "dentist",
+      "type": "Dentist",
+      "label": "Dentist",
+      "parent": "medical_business"
+    },
+    {
+      "value": "medical_clinic",
+      "type": "MedicalClinic",
+      "label": "Clinic",
+      "parent": "medical_business"
+    },
+    {
+      "value": "covid_testing_facility",
+      "type": "CovidTestingFacility",
+      "label": "COVID-19 testing centre",
+      "parent": "medical_clinic"
+    },
+    {
+      "value": "optician",
+      "type": "Optician",
+      "label": "Optician",
+      "parent": "medical_business"
+    },
+    {
+      "value": "pharmacy",
+      "type": "Pharmacy",
+      "label": "Pharmacy",
+      "parent": "medical_business"
+    },
+    {
+      "value": "physician",
+      "type": "Physician",
+      "label": "Doctor",
+      "parent": "medical_business"
+    },
+    {
+      "value": "individual_physician",
+      "type": "IndividualPhysician",
+      "label": "Individual doctor",
+      "parent": "physician"
+    },
+    {
+      "value": "physicians_office",
+      "type": "PhysiciansOffice",
+      "label": "Doctors' surgery",
+      "parent": "physician"
+    },
+    {
+      "value": "professional_service",
+      "type": "ProfessionalService",
+      "label": "Professional services",
+      "parent": "local_business"
+    },
+    {
+      "value": "architectural_practice",
+      "type": "ProfessionalService",
+      "label": "Architectural practice",
+      "parent": "professional_service",
+      "addition": true,
+      "additionalType": "http://www.wikidata.org/entity/Q4387609"
+    },
+    {
+      "value": "radio_station",
+      "type": "RadioStation",
+      "label": "Radio station",
+      "parent": "local_business"
+    },
+    {
+      "value": "real_estate_agent",
+      "type": "RealEstateAgent",
+      "label": "Estate agent",
+      "parent": "local_business"
+    },
+    {
+      "value": "recycling_center",
+      "type": "RecyclingCenter",
+      "label": "Recycling centre",
+      "parent": "local_business"
+    },
+    {
+      "value": "self_storage",
+      "type": "SelfStorage",
+      "label": "Self storage",
+      "parent": "local_business"
+    },
+    {
+      "value": "shopping_center",
+      "type": "ShoppingCenter",
+      "label": "Shopping centre",
+      "parent": "local_business"
+    },
+    {
+      "value": "sports_activity_location",
+      "type": "SportsActivityLocation",
+      "label": "Sports venue",
+      "parent": "local_business"
+    },
+    {
+      "value": "bowling_alley",
+      "type": "BowlingAlley",
+      "label": "Bowling alley",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "exercise_gym",
+      "type": "ExerciseGym",
+      "label": "Gym",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "golf_course",
+      "type": "GolfCourse",
+      "label": "Golf course",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "public_swimming_pool",
+      "type": "PublicSwimmingPool",
+      "label": "Public swimming pool",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "sports_club",
+      "type": "SportsClub",
+      "label": "Sports club",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "stadium_or_arena",
+      "type": "StadiumOrArena",
+      "label": "Stadium or arena",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "tennis_complex",
+      "type": "TennisComplex",
+      "label": "Tennis centre",
+      "parent": "sports_activity_location"
+    },
+    {
+      "value": "store",
+      "type": "Store",
+      "label": "Shop",
+      "parent": "local_business"
+    },
+    {
+      "value": "bike_store",
+      "type": "BikeStore",
+      "label": "Bike shop",
+      "parent": "store"
+    },
+    {
+      "value": "book_store",
+      "type": "BookStore",
+      "label": "Bookshop",
+      "parent": "store"
+    },
+    {
+      "value": "clothing_store",
+      "type": "ClothingStore",
+      "label": "Clothes shop",
+      "parent": "store"
+    },
+    {
+      "value": "computer_store",
+      "type": "ComputerStore",
+      "label": "Computer shop",
+      "parent": "store"
+    },
+    {
+      "value": "convenience_store",
+      "type": "ConvenienceStore",
+      "label": "Convenience store",
+      "parent": "store"
+    },
+    {
+      "value": "department_store",
+      "type": "DepartmentStore",
+      "label": "Department store",
+      "parent": "store"
+    },
+    {
+      "value": "electronics_store",
+      "type": "ElectronicsStore",
+      "label": "Electronics shop",
+      "parent": "store"
+    },
+    {
+      "value": "florist",
+      "type": "Florist",
+      "label": "Florist",
+      "parent": "store"
+    },
+    {
+      "value": "furniture_store",
+      "type": "FurnitureStore",
+      "label": "Furniture shop",
+      "parent": "store"
+    },
+    {
+      "value": "garden_store",
+      "type": "GardenStore",
+      "label": "Garden centre",
+      "parent": "store"
+    },
+    {
+      "value": "grocery_store",
+      "type": "GroceryStore",
+      "label": "Grocer",
+      "parent": "store"
+    },
+    {
+      "value": "hardware_store",
+      "type": "HardwareStore",
+      "label": "Hardware shop",
+      "parent": "store"
+    },
+    {
+      "value": "hobby_shop",
+      "type": "HobbyShop",
+      "label": "Hobby shop",
+      "parent": "store"
+    },
+    {
+      "value": "home_goods_store",
+      "type": "HomeGoodsStore",
+      "label": "Homeware shop",
+      "parent": "store"
+    },
+    {
+      "value": "jewelry_store",
+      "type": "JewelryStore",
+      "label": "Jeweller",
+      "parent": "store"
+    },
+    {
+      "value": "liquor_store",
+      "type": "LiquorStore",
+      "label": "Off-licence",
+      "parent": "store"
+    },
+    {
+      "value": "mens_clothing_store",
+      "type": "MensClothingStore",
+      "label": "Menswear shop",
+      "parent": "store"
+    },
+    {
+      "value": "mobile_phone_store",
+      "type": "MobilePhoneStore",
+      "label": "Mobile phone shop",
+      "parent": "store"
+    },
+    {
+      "value": "movie_rental_store",
+      "type": "MovieRentalStore",
+      "label": "Film rental shop",
+      "parent": "store"
+    },
+    {
+      "value": "music_store",
+      "type": "MusicStore",
+      "label": "Music shop",
+      "parent": "store"
+    },
+    {
+      "value": "office_equipment_store",
+      "type": "OfficeEquipmentStore",
+      "label": "Office supplies shop",
+      "parent": "store"
+    },
+    {
+      "value": "outlet_store",
+      "type": "OutletStore",
+      "label": "Outlet shop",
+      "parent": "store"
+    },
+    {
+      "value": "pawn_shop",
+      "type": "PawnShop",
+      "label": "Pawnbroker",
+      "parent": "store"
+    },
+    {
+      "value": "pet_store",
+      "type": "PetStore",
+      "label": "Pet shop",
+      "parent": "store"
+    },
+    {
+      "value": "shoe_store",
+      "type": "ShoeStore",
+      "label": "Shoe shop",
+      "parent": "store"
+    },
+    {
+      "value": "sporting_goods_store",
+      "type": "SportingGoodsStore",
+      "label": "Sports shop",
+      "parent": "store"
+    },
+    {
+      "value": "tire_shop",
+      "type": "TireShop",
+      "label": "Tyre shop",
+      "parent": "store"
+    },
+    {
+      "value": "toy_store",
+      "type": "ToyStore",
+      "label": "Toy shop",
+      "parent": "store"
+    },
+    {
+      "value": "wholesale_store",
+      "type": "WholesaleStore",
+      "label": "Wholesaler",
+      "parent": "store"
+    },
+    {
+      "value": "television_station",
+      "type": "TelevisionStation",
+      "label": "Television station",
+      "parent": "local_business"
+    },
+    {
+      "value": "tourist_information_center",
+      "type": "TouristInformationCenter",
+      "label": "Tourist information centre",
+      "parent": "local_business"
+    },
+    {
+      "value": "travel_agency",
+      "type": "TravelAgency",
+      "label": "Travel agent",
+      "parent": "local_business"
+    }
+  ],
+  "platforms": {
+    "nextjs": {
+      "owes": "every choice here, with its label, in the company global's orgType select (packages/core src/globals/company.ts, ORG_TYPES), grouped by parent and defaulting to organization. The select is an enum in Postgres holding two values today, so widening it needs a Payload database migration that each site runs; it adds choices and changes no stored content. Its brand node owes the chosen choice's type as @type, and its additionalType when it has one, keeping Organization when office nodes are queued (SEO01); Salt for Next.js outputs no schema.org data yet (EP-66, which tracks the requirement on ID-3378; WP11 in its code), so until that is built it draws neither."
+    },
+    "wordpress": {
+      "owes": "every choice here, with its label, in field_salt_options_company_org_type (inc/fields/options-company.php), grouped by parent and defaulting to organization. salt_schema_context() (inc/schema/graph.php) passes any offered value through, Salt additions included, in place of reducing it to organization or local_business, with the choice's type and additionalType, since an addition's value is not its type. salt_schema_graph() emits that type as the brand node's @type, and its additionalType when it has one, keeping Organization when office nodes are queued (SEO01), as it does for local_business today."
+    }
+  }
+}

@@ -19,6 +19,7 @@
     "verify": "npm run test:scripts && npm run verify:actions-pinned && npm run foundations && npm run verify:foundations-pack && npm run verify:type-tokens-bundle && npm run salt-contract && npm run salt-stylesheets && npm run salt-extensions && npm run salt-fixtures && npm run salt-conformance && npm run salt-parity && npm run salt-lag",
     "test:scripts": "node --test scripts/*.test.mjs",
     "salt-contract": "node scripts/check_salt_contract.mjs",
+    "salt-organisation-types": "node scripts/salt_organisation_types.mjs",
     "salt-stylesheets": "node scripts/check_salt_stylesheets.mjs",
     "salt-extensions": "node scripts/check_salt_extensions.mjs",
     "salt-fixtures": "node scripts/check_salt_fixtures.mjs",
