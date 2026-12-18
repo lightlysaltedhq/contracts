@@ -2575,7 +2575,7 @@ describe('the parse is whole, across every stylesheet in styles/', () => {
   itEach([
     ['a stylesheet the contracts are written against is missing', [removeFile('sections.css')], 'styles/sections.css is missing'],
     /* An unclosed string ends at its line, as in a browser, so the rules after it are still read. */
-    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 163 rules from blocks.css but the source contains 165 declaration blocks'],
+    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 164 rules from blocks.css but the source contains 166 declaration blocks'],
     ['a rule nested inside another, which the parse cannot read', [['blocks.css', appending('.salt-note {\n  .salt-x {\n    margin: 0;\n  }\n}')]], 'The parse is dropping rules'],
     ['a declaration written straight into a media block', [['blocks.css', appending('@media (min-width: 48rem) {\n  margin: 0;\n}')]], "directly in an at-rule's block"],
     ['a new stylesheet that drops a focus outline, which a contract sweeping every file reads', [addFile('extra.css', '.salt-button {\n  outline: none;\n}\n')], 'extra.css .salt-button outline: declared outside the focus rules'],
@@ -3139,8 +3139,8 @@ describe('a carousel holds its controls row until script mounts it', () => {
  * rule out, as 3.1.0 shipped, where the cards sat flush at every width.
  */
 describe('a grid stands a section step under its heading or intro', () => {
-  const STEP = '.salt-block > * + .salt-grid {\n  margin-block-start: var(--space-section-sm);\n}'
-  const ABSENT = 'no unconditional `.salt-block > * + .salt-grid` rule'
+  const STEP = '.salt-block > :where(:not(.salt-sr-only)) + .salt-grid {\n  margin-block-start: var(--space-section-sm);\n}'
+  const ABSENT = 'no unconditional `.salt-block > :where(:not(.salt-sr-only)) + .salt-grid` rule'
 
   it('fails the 3.1.0 stylesheet, where the cards sat flush', () => {
     const { code, output } = gate('blocks.css', replacing(STEP, ''))
@@ -3149,10 +3149,11 @@ describe('a grid stands a section step under its heading or intro', () => {
   })
 
   itEach([
+    ['the hidden filter status counts as an introduction', replacing(STEP, STEP.replace(':where(:not(.salt-sr-only))', '*')), ABSENT],
     ['the step is written on every grid, the one opening a block too', replacing(STEP, '.salt-block > .salt-grid {\n  margin-block-start: var(--space-section-sm);\n}'), ABSENT],
-    ['the step is a fixed length', replacing(STEP, '.salt-block > * + .salt-grid {\n  margin-block-start: 2rem;\n}'), '`.salt-block > * + .salt-grid` sets `margin-block-start: 2rem`, not `var(--space-section-sm)`'],
+    ['the step is a fixed length', replacing(STEP, '.salt-block > :where(:not(.salt-sr-only)) + .salt-grid {\n  margin-block-start: 2rem;\n}'), '`.salt-block > :where(:not(.salt-sr-only)) + .salt-grid` sets `margin-block-start: 2rem`, not `var(--space-section-sm)`'],
     ['the step holds on a wide screen only', replacing(STEP, `@media (min-width: 48rem) {\n  ${STEP.replace(/\n/g, '\n  ')}\n}`), ABSENT],
-    ['a later rule of the same weight zeroes it', appending('.salt-block > .salt-grid {\n  margin: 0;\n}'), '`.salt-block > .salt-grid` in blocks.css sets the grid’s block-start margin to `0` and wins over `.salt-block > * + .salt-grid`'],
+    ['a later rule of the same weight zeroes it', appending('.salt-block > .salt-grid {\n  margin: 0;\n}'), '`.salt-block > .salt-grid` in blocks.css sets the grid’s block-start margin to `0` and wins over `.salt-block > :where(:not(.salt-sr-only)) + .salt-grid`'],
   ])('fails when %s', (_case, mutate, message) => {
     const { code, output } = gate('blocks.css', mutate)
     expect(output).toContain(message)
@@ -3166,7 +3167,7 @@ describe('a grid stands a section step under its heading or intro', () => {
   })
 
   itEach([
-    ['the step through the `margin` shorthand', replacing(STEP, '.salt-block > * + .salt-grid {\n  margin: var(--space-section-sm) 0 0;\n}')],
+    ['the step through the `margin` shorthand', replacing(STEP, '.salt-block > :where(:not(.salt-sr-only)) + .salt-grid {\n  margin: var(--space-section-sm) 0 0;\n}')],
     ['a rule of the same weight zeroing an opening grid before the step', replacing(STEP, `.salt-block > .salt-grid {\n  margin: 0;\n}\n\n${STEP}`)],
   ])('passes %s', (_case, mutate) => {
     const { code, output } = gate('blocks.css', mutate)

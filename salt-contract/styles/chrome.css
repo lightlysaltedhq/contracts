@@ -1133,6 +1133,21 @@ button.salt-nav__toggle {
 }
 
 @media (min-width: 48.01rem) {
+  /* Place ordinary panels against the header so the widest can still fit at the end of the
+     row. Follow the parent where anchor positioning is available; otherwise use the end edge. */
+  .salt-header__inner > .salt-nav .salt-nav__item:not([data-mega]) {
+    position: static;
+    anchor-scope: --salt-parent;
+    anchor-name: --salt-parent;
+  }
+
+  .salt-header__inner > .salt-nav .salt-nav__item:not([data-mega]) > .salt-nav__submenu {
+    box-sizing: border-box;
+    inset-inline-start: auto;
+    inset-inline-end: var(--space-gutter);
+    inset-inline-start: min(anchor(--salt-parent start), 100% - var(--space-gutter) - 20rem);
+  }
+
   .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-enhanced] {
     position: static;
   }

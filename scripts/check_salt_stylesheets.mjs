@@ -6923,7 +6923,7 @@ const CONTRACTS = [
       'grid keeps no leading margin. No fixture can see it: the markup is right. A known limit: a ' +
       'rule whose subject is `*` or a tag rather than the class is not read.',
     check: (rules, all) => {
-      const STEP = normalise('.salt-block > * + .salt-grid')
+      const STEP = normalise('.salt-block > :where(:not(.salt-sr-only)) + .salt-grid')
       const WANT = 'var(--space-section-sm)'
       /* The block-start margin a rule writes, through whichever spelling it writes last: the
          first value of `margin` and `margin-block` is the block start. */
@@ -7046,7 +7046,8 @@ const CONTRACTS = [
         const reaches = (other) => {
           // Both links are anchors. Hiding a filtered list item does not restyle its links.
           const target = chainOf(stripNegations(other)).compounds.at(-1) ?? ''
-          return !/^li\b/i.test(target) && reachesChild(other, key, null)
+          const type = compoundType(target)
+          return (type === null || type === 'a') && reachesChild(other, key, null)
         }
         for (const other of overriders(all, reaches, new Set(owners), rank, NAMES)) {
           const problem = fault(other.property, other.value)

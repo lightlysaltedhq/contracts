@@ -194,8 +194,16 @@
  * outranks the zeroing above wherever either is written. Only a grid that follows something: a
  * block opening on its grid keeps no leading margin, as the owl intends.
  */
-.salt-block > * + .salt-grid {
+.salt-block > :where(:not(.salt-sr-only)) + .salt-grid {
   margin-block-start: var(--space-section-sm);
+}
+
+/* A visible filter supplies its own gap. Without script, look past the hidden filter and its
+   status to the introductory content, if any. */
+@media (scripting: none) {
+  .salt-block > * + .salt-filter + .salt-sr-only + .salt-grid {
+    margin-block-start: var(--space-section-sm);
+  }
 }
 
 /*

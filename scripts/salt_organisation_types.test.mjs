@@ -35,13 +35,19 @@ const GOOD = [
   { ...choice('zine_shop', 'Store', 'Zine shop', 'store'), addition: true, additionalType: 'http://www.wikidata.org/entity/Q1' },
 ]
 
-function run(types, { sha = SHA, write = false } = {}) {
+function run(types, { sha = SHA, write = false, release } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'salt-org-types-'))
   try {
     writeFileSync(path.join(dir, 'vocabulary.jsonld'), VOCABULARY)
     const contract = path.join(dir, 'organisation-types.json')
     writeFileSync(contract, JSON.stringify({ source: { vocabulary: 'schema.org', release: '1.0', url: 'https://example.org', sha256: sha }, types }))
     const argv = [script, path.join(dir, 'vocabulary.jsonld'), '--contract', contract, ...(write ? ['--write'] : [])]
+    if (release) {
+      const mock = path.join(dir, 'fetch.mjs')
+      writeFileSync(mock, `globalThis.fetch = async url => { console.log(url); return new Response(${JSON.stringify(VOCABULARY)}) }`)
+      argv.splice(1, 1, '--release', release)
+      argv.unshift('--import', mock)
+    }
     let code = 0, out
     try { out = execFileSync(process.execPath, argv, { encoding: 'utf8' }) } catch (e) { code = e.status; out = `${e.stdout}${e.stderr}` }
     return { code, out, written: JSON.parse(readFileSync(contract, 'utf8')).types }
@@ -49,6 +55,12 @@ function run(types, { sha = SHA, write = false } = {}) {
     rmSync(dir, { recursive: true, force: true })
   }
 }
+
+test('writing a new release downloads that release rather than the previous vocabulary', () => {
+  const r = run(GOOD, { write: true, release: '2.0' })
+  assert.equal(r.code, 0, r.out)
+  assert.ok(r.out.includes('https://raw.githubusercontent.com/schemaorg/schemaorg/v2.0/data/releases/2.0/schemaorg-current-https.jsonld'))
+})
 
 test('the choices the vocabulary gives pass, leaving out pending and superseded types', () => {
   const r = run(GOOD)

@@ -35,7 +35,8 @@ const vocabularyPath = args.find((a) => !a.startsWith('--'))
 const releaseUrl = (r) => `https://raw.githubusercontent.com/schemaorg/schemaorg/v${r}/data/releases/${r}/schemaorg-current-https.jsonld`
 
 const contract = JSON.parse(readFileSync(contractPath, 'utf8'))
-const bytes = vocabularyPath ? readFileSync(vocabularyPath) : Buffer.from(await (await fetch(contract.source.url)).arrayBuffer())
+const url = write && release ? releaseUrl(release) : contract.source.url
+const bytes = vocabularyPath ? readFileSync(vocabularyPath) : Buffer.from(await (await fetch(url)).arrayBuffer())
 const sha256 = createHash('sha256').update(bytes).digest('hex')
 if (sha256 !== contract.source.sha256 && !(write && release)) {
   console.log(`✗ the vocabulary's sha256 is ${sha256}; the contract cites schema.org ${contract.source.release}, ${contract.source.sha256}` +
@@ -114,7 +115,7 @@ if (write) {
     label: labels.get(e.value) ?? words(e.type).map((w, i) => i === 0 || /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join(' '),
     parent: e.parent,
   }))
-  if (release) contract.source = { ...contract.source, release, url: releaseUrl(release), sha256 }
+  if (release) contract.source = { ...contract.source, release, url, sha256 }
   writeFileSync(contractPath, JSON.stringify(contract, null, 2) + '\n')
   console.log(`Wrote ${contract.types.length} choices (${included.size - 1} below LocalBusiness) to ${path.relative(process.cwd(), contractPath)}.`)
   if (fresh.length) console.log(`New labels to read in British English: ${fresh.map((e) => e.value).join(', ')}`)
