@@ -1,6 +1,7 @@
 {
   "name": "@lightlysaltedhq/salt-contract",
-  "version": "3.4.0",
+  "version": "4.0.0-rc.1",
+  "private": true,
   "description": "The platform-neutral Salt contract: section and component vocabulary, field definitions, markup, the shared stylesheets, extension points and fixtures that Salt for Next.js and Salt for WordPress both conform to. Rules and markup, never brand values.",
   "license": "MIT",
   "repository": {
@@ -56,6 +57,8 @@
     "./schema/image-sizes": "./schema/image-sizes.schema.json",
     "./socials": "./contract/socials.json",
     "./schema/socials": "./schema/socials.schema.json",
+    "./organisation-types": "./contract/organisation-types.json",
+    "./schema/organisation-types": "./schema/organisation-types.schema.json",
     "./package.json": "./package.json"
   },
   "keywords": [

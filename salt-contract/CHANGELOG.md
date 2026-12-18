@@ -4,6 +4,49 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 4.0.0-rc.1 (18/12/2026)
+
+Private candidate. MAJOR under section 2 of the release policy: the shared stylesheet changes
+what existing sites display without any change to their markup. Both platforms must run
+conformance against this candidate before release.
+
+### Breaking
+
+- Only a header with `data-sticky` stays on screen. Without it the header scrolls away. On phones
+  without scripting even a sticky header still scrolls away so a wrapped menu cannot cover the page.
+- At 48rem and below, media-and-text rows show the picture first and split heroes show the headline
+  first, regardless of the desktop side. Source order stays the same. `.salt-hero__text` now has
+  a layout rule where it used to be an unstyled hook.
+- A grid after a block heading or introduction gains `--space-section-sm` above it. A grid that
+  opens the block keeps its zero margin. Ordinary desktop submenus fit the longest label between
+  12rem and 20rem. Mega menus, drawer menus and phone menus retain their own widths.
+- Carousels reserve the controls row until script inserts it. Browsers reporting scripting off
+  reserve nothing. If scripting is enabled but loading fails, the space remains. Browsers without
+  `:has()` or the `scripting` media feature may still shift when the controls appear.
+- Standalone contact links in team cards and contact details occupy at least 24 CSS pixels on
+  each axis. The privacy link within a sentence keeps its normal line height.
+
+### Added
+
+`contract/organisation-types.json` gives both editors 134 choices: Organization, LocalBusiness,
+all 130 LocalBusiness subtypes in schema.org 30.1 including ProfessionalService, and two Salt
+choices. Architectural practice uses ProfessionalService with Wikidata Q4387609 as `additionalType`.
+Renewable energy installer covers solar and heat pump installers and uses HomeAndConstructionBusiness.
+When an office already supplies a local business node, keep the brand as Organization without
+`additionalType` and log the override (SEO01).
+
+### What a site does
+
+1. Check the sticky setting before removing any theme workaround. WordPress should default to on
+   like Next.js and preserve an explicit off. Sites that forced a scrolling header in CSS should
+   first save off. Check local overrides for stacked rows, grids, menus, controls and contact links.
+2. Use the shared Organisation choices. Existing values stay valid. Next.js sites need a Payload
+   migration to widen the database enum before saving new choices. `contract/migrations/4.0.0.json`
+   lists no renames, removals or retypes from 3.4.0. No content rewrite or ACF slug change is needed.
+3. Each platform pins the exact contract, serves the new bundle unchanged and supplies its own
+   report. The replaced-logic example names 4.0.0. Choosing which sections to offer is site
+   configuration outside the customisation ladder. Clients and sectors remain independent opt-ins.
+
 ## 3.4.0 (17/12/2026)
 
 MINOR by owner decision on 17/12/2026, an exception to the stylesheet rule in section 2 of the release policy. Existing row menus adopt the new spacing by default. No content or field migrations are required.

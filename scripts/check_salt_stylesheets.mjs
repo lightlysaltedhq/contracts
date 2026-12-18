@@ -20,7 +20,11 @@
 //    contract/token-layer.json instead, and the focus ring's geometry is ranked for any values a
 //    runtime gives the two ring tokens. The header logo's contract also accepts a classless `img`
 //    reached by `>` from a parent provably not the logo link, which SC-011's fill rules need. One
-//    contract is the contract's own: every framed image fills its frame (SC-011).
+//    contract is the contract's own: every framed image fills its frame (SC-011). So are the last
+//    four: the header is sticky only under `data-sticky`, its sticky setting (SC-006, ID-4434); a
+//    carousel holds its controls row's space until script mounts the row (ID-4438); a block's grid
+//    stands a section step below its heading or intro; and a desktop submenu is as wide as its
+//    longest label, from 12rem to 20rem, while an in-flow one takes its row (ID-4437).
 // 3. THE TOKEN LAYER. Every var() the stylesheets read and do not define is named in
 //    contract/token-layer.json, everything named there is read, no name is listed twice, and a name
 //    is `optional` exactly when every read of it carries a fallback.
@@ -2812,6 +2816,51 @@ const CONTRACTS = [
       }
 
       /*
+       * ── Stacked, image first: the media pinned to row 1 in the one-column query ─────
+       *
+       * ID-4435. The flip above is unconditional, so a stacked right-hand row would draw its
+       * words first; `grid-row: 1` on the media inside the query that stacks the row puts the
+       * picture first in every row without a second `order`. PRESENCE, singular and in the
+       * SAME `max-width` query as the row's one-column rule: unconditional, it would pin the
+       * media to the left column of a two-column row and undo the flip; in another query it
+       * would stack image first at some widths and not others. OVERRIDE: nothing else in the
+       * block places either child on a row, since the body taking row 1 as well is how the
+       * pin goes quietly wrong.
+       */
+      const PLACES = new Set(['grid-row', 'grid-row-start', 'grid-row-end', 'grid-area'])
+      const placing = rules.filter(
+        (rule) =>
+          rule.selectors.some((selector) => stripNegations(selector).includes(FAMILY)) &&
+          declarationsOf(rule, PLACES).length > 0,
+      )
+      const pins = placing.filter((rule) => rule.declarations['grid-row'] !== undefined && rule.selectors.every((selector) => lastCompound(stripNegations(selector)) === MEDIA && selector.includes(ROW)))
+      if (pins.length !== 1) {
+        return `${String(pins.length)} rules pin \`${MEDIA}\` with \`grid-row\`; one, inside the query that stacks the row, is what draws every stacked row image first rather than a right-hand row words first`
+      }
+      const [pin] = pins
+      const stacks = rules.find(
+        (rule) =>
+          rule.at.length > 0 &&
+          rule.selectors.some((selector) => reachesAll(selector, [ROW, '[data-media-side]'])) &&
+          (rule.declarations['grid-template-columns'] ?? '').replace(/\s+/g, '') === 'minmax(0,1fr)',
+      )
+      const stackedAt = stacks === undefined ? null : maxWidthOnly(stacks.at)
+      if (stackedAt === null) return `no single \`max-width\` query stacks \`${ROW}[data-media-side]\` to one column, so there is no stacked layout for the image-first pin to belong to`
+      if (maxWidthOnly(pin.at) !== stackedAt) {
+        const where = pin.at.length === 0 ? 'unconditionally' : `inside \`${pin.at.join(' ')}\``
+        const harm = pin.at.length === 0 ? 'unconditional, it puts the media in the LEFT column of every two-column row and undoes the flip' : 'elsewhere, some stacked widths draw a right-hand row words first, or some two-column widths lose the flip'
+        return `the image-first pin is written ${where}, not in \`${stacks.at.join(' ')}\` where the row stacks — ${harm}`
+      }
+      const row1 = (pin.declarations['grid-row'] ?? '').trim()
+      if (isImportant(row1)) return 'the image-first pin declares `grid-row` !important, which no contract here can rank'
+      if (row1 !== '1') return `the image-first pin writes \`grid-row: ${row1}\`, which this contract reads only as \`1\` — the first row is what puts the picture above the words`
+      const extra = placing.find((rule) => rule !== pin)
+      if (extra !== undefined) {
+        const where = extra.at.length === 0 ? '' : ` inside \`${extra.at.join(' ')}\``
+        return `\`${extra.selectors[0] ?? ''}\`${where} places a media-and-text child on a grid row as well, and this contract does not rank two placements — the image-first pin is the only one`
+      }
+
+      /*
        * ── What this cannot see, named rather than half-defended ─────────────────────
        *
        * It does not know that the photograph is the FIRST child in the DOM. That is the
@@ -3013,6 +3062,53 @@ const CONTRACTS = [
         const property = other.declarations['display'] === undefined ? 'all' : 'display'
         const where = other.at.length === 0 ? '' : ` inside \`${other.at.join(' ')}\``
         return `\`${other.selectors[0] ?? ''}\`${where} declares \`${property}: ${again}\` as well, and this contract does not rank two rules — the band's display is written once, unqualified, because it is what makes \`order\` apply at all`
+      }
+
+      /*
+       * ── Stacked, headline first: the words pinned to row 1 in the one-column query ──
+       *
+       * ID-4443, the mirror of mediaText's ID-4435 pin. The flip above is unconditional, so a
+       * stacked left-hand split would draw its picture above its headline; `grid-row: 1` on the
+       * words inside the query that stacks the split puts the headline first whichever side
+       * the picture takes, without a second `order`. PRESENCE, singular and in the SAME
+       * `max-width` query as the split's one-column rule: unconditional, it would pin the words
+       * to the left column of a two-column split and undo the flip; in another query it would
+       * stack headline first at some widths and not others. OVERRIDE: nothing else in the
+       * family places a child on a row, since the media taking row 1 as well is how the pin
+       * goes quietly wrong.
+       */
+      const TEXT = '.salt-hero__text'
+      const PLACES = new Set(['grid-row', 'grid-row-start', 'grid-row-end', 'grid-area'])
+      const placing = rules.filter(
+        (rule) =>
+          rule.selectors.some((selector) => stripNegations(selector).includes(BAND)) &&
+          declarationsOf(rule, PLACES).length > 0,
+      )
+      const pins = placing.filter((rule) => rule.declarations['grid-row'] !== undefined && rule.selectors.every((selector) => lastCompound(stripNegations(selector)) === TEXT && namesBand(selector)))
+      if (pins.length !== 1) {
+        return `${String(pins.length)} rules pin \`${TEXT}\` with \`grid-row\`; one, inside the query that stacks the split, is what draws every stacked split headline first rather than a left-hand one picture first`
+      }
+      const [pin] = pins
+      const stacks = rules.find(
+        (rule) =>
+          rule.at.length > 0 &&
+          rule.selectors.some((selector) => reachesAll(selector, [BAND, '[data-media-side]'])) &&
+          (rule.declarations['grid-template-columns'] ?? '').replace(/\s+/g, '') === 'minmax(0,1fr)',
+      )
+      const stackedAt = stacks === undefined ? null : maxWidthOnly(stacks.at)
+      if (stackedAt === null) return `no single \`max-width\` query stacks \`${BAND}[data-media-side]\` to one column, so there is no stacked layout for the headline-first pin to belong to`
+      if (maxWidthOnly(pin.at) !== stackedAt) {
+        const where = pin.at.length === 0 ? 'unconditionally' : `inside \`${pin.at.join(' ')}\``
+        const harm = pin.at.length === 0 ? 'unconditional, it puts the words in the LEFT column of every two-column split and undoes the flip' : 'elsewhere, some stacked widths draw a left-hand split picture first, or some two-column widths lose the flip'
+        return `the headline-first pin is written ${where}, not in \`${stacks.at.join(' ')}\` where the split stacks — ${harm}`
+      }
+      const row1 = (pin.declarations['grid-row'] ?? '').trim()
+      if (isImportant(row1)) return 'the headline-first pin declares `grid-row` !important, which no contract here can rank'
+      if (row1 !== '1') return `the headline-first pin writes \`grid-row: ${row1}\`, which this contract reads only as \`1\` — the first row is what puts the headline above the picture`
+      const extra = placing.find((rule) => rule !== pin)
+      if (extra !== undefined) {
+        const where = extra.at.length === 0 ? '' : ` inside \`${extra.at.join(' ')}\``
+        return `\`${extra.selectors[0] ?? ''}\`${where} places a hero child on a grid row as well, and this contract does not rank two placements — the headline-first pin is the only one`
       }
 
       /*
@@ -6713,6 +6809,263 @@ const CONTRACTS = [
         }
       }
       return missing.length ? missing.join('; ') : null
+    },
+  },
+  {
+    file: 'chrome.css',
+    what: 'the header is sticky only when the markup draws `data-sticky`',
+    why:
+      'The markup draws `data-sticky` on the header only when its sticky setting is on ' +
+      '(site-header.json, SC-006), so that attribute is the setting. Every header was sticky until ' +
+      'ID-4434, and a site that had turned the setting off still got one (Salt for WordPress ' +
+      'ID-4361). The scriptless phone rule unsticks a wrapped header; written on the bare class, it ' +
+      'loses to `.salt-header[data-sticky]` and the header stays sticky over a menu taller than the ' +
+      'space a fragment target is given. No fixture can see either: the markup is right.',
+    check: (rules, all) => {
+      const HEADER = '.salt-header'
+      const STICKY = normalise('.salt-header[data-sticky]')
+      /* `-webkit-sticky` is sticky too; `!important` changes nothing about what it sets. */
+      const position = (value) => (value ?? '').replace(/!\s*important/i, '').trim().toLowerCase()
+      const problems = []
+      /* Any file, under any condition: a bare header made sticky anywhere is sticky with the setting off. */
+      for (const [file, parsed] of all) {
+        for (const rule of parsed) {
+          const value = position(rule.declarations['position'])
+          if (rule.selectors.includes(HEADER) && /sticky$/.test(value)) {
+            const under = conditional(rule.at).length ? ` under \`${conditional(rule.at).join(' ')}\`` : ''
+            problems.push(`\`${HEADER}\` in ${file}${under} sets \`position: ${value}\`, so a header with its sticky setting off is sticky`)
+          }
+        }
+      }
+      /* PRESENCE, unconditional: the setting draws a sticky header that holds the top. */
+      const own = rules.filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(STICKY))
+      const written = (property) => own.map((rule) => rule.declarations[property]).filter((v) => v !== undefined).at(-1)
+      if (own.length === 0) problems.push(`no unconditional \`${STICKY}\` rule, so a header with its sticky setting on is not sticky`)
+      else {
+        const value = position(written('position'))
+        if (!/sticky$/.test(value)) problems.push(`\`${STICKY}\` sets \`position: ${value || '(nothing)'}\`, not \`sticky\``)
+        const offset = written('inset-block-start') ?? written('top')
+        if (!isZero(offset)) problems.push(`\`${STICKY}\` sets no zero \`inset-block-start\`, so it has no edge to stick to`)
+      }
+      /* The scriptless phone rule: every rule there that places the header names the sticky one. */
+      const scriptless = rules.filter((rule) => conditional(rule.at).some((at) => /^@media\b/i.test(at) && /\(\s*scripting\s*:\s*none\s*\)/i.test(at) && !/\bnot\b|,/i.test(at)))
+      const placing = scriptless.filter((rule) => rule.declarations['position'] !== undefined && rule.selectors.some((s) => s === HEADER || s.startsWith(`${HEADER}[`)))
+      if (placing.length === 0) problems.push('no `(scripting: none)` rule takes the header\u2019s stickiness off on a phone')
+      for (const rule of placing) {
+        const selectors = rule.selectors.filter((s) => s === HEADER || s.startsWith(`${HEADER}[`))
+        if (!selectors.includes(STICKY)) problems.push(`the scriptless phone rule targets \`${selectors.join(', ')}\`, not \`${STICKY}\`, so it loses to the sticky rule`)
+        else if (position(rule.declarations['position']) !== 'relative') problems.push(`the scriptless phone rule sets \`position: ${position(rule.declarations['position'])}\`, not \`relative\``)
+      }
+      return problems.length ? problems.join('; ') : null
+    },
+  },
+  {
+    file: 'primitives.css',
+    what: 'a carousel holds its controls row’s space until script mounts the row, and only where script runs',
+    why:
+      'The server draws no controls (carousel-track.json: "when script has mounted"), so without the ' +
+      'hold the row arrives after hydration and moves everything below the carousel down by about ' +
+      '60px (Salt for Next.js ID-3154, ID-4438). The hold is a pseudo-element in the carousel’s ' +
+      'flex column, so it takes the column’s gap as the row does, and its height must be the ' +
+      'row’s, which is `.salt-button`’s `min-block-size`. Outside `(scripting: enabled)` a ' +
+      'reader without script gets an empty band under every carousel. No fixture can see any of it: ' +
+      'the markup is right.',
+    check: (rules, all) => {
+      /* `>` spaced or not, and the one-colon `:after`, are the same selector. */
+      const key = (selector) => selector.replace(/\s*>\s*/g, '>').replace(/(?<!:):after$/, '::after')
+      const HOLD = '.salt-carousel:not(:has(>.salt-carousel__controls))::after'
+      const SHOWN = '.salt-carousel:not(:has(> .salt-carousel__controls))::after'
+      const whereScriptRuns = (at) => {
+        const conditions = conditional(at)
+        return conditions.length === 1 && /^@media\s*\(\s*scripting\s*:\s*enabled\s*\)$/i.test(conditions[0].trim())
+      }
+      const problems = []
+      /* Any file, any condition, any ancestor: a carousel's own `::after` given a box outside the
+         query is a band with no row to fill it. */
+      const carouselAfterOf = (selector) => {
+        const subject = lastCompound(key(selector))
+        return subject.endsWith('::after') && /^\.salt-carousel(?![\w-])/.test(subject)
+      }
+      for (const [file, parsed] of all) {
+        for (const rule of parsed) {
+          const carouselAfter = rule.selectors.some(carouselAfterOf)
+          const sizes = ['content', 'min-block-size', 'block-size', 'min-height', 'height'].some((p) => rule.declarations[p] !== undefined)
+          if (carouselAfter && sizes && !whereScriptRuns(rule.at)) {
+            const under = conditional(rule.at).length ? `under \`${conditional(rule.at).join(' ')}\`` : 'unconditionally'
+            problems.push(`a carousel \`::after\` in ${file} is drawn ${under}, not only under \`@media (scripting: enabled)\`, so a reader without script gets an empty band`)
+          }
+        }
+      }
+      const held = rules.filter((rule) => whereScriptRuns(rule.at) && rule.selectors.some((s) => key(s) === HOLD))
+      const written = (property) => held.map((rule) => rule.declarations[property]).filter((v) => v !== undefined).at(-1)
+      if (held.length === 0) problems.push(`no \`@media (scripting: enabled)\` rule on \`${SHOWN}\`, so the controls row moves the content below it when it mounts`)
+      else {
+        const content = (written('content') ?? '').trim().toLowerCase()
+        if (content === '' || content === 'none' || content === 'normal') problems.push(`\`${SHOWN}\` sets no \`content\`, so the pseudo-element is never drawn`)
+        /* Function names and units are ASCII case-insensitive: `MAX(2.75rem, 24PX)` is the same floor. */
+        const floor = (value) => (value ?? '').replace(/!\s*important/i, '').replace(/\s+/g, '').toLowerCase()
+        const button = rules.filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes('.salt-button')).map((rule) => rule.declarations['min-block-size']).filter((v) => v !== undefined).at(-1)
+        const hold = written('min-block-size')
+        if (floor(hold) !== floor(button)) problems.push(`\`${SHOWN}\` holds \`min-block-size: ${hold ?? '(nothing)'}\`, not \`.salt-button\`’s \`${button ?? '(nothing)'}\`, so it is not the height of the row it stands in for`)
+      }
+      return problems.length ? problems.join('; ') : null
+    },
+  },
+  {
+    file: 'blocks.css',
+    what: 'a grid under a block\u2019s heading or intro stands a section step below it',
+    why:
+      'The block\u2019s owl gives every part after the first 1rem, and `.salt-grid`\u2019s `margin: 0` ' +
+      'comes after it at the same specificity, so until ID-4437 a card grid sat flush under its ' +
+      'heading or intro, 0px at every width, while its own rows stood 32 to 40px apart and the intro ' +
+      'read as the first card\u2019s caption. The step is the section rhythm\u2019s smallest, so the space ' +
+      'before the cards is never less than the space between their rows, and a block opening on its ' +
+      'grid keeps no leading margin. No fixture can see it: the markup is right. A known limit: a ' +
+      'rule whose subject is `*` or a tag rather than the class is not read.',
+    check: (rules, all) => {
+      const STEP = normalise('.salt-block > * + .salt-grid')
+      const WANT = 'var(--space-section-sm)'
+      /* The block-start margin a rule writes, through whichever spelling it writes last: the
+         first value of `margin` and `margin-block` is the block start. */
+      const blockStart = (rule) => fromLast(rule, ['margin', 'margin-block', 'margin-top', 'margin-block-start'], (_property, value) =>
+        splitTop(value.replace(/!\s*important/i, '').trim(), ' ')[0]?.replace(/\s+/g, '') ?? '')
+      const problems = []
+      /* PRESENCE, unconditional. */
+      const own = rules.filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(STEP))
+      const written = own.map(blockStart).filter((v) => v !== undefined).at(-1)
+      if (own.length === 0) problems.push(`no unconditional \`${STEP}\` rule, so a card grid sits flush under its heading or intro`)
+      else if (written !== WANT) problems.push(`\`${STEP}\` sets \`margin-block-start: ${written ?? '(nothing)'}\`, not \`${WANT}\``)
+      /* OVERRIDE, any file, any condition: a rule on the grid that outranks the step, or ties it
+         anywhere but before it in this file, decides the gap instead. */
+      const mine = specificity(STEP)
+      const lastOwn = Math.max(-1, ...own.map((rule) => rules.indexOf(rule)))
+      for (const [file, parsed] of all) {
+        parsed.forEach((rule, index) => {
+          if (own.includes(rule)) return
+          const value = blockStart(rule)
+          if (value === undefined || value === WANT) return
+          for (const selector of rule.selectors) {
+            if (!compoundClasses(lastCompound(selector)).has('salt-grid')) continue
+            const theirs = specificity(selector)
+            const ties = !outranks(theirs, mine) && !outranks(mine, theirs)
+            if (outranks(theirs, mine) || (ties && (file !== 'blocks.css' || index > lastOwn))) {
+              const under = conditional(rule.at).length ? ` under \`${conditional(rule.at).join(' ')}\`` : ''
+              problems.push(`\`${selector}\` in ${file}${under} sets the grid\u2019s block-start margin to \`${value}\` and wins over \`${STEP}\``)
+            }
+          }
+        })
+      }
+      return problems.length ? problems.join('; ') : null
+    },
+  },
+  {
+    file: 'chrome.css',
+    what: 'a desktop submenu is as wide as its longest label, from 12rem to 20rem, and an in-flow one takes its row',
+    why:
+      'An absolute box shrinks to fit its containing block, here the parent item, a word and a toggle ' +
+      'wide, so a submenu with no width of its own was 12rem whatever it held and a two-word label ' +
+      'over 10.5rem broke inside it (ID-4437). 20rem caps it, so a longer label wraps rather than ' +
+      'running a right-hand panel off the screen. The phone header\u2019s submenu, in flow with no ' +
+      'script, must take its row instead: with the desktop sizing it measured 322px wide at a 320px ' +
+      'screen and the page scrolled sideways. The drawer\u2019s says the same rather than leaning on its ' +
+      'zero floor letting a flex item shrink. No fixture can see any of it: the markup is right.',
+    check: (rules) => {
+      const SUBMENU = '.salt-nav__submenu'
+      const plain = (value) => value.replace(/!\s*important/i, '').replace(/\s+/g, ' ').trim().toLowerCase()
+      const last = (list, spellings) => list.map((rule) => fromLast(rule, spellings, (_property, value) => plain(value))).filter((v) => v !== undefined).at(-1)
+      const SIZE = ['width', 'inline-size']
+      const MIN = ['min-width', 'min-inline-size']
+      const MAX = ['max-width', 'max-inline-size']
+      const problems = []
+      /* PRESENCE, unconditional: the desktop panel. */
+      const own = rules.filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(SUBMENU))
+      const size = last(own, SIZE)
+      const min = last(own, MIN)
+      const max = last(own, MAX)
+      if (size !== 'max-content') problems.push(`\`${SUBMENU}\` sets \`inline-size: ${size ?? '(nothing)'}\`, not \`max-content\`, so the panel is its floor\u2019s width whatever it holds`)
+      if (min !== '12rem') problems.push(`\`${SUBMENU}\` sets \`min-inline-size: ${min ?? '(nothing)'}\`, not \`12rem\``)
+      if (max !== '20rem') problems.push(`\`${SUBMENU}\` sets \`max-inline-size: ${max ?? '(nothing)'}\`, not \`20rem\`, so a long label runs the panel off the screen`)
+      /* The two in-flow submenus, wherever they are written: each rule placing one statically. */
+      for (const [where, selector] of [['the phone header\u2019s', '.salt-header__inner > .salt-nav .salt-nav__submenu'], ['the drawer\u2019s', '.salt-drawer .salt-nav__submenu']]) {
+        const key = normalise(selector)
+        const flow = rules.filter((rule) => rule.selectors.includes(key) && plain(rule.declarations['position'] ?? '') === 'static')
+        if (flow.length === 0) { problems.push(`no rule puts ${where} submenu, \`${key}\`, in flow`); continue }
+        const flowSize = last(flow, SIZE)
+        const flowMax = last(flow, MAX)
+        if (flowSize !== 'auto') problems.push(`${where} in-flow submenu \`${key}\` sets \`inline-size: ${flowSize ?? '(nothing)'}\`, not \`auto\`, so it is as wide as its longest label rather than its row`)
+        if (flowMax !== 'none') problems.push(`${where} in-flow submenu \`${key}\` sets \`max-inline-size: ${flowMax ?? '(nothing)'}\`, not \`none\`, so the desktop cap holds it`)
+      }
+      return problems.length ? problems.join('; ') : null
+    },
+  },
+  {
+    file: 'primitives.css',
+    what: 'a one-per-line contact link carries the 24 CSS px target floor itself, and the privacy line’s link keeps its line',
+    why:
+      'a team card’s email and phone links and the contact section’s are one per line, outside any sentence, so ' +
+      'WCAG 2.5.8’s inline exception does not cover them, and as lines of text under 24px tall they leaned on its ' +
+      'spacing exception, which their rem gaps lose as the root shrinks: at an 8px root two of them sit 14 to 16px ' +
+      'apart, centre to centre (ID-3754). Each is floored on both axes in CSS px, which no root size shrinks, on a ' +
+      'box that takes a floor, as `.salt-showcase__link` is. The privacy line’s link shares `salt-contact__link` ' +
+      'and sits in a sentence, which 2.5.8 exempts, so no floor may reach it and change the sentence’s line box.',
+    check: (_rules, all) => {
+      const AXES = [['min-block-size', 'min-height'], ['min-inline-size', 'min-width']]
+      const FLOORS = new Set(AXES.flat())
+      const NAMES = new Set([...FLOORS, 'display', 'all'])
+      /* `min-*` does not apply to an inline box, so the floor needs one of these. */
+      const BOXES = new Set(['inline-block', 'inline-flex', 'inline-grid', 'block', 'flex', 'grid', 'flow-root'])
+      const LINKS = [
+        { file: 'blocks.css', selector: '.salt-showcase__contact-link', key: 'salt-showcase__contact-link' },
+        { file: 'primitives.css', selector: '.salt-contact__details .salt-contact__link', key: 'salt-contact__link' },
+      ]
+      const fault = (property, value) => {
+        if (isImportant(value)) return `declares \`${property}\` !important, which no contract here can rank`
+        if (property === 'all') return 'resets `all`'
+        if (property === 'display') {
+          const word = keyword(value)
+          return word !== null && BOXES.has(word) ? null : `writes \`display: ${value.trim()}\`, which takes no floor; write \`inline-block\``
+        }
+        const floor = readFloor(value)
+        if ((px(value) ?? 0) >= 24 || (floor !== null && !floor.unread && reachesTargetFloor(floor))) return null
+        return `floors ${property} at \`${value.trim()}\`, which is not 24 CSS px at every root size`
+      }
+      for (const { file, selector, key } of LINKS) {
+        const own = normalise(selector)
+        const owners = (all.get(file) ?? []).filter((rule) => conditional(rule.at).length === 0 && rule.selectors.includes(own))
+        const declared = owners.flatMap((rule) => declarationsOf(rule, NAMES))
+        if (!declared.some(({ property }) => property === 'display')) return `no unconditional \`${own}\` rule in ${file} sets \`display\`, so the link stays inline and takes no floor`
+        for (const axis of AXES) {
+          if (!declared.some(({ property }) => axis.includes(property))) return `no unconditional \`${own}\` rule in ${file} floors ${axis[0]}`
+        }
+        for (const { property, value } of declared) {
+          const problem = fault(property, value)
+          if (problem !== null) return `\`${own}\` in ${file} ${problem}`
+        }
+        /* Any other rule reaching the link at the owner's rank or above must leave the floor standing. */
+        const rank = specificity(own) ?? [0, 0, 0]
+        const reaches = (other) => {
+          // Both links are anchors. Hiding a filtered list item does not restyle its links.
+          const target = chainOf(stripNegations(other)).compounds.at(-1) ?? ''
+          return !/^li\b/i.test(target) && reachesChild(other, key, null)
+        }
+        for (const other of overriders(all, reaches, new Set(owners), rank, NAMES)) {
+          const problem = fault(other.property, other.value)
+          if (problem !== null) return `${other.where} ${problem}, over \`${own}\`’s floor`
+        }
+      }
+      /* The inline half: a rule giving `salt-contact__link` a box or a floor names the details column above it. */
+      for (const [file, rules] of all) {
+        for (const rule of rules) {
+          if (declarationsOf(rule, NAMES).length === 0) continue
+          for (const selector of rule.selectors) {
+            if (!requiredClasses(keyCompound(stripNegations(selector))).has('salt-contact__link')) continue
+            const above = chainOf(stripNegations(selector)).compounds.slice(0, -1)
+            if (above.some((compound) => requiredClasses(compound).has('salt-contact__details'))) continue
+            return `\`${selector}\` in ${file} gives \`.salt-contact__link\` a box or a floor outside \`.salt-contact__details\`, so it reaches the privacy line’s link, which sits in a sentence`
+          }
+        }
+      }
+      return null
     },
   },
 ]

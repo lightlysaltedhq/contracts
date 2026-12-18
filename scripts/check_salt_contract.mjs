@@ -460,6 +460,40 @@ if (vocab && (vocab.sections ?? []).every((x) => x && typeof x === 'object')) {
   }
 }
 
+// ── 2c. The Organisation type choices (ID-4436) ──────────────────────────────────────────────
+// What JSON Schema cannot see in contract/organisation-types.json: organization (Organization)
+// comes first and alone has no parent, local_business (LocalBusiness) sits under it, every other
+// choice under a choice listed before it; values and labels are each unique, and so are the types of
+// the schema.org choices; a schema.org choice's value is its type name in snake case; a Salt
+// addition (addition: true) sits under the schema.org choice of its own type, and its value is no
+// schema.org choice's; and the default is a choice. Whether the schema.org choices are exactly the
+// vocabulary's is checked against it by `npm run salt-organisation-types`.
+const orgTypes = read('contract/organisation-types.json')
+if (orgTypes && Array.isArray(orgTypes.types)) {
+  const F = 'contract/organisation-types.json'
+  const list = orgTypes.types.filter((t) => t && typeof t === 'object')
+  const fromSchema = list.filter((t) => t.addition !== true)
+  const seen = new Set()
+  for (const [key, among] of [['value', list], ['type', fromSchema], ['label', list]]) {
+    const all = among.map((t) => t[key])
+    for (const x of new Set(all.filter((x, i) => all.indexOf(x) !== i))) fails.push(`${F} lists the ${key} ${x} twice`)
+  }
+  if (list[0]?.value !== 'organization' || list[0]?.type !== 'Organization') fails.push(`${F}: the first choice must be organization (Organization)`)
+  const local = list.find((t) => t.value === 'local_business')
+  if (local?.type !== 'LocalBusiness' || local?.parent !== 'organization') fails.push(`${F}: local_business must be LocalBusiness, under organization`)
+  list.forEach((t, i) => {
+    if (t.addition === true) {
+      const own = fromSchema.find((x) => x.type === t.type)
+      if (!own || own.value === 'organization') fails.push(`${F}: the Salt addition ${t.value} names ${t.type}, which is not LocalBusiness or a schema.org choice below it`)
+      else if (t.parent !== own.value) fails.push(`${F}: the Salt addition ${t.value} sits under ${t.parent}; its type ${t.type} is the choice ${own.value}`)
+      if (typeof t.value === 'string' && /^[A-Z]/.test(t.type ?? '') && t.value === words(t.type).join('_')) fails.push(`${F}: the Salt addition ${t.value} takes its type's value`)
+    } else if (typeof t.type === 'string' && t.value !== words(t.type).join('_')) fails.push(`${F}: ${t.type} has the value ${t.value}; its type name gives ${words(t.type).join('_')}`)
+    if (i === 0 ? t.parent !== null : !seen.has(t.parent)) fails.push(`${F}: ${t.value} sits under ${t.parent}, which is not a choice listed before it`)
+    seen.add(t.value)
+  })
+  if (!seen.has(orgTypes.default)) fails.push(`${F}: the default ${orgTypes.default} is not a choice`)
+}
+
 // ── 3 ─────────────────────────────────────────────────────────────────────────────────────────
 const HEX = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/
 // A colour function with a literal inside: a number, `none`, `from` (relative colour) or a colour

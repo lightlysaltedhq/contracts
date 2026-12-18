@@ -25,7 +25,13 @@ as a WordPress parent theme. This package is the one thing both implementations 
 - the **extension points** a client site may use (the customisation ladder, below): the design
   dials (`contract/dials.json`), the props each section's view receives
   (`contract/view-props/<section>.json`), and the declaration a site writes when it takes a section
-  over (`schema/replaced-logic.schema.json`).
+  over (`schema/replaced-logic.schema.json`);
+- the **Organisation type** choices (`contract/organisation-types.json`, export
+  `./organisation-types`): the type a site's brand tells search engines it is, each with its value,
+  label and the parent to group it under. A choice is either a schema.org type (Organization,
+  LocalBusiness or any of its subtypes, generated from a cited schema.org release) or a named Salt
+  addition for a business schema.org has no type for, such as an architectural practice, which gives
+  its nearest schema.org type and, optionally, an `additionalType` URL for the precise concept.
 
 It sits on top of `@lightlysaltedhq/design-foundations` (the colour, type and scale rules every
 Lightly Salted product follows) and holds no brand values of its own.
@@ -81,11 +87,23 @@ the Salt page.
 6. **A client-only section.** A section only this site has, listed under `clientSections` so a
    later contract section of the same id is caught. *Not affected by updates.*
 
+Which sections and collections a site offers is not one of these tiers. The site's code sets it,
+through the `sections` and `sources` options it passes to the emitters (`emit/payload.mjs`,
+`emit/acf.mjs`; "Fitting the site's sources", below). A section that needs a source the site does
+not install is left out, of the pages and of a post's body, whose sections
+`contract/collections/posts.json` fixes. Clients and sectors are off by default. On both platforms
+each site's administrator can turn them on independently (SC-035). Sector pages and project links
+have their own switches. *On update, a site that omits `sections` gets every new section its
+sources support. An explicit list allows only its entries. An empty list allows none.*
+
 A custom view is written for one platform and will not run on the other; it is that client's own
 code. What the contract holds identical is the name of each extension point, the data a view
 receives and the choices on offer.
 
 ## Status
+
+4.0.0-rc.1 is a private candidate. Both implementations need fresh conformance reports before
+release. See `CHANGELOG.md` for the changes to existing layouts and the Organisation type choices.
 
 Version 3.3.0 adds reciprocal project fields. Set `sources.sectors.projects` or
 `sources.services.projects` to true alongside the case studies source. Enable
@@ -132,8 +150,10 @@ every contract file, every contract file valid against its schema, no colour val
 a tarball that ships only what it declares. `npm run salt-stylesheets` runs the shared stylesheets'
 gate. `node scripts/check_salt_extensions.mjs` runs the extension points' gate: every token a
 dial moves is in the token layer, every section has its view props and each prop drawn from a field
-names a real one, and the replaced-logic examples hold. `npm run verify` runs every gate in the
-repository.
+names a real one, and the replaced-logic examples hold. `npm run salt-organisation-types` checks the
+Organisation type choices against the schema.org release they cite, downloading it (pass a local
+copy's path to skip the download, and `--write` to regenerate). `npm run verify` runs every gate in
+the repository.
 
 ## Generating Payload blocks
 
@@ -688,7 +708,7 @@ report).
 ```json
 {
   "format": "salt-conformance/1",
-  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "3.2.0" },
+  "contract": { "package": "@lightlysaltedhq/salt-contract", "version": "4.0.0" },
   "platform": "nextjs",
   "implementation": { "version": "0.4.0" },
   "adapter": { "kind": "command", "target": "node scripts/salt-adapter.mjs" },
@@ -697,7 +717,7 @@ report).
   "summary": { "pass": 15, "fail": 1, "incomplete": 0, "notShipped": 1 },
   "fields": { "platform": "payload", "snapshot": "…", "options": "…", "problems": [] },
   "problems": [],
-  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "3.2.0", "ok": true, "status": "identical" },
+  "stylesheets": { "served": "…", "bundle": "styles/salt.css", "contract": "4.0.0", "ok": true, "status": "identical" },
   "sections": [
     {
       "id": "hero",

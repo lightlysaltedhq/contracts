@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "migration.schema.json",
+  "title": "Migration from 3.4.0 to 4.0.0 (no renames, removals or retypes)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "version", "from", "renames", "retypes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string" },
+    "from": { "const": "3.4.0" },
+    "renames": { "type": "array", "maxItems": 0 },
+    "retypes": { "type": "array", "maxItems": 0 }
+  }
+}

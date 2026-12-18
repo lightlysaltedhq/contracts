@@ -720,3 +720,45 @@ test('markup schema: a stylesheet-owes note is refused, since every class on an 
   assert.equal(valid({ topic: 'stylesheet-owes', text: 'x', classes: ['salt-x'] }), false)
   assert.equal(valid({ topic: 'stylesheet-only', text: 'x', classes: ['salt-x'] }), true)
 })
+
+// ── ID-4436: the Organisation type choices ──────────────────────────────────────────────────────
+const realOrgTypesSchema = JSON.parse(readFileSync(path.join(path.dirname(script), '..', 'salt-contract', 'schema', 'organisation-types.schema.json'), 'utf8'))
+function orgTypesRun(edit = () => {}) {
+  const dir = makePackage((f) => {
+    f['schema/organisation-types.schema.json'] = structuredClone(realOrgTypesSchema)
+    f['contract/organisation-types.json'] = {
+      $schema: '../schema/organisation-types.schema.json', version: '0.1.0',
+      source: { vocabulary: 'schema.org', release: '30.1', url: 'https://example.org/v.jsonld', sha256: '0'.repeat(64) },
+      rule: 'r', emits: 'e', default: 'organization',
+      types: [
+        { value: 'organization', type: 'Organization', label: 'Organisation', parent: null },
+        { value: 'local_business', type: 'LocalBusiness', label: 'Local business', parent: 'organization' },
+        { value: 'store', type: 'Store', label: 'Shop', parent: 'local_business' },
+        { value: 'hvac_business', type: 'HVACBusiness', label: 'Heating and air conditioning', parent: 'local_business' },
+        { value: 'zine_shop', type: 'Store', label: 'Zine shop', parent: 'store', addition: true, additionalType: 'http://www.wikidata.org/entity/Q1' },
+      ],
+    }
+    edit(f['contract/organisation-types.json'])
+  })
+  try { return run(dir) } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+test('organisation types: a consistent list passes', () => {
+  const r = orgTypesRun()
+  assert.equal(r.code, 0, r.out)
+})
+test('organisation types: a value that is not its type name in snake case fails', () => {
+  const r = orgTypesRun((d) => { d.types[3].value = 'h_v_a_c_business' })
+  assert.equal(r.code, 1); assert.match(r.out, /HVACBusiness has the value h_v_a_c_business; its type name gives hvac_business/)
+})
+test('organisation types: a parent listed after its child, or a label used twice, fails', () => {
+  const r = orgTypesRun((d) => { d.types.splice(2, 0, { value: 'book_store', type: 'BookStore', label: 'Shop', parent: 'store' }) })
+  assert.equal(r.code, 1)
+  assert.match(r.out, /book_store sits under store, which is not a choice listed before it/)
+  assert.match(r.out, /lists the label Shop twice/)
+})
+test('organisation types: a Salt addition under another choice than its type, or an additionalType on a schema.org choice, fails', () => {
+  const r = orgTypesRun((d) => { d.types[4].parent = 'local_business'; d.types[2].additionalType = 'http://www.wikidata.org/entity/Q2' })
+  assert.equal(r.code, 1)
+  assert.match(r.out, /the Salt addition zine_shop sits under local_business; its type Store is the choice store/)
+  assert.match(r.out, /\/types\/2 must have property addition when property additionalType is present/)
+})

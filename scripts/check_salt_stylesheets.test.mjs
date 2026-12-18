@@ -224,6 +224,24 @@ describe('a left-hand hero flips with a negative `order`', () => {
     expect(code).toBe(1)
   })
 
+  /* ID-4443: stacked, every split is headline first. Each case leaves a left-hand split drawing
+     its picture above its headline on a phone, or breaks the two-column flip. The first is the
+     stylesheet as it stood before the pin. */
+  const PIN = '  .salt-hero[data-media-side] .salt-hero__text {\n    grid-row: 1;\n  }\n}'
+  itEach([
+    ['the headline-first pin is deleted', replacing(PIN, '}')],
+    ['the pin is moved out of the query, which pins the words to the left column', replacing(PIN, '}\n.salt-hero[data-media-side] .salt-hero__text {\n  grid-row: 1;\n}')],
+    ['the pin is in a narrower query than the one that stacks the split', replacing(PIN, '}\n@media (max-width: 30rem) {\n  .salt-hero[data-media-side] .salt-hero__text {\n    grid-row: 1;\n  }\n}')],
+    ['the pin names the wrong row', replacing(PIN, '  .salt-hero[data-media-side] .salt-hero__text {\n    grid-row: 2;\n  }\n}')],
+    ['the pin is `!important`', replacing(PIN, '  .salt-hero[data-media-side] .salt-hero__text {\n    grid-row: 1 !important;\n  }\n}')],
+    ['the pin lands on the media instead of the words', replacing(PIN, '  .salt-hero[data-media-side] .salt-hero__media {\n    grid-row: 1;\n  }\n}')],
+    ['the media is placed on row 1 as well', replacing(PIN, `${PIN}\n@media (max-width: 48rem) {\n  .salt-hero__media {\n    grid-area: 1 / 1;\n  }\n}`)],
+  ])('fails when %s', (_case, mutate) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain('a left-hand hero flips')
+    expect(code).toBe(1)
+  })
+
   /**
    * The case that made the first version reach for `reachesAll` in the first place, kept as a
    * case so the fix cannot be undone by "simplifying" it back to a plain substring.
@@ -253,6 +271,22 @@ describe('a right-hand media-and-text row flips with `order`', () => {
         ".salt-media-text__row[data-media-side='right'] .salt-media-text__media {\n  color: inherit;\n}",
       ),
     )
+    expect(output).toContain('a right-hand media-and-text row flips')
+    expect(code).toBe(1)
+  })
+
+  /* ID-4435: stacked, every row is image first. Each case leaves a right-hand row drawing its
+     words above its picture on a phone, or breaks the two-column flip. */
+  const PIN = '  .salt-media-text__row[data-media-side] .salt-media-text__media {\n    grid-row: 1;\n  }\n}'
+  itEach([
+    ['the image-first pin is deleted', replacing(PIN, '}')],
+    ['the pin is moved out of the query, which pins the media to the left column', replacing(PIN, '}\n.salt-media-text__row[data-media-side] .salt-media-text__media {\n  grid-row: 1;\n}')],
+    ['the pin is in a narrower query than the one that stacks the row', replacing(PIN, '}\n@media (max-width: 30rem) {\n  .salt-media-text__row[data-media-side] .salt-media-text__media {\n    grid-row: 1;\n  }\n}')],
+    ['the pin names the wrong row', replacing(PIN, '  .salt-media-text__row[data-media-side] .salt-media-text__media {\n    grid-row: 2;\n  }\n}')],
+    ['the pin is `!important`', replacing(PIN, '  .salt-media-text__row[data-media-side] .salt-media-text__media {\n    grid-row: 1 !important;\n  }\n}')],
+    ['the body is placed on row 1 as well', replacing(PIN, `${PIN}\n@media (max-width: 48rem) {\n  .salt-media-text__body {\n    grid-area: 1 / 1;\n  }\n}`)],
+  ])('fails when %s', (_case, mutate) => {
+    const { code, output } = gate('blocks.css', mutate)
     expect(output).toContain('a right-hand media-and-text row flips')
     expect(code).toBe(1)
   })
@@ -2541,7 +2575,7 @@ describe('the parse is whole, across every stylesheet in styles/', () => {
   itEach([
     ['a stylesheet the contracts are written against is missing', [removeFile('sections.css')], 'styles/sections.css is missing'],
     /* An unclosed string ends at its line, as in a browser, so the rules after it are still read. */
-    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 160 rules from blocks.css but the source contains 162 declaration blocks'],
+    ['an unclosed string hides a keyframe on the next line', [['blocks.css', appending(".salt-a::after { content: 'oops; }\n@keyframes zz { from { color: red; } }")]], 'Parsed 163 rules from blocks.css but the source contains 165 declaration blocks'],
     ['a rule nested inside another, which the parse cannot read', [['blocks.css', appending('.salt-note {\n  .salt-x {\n    margin: 0;\n  }\n}')]], 'The parse is dropping rules'],
     ['a declaration written straight into a media block', [['blocks.css', appending('@media (min-width: 48rem) {\n  margin: 0;\n}')]], "directly in an at-rule's block"],
     ['a new stylesheet that drops a focus outline, which a contract sweeping every file reads', [addFile('extra.css', '.salt-button {\n  outline: none;\n}\n')], 'extra.css .salt-button outline: declared outside the focus rules'],
@@ -3017,6 +3051,205 @@ describe('the filter’s no-JS rules hold', () => {
     expect(output).toContain(contract)
     expect(output).toContain(message)
     expect(code).toBe(1)
+  })
+})
+
+/*
+ * ID-4434: the header is sticky only under `data-sticky`, the attribute the markup draws when the
+ * sticky setting is on. The first case puts back the three rules as 3.1.0 shipped them.
+ */
+describe('the header is sticky only when its sticky setting is on', () => {
+  const BARE = '.salt-header {\n  position: relative;\n  z-index: 10;'
+  const STICKY = '.salt-header[data-sticky] {\n  position: sticky;\n  inset-block-start: 0;\n}'
+  const SCRIPTLESS = '  .salt-header[data-sticky] {\n    position: relative;\n  }'
+  const bareSticky = replacing(BARE, '.salt-header {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 10;')
+  const noStickyRule = replacing(STICKY, '')
+  const scriptlessOnBare = replacing(SCRIPTLESS, '  .salt-header {\n    position: relative;\n  }')
+  const BARE_FAULT = '`.salt-header` in chrome.css sets `position: sticky`'
+  const SCRIPTLESS_FAULT = 'the scriptless phone rule targets `.salt-header`, not `.salt-header[data-sticky]`'
+
+  it('fails the 3.1.0 stylesheet, which made every header sticky', () => {
+    const { code, output } = gate('chrome.css', (css) => scriptlessOnBare(noStickyRule(bareSticky(css))))
+    expect(output).toContain(BARE_FAULT)
+    expect(output).toContain('no unconditional `.salt-header[data-sticky]` rule')
+    expect(output).toContain(SCRIPTLESS_FAULT)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the bare header is made sticky as well', bareSticky, BARE_FAULT],
+    ['the bare header is made sticky on a phone only', replacing(SCRIPTLESS, `${SCRIPTLESS}\n  .salt-header {\n    position: -webkit-sticky;\n  }`), '`.salt-header` in chrome.css under `@media (max-width: 48rem) and (scripting: none)` sets `position: -webkit-sticky`'],
+    ['the sticky rule sets `relative`', replacing(STICKY, '.salt-header[data-sticky] {\n  position: relative;\n  inset-block-start: 0;\n}'), '`.salt-header[data-sticky]` sets `position: relative`, not `sticky`'],
+    ['the sticky rule loses its edge', replacing(STICKY, '.salt-header[data-sticky] {\n  position: sticky;\n}'), 'sets no zero `inset-block-start`'],
+    ['the scriptless phone rule is written on the bare class', scriptlessOnBare, SCRIPTLESS_FAULT],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('chrome.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+})
+
+/*
+ * ID-4438: a carousel holds its controls row's space until script mounts the row, and only where
+ * script runs. The first case is the stylesheet as 3.1.0 shipped it, with no hold.
+ */
+describe('a carousel holds its controls row until script mounts it', () => {
+  const OPEN = '@media (scripting: enabled) {\n'
+  const SELECTOR = '  .salt-carousel:not(:has(> .salt-carousel__controls))::after {'
+  const HEIGHT = "    content: '';\n    min-block-size: max(2.75rem, 24px);"
+  const RULE = `${OPEN}${SELECTOR}\n${HEIGHT}\n  }\n}\n`
+  const MISSING = 'no `@media (scripting: enabled)` rule on `.salt-carousel:not(:has(> .salt-carousel__controls))::after`'
+  const EMPTY_BAND = 'so a reader without script gets an empty band'
+
+  it('passes the committed stylesheet, unspaced `>` and one-colon `:after` alike', () => {
+    expect(gate('primitives.css', (css) => css).code).toBe(0)
+    const { code, output } = gate('primitives.css', replacing(SELECTOR, '  .salt-carousel:not(:has(>.salt-carousel__controls)):after {'))
+    expect(output).not.toContain('controls row')
+    expect(code).toBe(0)
+  })
+
+  it('fails the 3.1.0 stylesheet, which held nothing', () => {
+    const { code, output } = gate('primitives.css', replacing(RULE, ''))
+    expect(output).toContain(MISSING)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the hold is drawn where script does not run too', replacing(RULE, `${SELECTOR.trim()}\n${HEIGHT}\n}\n`), `is drawn unconditionally, not only under \`@media (scripting: enabled)\`, ${EMPTY_BAND}`],
+    ['the hold is narrowed to wide viewports', replacing(OPEN, '@media (scripting: enabled) and (min-width: 40rem) {\n'), MISSING],
+    ['the hold reads any descendant rather than a direct child', replacing(SELECTOR, '  .salt-carousel:not(:has(.salt-carousel__controls))::after {'), MISSING],
+    ['the hold draws no box', replacing(HEIGHT, '    min-block-size: max(2.75rem, 24px);'), 'sets no `content`, so the pseudo-element is never drawn'],
+    ['the hold counts the gap as well', replacing(HEIGHT, "    content: '';\n    min-block-size: calc(max(2.75rem, 24px) + 1rem);"), 'holds `min-block-size: calc(max(2.75rem, 24px) + 1rem)`, not `.salt-button`’s `max(2.75rem, 24px)`'],
+    ['the hold loses its CSS-pixel floor', replacing(HEIGHT, "    content: '';\n    min-block-size: 2.75rem;"), 'holds `min-block-size: 2.75rem`, not `.salt-button`’s'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('primitives.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  it('fails when another stylesheet draws a carousel band outside the query', () => {
+    const { code, output } = gate('blocks.css', (css) => `${css}\n.salt-block[data-block='carousel'] .salt-carousel::after {\n  content: '';\n  block-size: 3.75rem;\n}\n`)
+    expect(output).toContain(`a carousel \`::after\` in blocks.css is drawn unconditionally, not only under \`@media (scripting: enabled)\`, ${EMPTY_BAND}`)
+    expect(code).toBe(1)
+  })
+})
+
+/*
+ * ID-4437: a card grid stands a section step under its heading or intro. The first case takes the
+ * rule out, as 3.1.0 shipped, where the cards sat flush at every width.
+ */
+describe('a grid stands a section step under its heading or intro', () => {
+  const STEP = '.salt-block > * + .salt-grid {\n  margin-block-start: var(--space-section-sm);\n}'
+  const ABSENT = 'no unconditional `.salt-block > * + .salt-grid` rule'
+
+  it('fails the 3.1.0 stylesheet, where the cards sat flush', () => {
+    const { code, output } = gate('blocks.css', replacing(STEP, ''))
+    expect(output).toContain(ABSENT)
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the step is written on every grid, the one opening a block too', replacing(STEP, '.salt-block > .salt-grid {\n  margin-block-start: var(--space-section-sm);\n}'), ABSENT],
+    ['the step is a fixed length', replacing(STEP, '.salt-block > * + .salt-grid {\n  margin-block-start: 2rem;\n}'), '`.salt-block > * + .salt-grid` sets `margin-block-start: 2rem`, not `var(--space-section-sm)`'],
+    ['the step holds on a wide screen only', replacing(STEP, `@media (min-width: 48rem) {\n  ${STEP.replace(/\n/g, '\n  ')}\n}`), ABSENT],
+    ['a later rule of the same weight zeroes it', appending('.salt-block > .salt-grid {\n  margin: 0;\n}'), '`.salt-block > .salt-grid` in blocks.css sets the grid’s block-start margin to `0` and wins over `.salt-block > * + .salt-grid`'],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  it('fails when a heavier rule in another file zeroes it on a phone', () => {
+    const { code, output } = gate('sections.css', appending('@media (max-width: 40rem) {\n  .salt-section .salt-block .salt-grid {\n    margin-block: 0;\n  }\n}'))
+    expect(output).toContain('`.salt-section .salt-block .salt-grid` in sections.css under `@media (max-width: 40rem)` sets the grid’s block-start margin to `0`')
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the step through the `margin` shorthand', replacing(STEP, '.salt-block > * + .salt-grid {\n  margin: var(--space-section-sm) 0 0;\n}')],
+    ['a rule of the same weight zeroing an opening grid before the step', replacing(STEP, `.salt-block > .salt-grid {\n  margin: 0;\n}\n\n${STEP}`)],
+  ])('passes %s', (_case, mutate) => {
+    const { code, output } = gate('blocks.css', mutate)
+    expect(output).toContain('PASS: ')
+    expect(code).toBe(0)
+  })
+})
+
+/*
+ * ID-4437: a desktop submenu is as wide as its longest label, from 12rem to 20rem, and the two in-flow
+ * submenus take their row. The first case puts back the rules as 3.1.0 shipped them.
+ */
+describe('a submenu is as wide as its longest label, and an in-flow one takes its row', () => {
+  const SIZING = '  inline-size: max-content;\n  min-inline-size: 12rem;\n  max-inline-size: 20rem;\n'
+  const PHONE = '    inline-size: auto;\n    max-inline-size: none;\n'
+  const DRAWER = '  inline-size: auto;\n  min-inline-size: 0;\n  max-inline-size: none;\n'
+  const shipped = (css) => replacing(DRAWER, '  min-inline-size: 0;\n')(replacing(PHONE, '')(replacing(SIZING, '  min-inline-size: 12rem;\n')(css)))
+  const PHONE_KEY = '`.salt-header__inner > .salt-nav .salt-nav__submenu`'
+  const DRAWER_KEY = '`.salt-drawer .salt-nav__submenu`'
+
+  it('fails the 3.1.0 stylesheet, where the panel was 12rem whatever it held', () => {
+    const { code, output } = gate('chrome.css', shipped)
+    expect(output).toContain('`.salt-nav__submenu` sets `inline-size: (nothing)`, not `max-content`')
+    expect(output).toContain('`.salt-nav__submenu` sets `max-inline-size: (nothing)`, not `20rem`')
+    expect(output).not.toContain('min-inline-size: (nothing)')
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the panel keeps a fixed width', replacing(SIZING, '  inline-size: 12rem;\n  min-inline-size: 12rem;\n  max-inline-size: 20rem;\n'), '`.salt-nav__submenu` sets `inline-size: 12rem`, not `max-content`'],
+    ['the panel loses its cap', replacing(SIZING, '  inline-size: max-content;\n  min-inline-size: 12rem;\n'), '`.salt-nav__submenu` sets `max-inline-size: (nothing)`, not `20rem`'],
+    ['the panel loses its floor', replacing(SIZING, '  inline-size: max-content;\n  max-inline-size: 20rem;\n'), '`.salt-nav__submenu` sets `min-inline-size: (nothing)`, not `12rem`'],
+    ['the phone header’s submenu keeps the desktop sizing', replacing(PHONE, ''), `the phone header’s in-flow submenu ${PHONE_KEY} sets \`inline-size: (nothing)\`, not \`auto\``],
+    ['the drawer’s submenu keeps the desktop cap', replacing(DRAWER, '  inline-size: auto;\n  min-inline-size: 0;\n'), `the drawer’s in-flow submenu ${DRAWER_KEY} sets \`max-inline-size: (nothing)\`, not \`none\``],
+  ])('fails when %s', (_case, mutate, message) => {
+    const { code, output } = gate('chrome.css', mutate)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  it('passes the phone reset spelt with the physical properties', () => {
+    const { code, output } = gate('chrome.css', replacing(PHONE, '    width: auto;\n    max-width: none;\n'))
+    expect(output).toContain('PASS: ')
+    expect(code).toBe(0)
+  })
+})
+
+/*
+ * ID-3754: a team card's contact links and the contact section's details links carry 2.5.8's 24 CSS px
+ * floor themselves, and the privacy line's link, in a sentence, takes none. The first case puts back
+ * the rules as 3.1.0 shipped them.
+ */
+describe('a one-per-line contact link carries its own 24px floor, and the privacy line’s link keeps its line', () => {
+  const WHAT = '✗ primitives.css: a one-per-line contact link carries the 24 CSS px target floor itself, and the privacy line’s link keeps its line\n'
+  const SHOWCASE_FLOOR = '  display: inline-block;\n  min-block-size: 24px;\n  min-inline-size: 24px;\n  max-inline-size: 100%;\n  color: var(--salt-section-ink, var(--color-ink));\n  text-decoration-line: underline;'
+  const SHOWCASE_SHIPPED = '  color: var(--salt-section-ink, var(--color-ink));\n  text-decoration-line: underline;'
+  const DETAILS = '.salt-contact__details .salt-contact__link {\n  display: inline-block;\n  min-block-size: 24px;\n  min-inline-size: 24px;\n  max-inline-size: 100%;\n}\n'
+
+  it('fails the 3.1.0 stylesheets, where neither link had a floor', () => {
+    const { code, output } = gatePair('blocks.css', replacing(SHOWCASE_FLOOR, SHOWCASE_SHIPPED), 'primitives.css', replacing(DETAILS, ''))
+    expect(output).toContain(WHAT)
+    expect(output).toContain('no unconditional `.salt-showcase__contact-link` rule in blocks.css sets `display`')
+    expect(code).toBe(1)
+  })
+
+  itEach([
+    ['the details links lose their floor', 'primitives.css', replacing(DETAILS, ''), 'no unconditional `.salt-contact__details .salt-contact__link` rule in primitives.css sets `display`'],
+    ['the team link is floored in rem, which a smaller root shrinks', 'blocks.css', replacing(SHOWCASE_FLOOR, SHOWCASE_FLOOR.replace('min-block-size: 24px', 'min-block-size: 1.5rem')), '`.salt-showcase__contact-link` in blocks.css floors min-block-size at `1.5rem`, which is not 24 CSS px at every root size'],
+    ['the team link stays inline, where no floor applies', 'blocks.css', replacing(SHOWCASE_FLOOR, SHOWCASE_FLOOR.replace('inline-block', 'inline')), 'writes `display: inline`, which takes no floor'],
+    ['the details links lose their width floor', 'primitives.css', replacing(DETAILS, DETAILS.replace('  min-inline-size: 24px;\n', '')), 'no unconditional `.salt-contact__details .salt-contact__link` rule in primitives.css floors min-inline-size'],
+    ['a card rule zeroes the team link’s floor', 'blocks.css', appending('.salt-grid .salt-showcase__contact-link {\n  min-block-size: 0;\n}'), '`.salt-grid .salt-showcase__contact-link` in blocks.css floors min-block-size at `0`, which is not 24 CSS px at every root size, over `.salt-showcase__contact-link`’s floor'],
+    ['the floor reaches the privacy line’s link', 'primitives.css', appending('.salt-contact__link {\n  min-block-size: 24px;\n}'), '`.salt-contact__link` in primitives.css gives `.salt-contact__link` a box or a floor outside `.salt-contact__details`'],
+  ])('fails when %s', (_case, file, mutate, message) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain(WHAT)
+    expect(output).toContain(message)
+    expect(code).toBe(1)
+  })
+
+  it('passes a floor spelt `max(1.5rem, 24px)`', () => {
+    const { code, output } = gate('blocks.css', replacing(SHOWCASE_FLOOR, SHOWCASE_FLOOR.replace('min-block-size: 24px', 'min-block-size: max(1.5rem, 24px)')))
+    expect(output).toContain('PASS: ')
+    expect(code).toBe(0)
   })
 })
 

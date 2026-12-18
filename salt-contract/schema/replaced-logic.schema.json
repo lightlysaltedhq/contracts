@@ -156,10 +156,10 @@
   },
   "examples": [
     {
-      "$schema": "https://unpkg.com/@lightlysaltedhq/salt-contract@1.0.0/schema/replaced-logic.schema.json",
+      "$schema": "https://unpkg.com/@lightlysaltedhq/salt-contract@4.0.0/schema/replaced-logic.schema.json",
       "site": "pilot-site",
       "platform": "nextjs",
-      "contract": "1.0.0",
+      "contract": "4.0.0",
       "sections": [
         {
           "section": "hero",
@@ -169,7 +169,7 @@
           ],
           "reason": "The hero draws the brand's diagonal cut, which no variant offers.",
           "since": "14/11/2026",
-          "verified": "1.0.0"
+          "verified": "4.0.0"
         },
         {
           "section": "locations",
@@ -180,7 +180,7 @@
           ],
           "reason": "Opening hours come from the client's booking system, not the locations collection.",
           "since": "14/11/2026",
-          "verified": "1.0.0"
+          "verified": "4.0.0"
         }
       ],
       "imageSizes": [

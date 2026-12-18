@@ -957,6 +957,32 @@ body {
 }
 
 /*
+ * The controls row's space is held until script mounts the row (ID-4438).
+ *
+ * The server draws no controls (carousel-track.json: "when script has mounted"), so the row
+ * arrived after hydration and pushed everything below the carousel down by the row and its gap:
+ * about 60px on Salt for Next.js (ID-3154). A pseudo-element as tall as the row stands in for it.
+ * It is a flex item of the same column, so it takes the same `gap` the row will, and once the row
+ * is a direct child the rule stops matching and the row takes over the space it held.
+ *
+ * Its height is `.salt-button`'s `min-block-size`, the height of a control and so of the row, at
+ * every root size: both are in `rem` under the same CSS-pixel floor. Measured in headless Chromium
+ * 159 on 11/12/2026 at 320 and 1280px, at 16px and 32px roots: the mounted row was 44px and 88px,
+ * as held, and the content below moved 0px where it had moved 60px and 120px.
+ *
+ * Only where script runs. A reader without it never gets the row, so holding space for one would
+ * leave an empty band under every carousel. A browser without `:has()` or without the `scripting`
+ * media feature drops the rule and shifts as before, with no empty band either. The row is
+ * mounted whatever the reader's motion preference, so `prefers-reduced-motion` changes nothing.
+ */
+@media (scripting: enabled) {
+  .salt-carousel:not(:has(> .salt-carousel__controls))::after {
+    content: '';
+    min-block-size: max(2.75rem, 24px);
+  }
+}
+
+/*
  * An `aria-disabled` control is dimmed but NOT removed from the tab order — that is the
  * whole reason it is `aria-disabled` and not `disabled`, and the stylesheet has to agree
  * with the markup or a reader sees an available button that does nothing.
@@ -1748,6 +1774,21 @@ textarea.salt-contact__input {
   color: var(--salt-section-ink, var(--color-ink));
   text-decoration-line: underline;
   text-underline-offset: 0.15em;
+}
+
+/*
+ * The phone and email links in the details column stand one per line, so they carry WCAG 2.5.8's
+ * 24 CSS px floor themselves, as `.salt-showcase__link` does: the column's 0.5rem gap shrinks with
+ * the root, and at an 8px root under Tailwind's preflight two links of one width sit 16px apart,
+ * centre to centre, so their 24px circles overlap (ID-3754). `24px`, not a `rem`, so it holds at
+ * any root size. Scoped to the details column because the privacy line's link is in a sentence,
+ * which 2.5.8 exempts, and an inline-block there would change the sentence's line box.
+ */
+.salt-contact__details .salt-contact__link {
+  display: inline-block;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  max-inline-size: 100%;
 }
 
 /*
