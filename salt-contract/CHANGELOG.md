@@ -4,11 +4,11 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
-## 4.0.0-rc.1 (18/12/2026)
+## 4.0.0 (26/12/2026)
 
-Private candidate. MAJOR under section 2 of the release policy: the shared stylesheet changes
-what existing sites display without any change to their markup. Both platforms must run
-conformance against this candidate before release.
+MAJOR under section 2 of the release policy: the shared stylesheet changes what existing sites
+display without any change to their markup. Both implementations passed conformance in isolated
+builds against candidate 1 (18/12/2026). Their shipped 3.4.0 stylesheets still need replacing.
 
 ### Breaking
 

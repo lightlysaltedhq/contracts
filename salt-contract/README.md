@@ -102,8 +102,10 @@ receives and the choices on offer.
 
 ## Status
 
-4.0.0-rc.1 is a private candidate. Both implementations need fresh conformance reports before
-release. See `CHANGELOG.md` for the changes to existing layouts and the Organisation type choices.
+Both implementations passed conformance against candidate 1 of 4.0.0 on 26/12/2026 in isolated
+builds with the candidate stylesheet. Salt for Next.js 0.20.0 passed all 148 fixtures and Salt
+for WordPress 6.5.0 passed all 153 on PHP 8.2 and 8.5. These runs verify compatibility, not
+adoption. See `CHANGELOG.md` for the layout changes and Organisation type choices.
 
 Version 3.3.0 adds reciprocal project fields. Set `sources.sectors.projects` or
 `sources.services.projects` to true alongside the case studies source. Enable

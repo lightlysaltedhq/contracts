@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/organisation-types.schema.json",
-  "version": "4.0.0-rc.1",
+  "version": "4.0.0",
   "$comment": "The Organisation type a site tells search engines it is (the site setting Salt for WordPress keeps under Site Settings, Company, Schema, and Salt for Next.js in its company global's orgType). Both platforms offered only organization and local_business. The owner ruled on 11/12/2026 (ID-4436) that the list is the contract's, built on both platforms, and that it holds every schema.org subtype of LocalBusiness, ProfessionalService among them, so a design practice can say it is one (Salt for WordPress ID-4371). For 4.0.0 he added an architectural practice and a renewable energy installer, which schema.org has no type for (Salt additions, below). Generated from the schema.org vocabulary by scripts/salt_organisation_types.mjs, which also checks it; the labels are the contract's own.",
   "source": {
     "vocabulary": "schema.org",
