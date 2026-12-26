@@ -1044,6 +1044,60 @@ const WORDMARK_WRAP = '  overflow-wrap: anywhere;\n'
 const IMAGE_FIT = '  object-fit: contain;\n'
 const appending = (addition) => (css) => `${css}\n${addition}\n`
 
+describe('control target floors', () => {
+  const both = ['block', 'inline']
+  for (const [selector, axes, file = 'chrome.css'] of [
+    ['.salt-header__burger', both],
+    ['.salt-drawer__close', both],
+    ['.salt-footer__social-link', both],
+    ['.salt-showcase__social-link', both, 'blocks.css'],
+    ['.salt-display-preferences__controls button', both],
+    ['.salt-display-preferences__summary', ['block']],
+    ['.salt-header__phone', ['block']],
+    ['.salt-header__inner > .salt-header__phone', ['inline']],
+    ['.salt-theme-toggle', both],
+    ['.salt-nav__toggle', both],
+  ]) {
+    for (const axis of axes) {
+      const property = `min-${axis}-size`
+      const floor = `${property}: max(2.75rem, 24px);`
+      const alias = axis === 'block' ? 'min-height' : 'min-width'
+      for (const [label, replacement] of [['missing', ''], ['rem only', `${property}: 2.75rem;`], ['cancelled', `${floor}\n  ${alias}: 0;`]]) {
+        it(`rejects ${selector} with ${property} ${label}`, () => {
+          const { code, output } = gate(file, (source) => {
+            const blocks = source.split(`${selector} {`).slice(1).map((part) => part.split(/\n *}/)[0]).filter((body) => body.includes(floor))
+            expect(blocks).toHaveLength(1)
+            const rule = `${selector} {${blocks[0]}`
+            return replacing(rule, rule.replace(floor, replacement))(source)
+          })
+          assert.equal(code, 1, output)
+          expect(output).toContain('control target floors')
+        })
+      }
+    }
+  }
+
+  itEach([
+    ['a narrower icon-only range', 'chrome.css', replacing('@media (max-width: 40rem) {', '@media (max-width: 39rem) {')],
+    ['a physical override at the boundary', 'blocks.css', appending('@media (min-width: 40rem) { .salt-header__inner > .salt-header__phone { min-width: 1rem; } }')],
+    ['a more specific preferences rule', 'blocks.css', appending('.salt-display-preferences__group button:hover { min-height: 23px; }')],
+    ['a reset in another sheet', 'chrome.css', appending('.salt-showcase__social-link { all: unset; }')],
+    ['a capped max', 'chrome.css', appending('.salt-drawer__close { min-width: min(1rem, max(2.75rem, 24px)); }')],
+  ])('rejects %s', (_case, file, mutate) => {
+    const { code, output } = gate(file, mutate)
+    expect(output).toContain('control target floors')
+    expect(code).toBe(1)
+  })
+
+  it('allows physical floors, summary width and a wide phone override', () => {
+    const { code, output } = gate('chrome.css', appending(`
+.salt-display-preferences__summary { min-width: 0; }
+.salt-header__burger { min-height: 24px; }
+@media (min-width: 41rem) { .salt-header__inner > .salt-header__phone { min-width: 0; } }`))
+    assert.equal(code, 0, output)
+  })
+})
+
 /* The arrow's colour rule ends the carousel branch; a labelled icon's own rule ends the same way, so the branch is named. */
 const arrowColour = (value) =>
   replacing("[data-block='carousel'] .salt-arrow > .salt-icon {\n  color: inherit;\n}", `[data-block='carousel'] .salt-arrow > .salt-icon {\n  color: ${value};\n}`)
