@@ -4,12 +4,13 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
-## 4.1.0-rc.1 (27/12/2026)
+## 4.1.0 (27/12/2026)
 
-Private candidate. Both platforms must run conformance against it before release. MINOR by owner decision on 27/12/2026, an exception to section 2 of the release policy: the
+MINOR by owner decision on 27/12/2026, an exception to section 2 of the release policy: the
 stylesheet changes what unchanged markup displays, and the Script row makes the hover change MAJOR.
 They are small corrections to the header's menus with no markup or field change. No content or field
-migration is required.
+migration is required. Both implementations passed conformance in isolated builds against
+candidate 1 (27/12/2026). Neither has adopted it yet.
 
 ### Changed
 
