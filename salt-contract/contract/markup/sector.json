@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "4.1.0-rc.1",
+  "version": "4.1.0",
   "id": "sector",
   "kind": "view",
   "summary": "A sector page, drawn only while the site has sector pages on.",

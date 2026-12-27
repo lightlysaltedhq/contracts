@@ -102,8 +102,10 @@ receives and the choices on offer.
 
 ## Status
 
-4.1.0-rc.1 is a private candidate. Both implementations need fresh conformance reports before
-release. See `CHANGELOG.md` for the changes to the header's menus.
+Both implementations passed conformance against candidate 1 of 4.1.0 on 27/12/2026 in isolated
+builds. Salt for Next.js passed all 148 fixtures and Salt for WordPress passed all 153 on PHP 8.2
+and 8.5. These runs verify compatibility, not adoption. See `CHANGELOG.md` for the changes to the
+header's menus.
 
 Both implementations passed conformance against candidate 1 of 4.0.0 on 26/12/2026 in isolated
 builds with the candidate stylesheet. Salt for Next.js 0.20.0 passed all 148 fixtures and Salt
