@@ -498,9 +498,8 @@ button.salt-theme-toggle {
  * since the wash is gone there; a border rather than an outline, so the focus ring, which is an
  * outline, still draws over it. Still no underline.
  *
- * No submenu needs a pointer bridge for this. Salt's submenu opens on its toggle or on focus,
- * never on hover, and it starts at the item's own edge (`inset-block-start: 100%`), so there is no
- * gap for the pointer to cross.
+ * No submenu needs a pointer bridge for this. An enhanced submenu starts at the header's edge, a
+ * few pixels below its item, and the hover intent's 250ms closing delay carries the pointer across.
  */
 .salt-nav__sublink[aria-current='page'] {
   background: var(--color-brand-tint);
@@ -633,6 +632,13 @@ span.salt-nav__sublink {
   padding-inline: 0.5rem;
   background: none;
   border: 0;
+}
+
+/* In the drawer the rows touch, so the focused control is painted above the next row. Its hover
+   background would otherwise cover the bottom of the focus ring. */
+.salt-drawer :is(.salt-nav__link, .salt-nav__sublink, .salt-nav__toggle):focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 /*
@@ -1132,6 +1138,23 @@ button.salt-nav__toggle {
   background: var(--color-brand-tint);
 }
 
+/* In the drawer, a mega menu none of whose links has a picture draws no frames, so its labels
+   start where an ordinary submenu's do instead of a picture's width further in. */
+.salt-drawer .salt-nav__item[data-mega] > .salt-nav__submenu:not(:has(.salt-nav__media > img)) .salt-nav__sublink {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.salt-drawer .salt-nav__item[data-mega] > .salt-nav__submenu:not(:has(.salt-nav__media > img)) .salt-nav__media {
+  display: none;
+}
+
+.salt-drawer
+  .salt-nav__item[data-mega]
+  > .salt-nav__submenu:not(:has(.salt-nav__media > img))
+  :is(.salt-nav__label, .salt-nav__description) {
+  grid-column: 1;
+}
+
 @media (min-width: 48.01rem) {
   /* Place ordinary panels against the header so the widest can still fit at the end of the
      row. Follow the parent where anchor positioning is available; otherwise use the end edge. */
@@ -1288,6 +1311,38 @@ button.salt-nav__toggle {
     overflow: hidden;
     border-radius: var(--radius-sm);
     background: var(--color-brand-tint);
+  }
+}
+
+/* Menus open with a short fade and drop. Closing stays instant, so a panel being swapped out
+   never lingers over the next. */
+@keyframes salt-nav-fade {
+  from {
+    opacity: var(--opacity-invisible, 0);
+  }
+}
+
+@keyframes salt-nav-drop {
+  from {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salt-nav__toggle .salt-icon {
+    transition: transform 250ms var(--ease-in-out, ease-in-out);
+  }
+
+  .salt-nav__item[data-open] > .salt-nav__submenu {
+    animation-name: salt-nav-fade, salt-nav-drop;
+    animation-duration: 180ms, 220ms;
+    animation-timing-function: var(--ease-in-out, ease-in-out);
+  }
+
+  .salt-nav__sublink {
+    transition:
+      background-color 150ms,
+      color 150ms;
   }
 }
 

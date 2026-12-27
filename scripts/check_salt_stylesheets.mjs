@@ -6821,6 +6821,48 @@ const CONTRACTS = [
   },
   {
     file: 'chrome.css',
+    what: 'drawer focus, picture-free rows and submenu motion',
+    why: 'Fixtures cannot see a covered focus ring, an empty picture column or motion that ignores the reader’s preference.',
+    check: (rules) => {
+      const empty = '.salt-drawer .salt-nav__item[data-mega] > .salt-nav__submenu:not(:has(.salt-nav__media > img))'
+      const open = '.salt-nav__item[data-open] > .salt-nav__submenu'
+      const motion = '@media (prefers-reduced-motion: no-preference)'
+      const ease = 'var(--ease-in-out, ease-in-out)'
+      const required = [
+        ['.salt-drawer :is(.salt-nav__link, .salt-nav__sublink, .salt-nav__toggle):focus-visible', { position: 'relative', 'z-index': '1' }],
+        [`${empty} .salt-nav__sublink`, { 'grid-template-columns': 'minmax(0, 1fr)' }],
+        [`${empty} .salt-nav__media`, { display: 'none' }],
+        [`${empty} :is(.salt-nav__label, .salt-nav__description)`, { 'grid-column': '1' }],
+        ['from', { opacity: 'var(--opacity-invisible, 0)' }, '@keyframes salt-nav-fade'],
+        ['from', { transform: 'translateY(-6px)' }, '@keyframes salt-nav-drop'],
+        ['.salt-nav__toggle .salt-icon', { transition: `transform 250ms ${ease}` }, motion],
+        [open, { 'animation-name': 'salt-nav-fade, salt-nav-drop', 'animation-duration': '180ms, 220ms', 'animation-timing-function': ease }, motion],
+        ['.salt-nav__sublink', { transition: 'background-color 150ms, color 150ms' }, motion],
+      ]
+      for (const [selector, expected, scope = ''] of required) {
+        const matching = rules.filter((rule) => rule.selectors.includes(normalise(selector)) && rule.at.join(' ') === scope)
+        for (const [property, value] of Object.entries(expected)) {
+          const actual = matching.map((rule) => rule.declarations[property]).filter((v) => v !== undefined).at(-1)
+          if (actual?.replace(/\s+/g, ' ') !== value) return `${scope} ${selector} needs ${property}: ${value}`
+        }
+      }
+      for (const rule of rules) {
+        for (const selector of rule.selectors) {
+          if (!selector.includes('.salt-nav__')) continue
+          for (const property of rule.order) {
+            if (!/^(animation|transition)(-|$)/i.test(property)) continue
+            if (!welcomesMotion(rule.at)) return `${selector} sets ${property} without a motion preference guard`
+            if (selector.endsWith('.salt-nav__submenu') && (selector !== open || !property.startsWith('animation-'))) {
+              return `only the open submenu may animate, using explicit animation properties: ${selector} sets ${property}`
+            }
+          }
+        }
+      }
+      return null
+    },
+  },
+  {
+    file: 'chrome.css',
     what: 'a mega menu\u2019s open panel stays inside the viewport',
     why:
       'An absolutely placed panel that runs past an edge of the viewport puts its links off screen ' +

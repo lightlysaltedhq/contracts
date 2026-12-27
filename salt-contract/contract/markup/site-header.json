@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/markup.schema.json",
-  "version": "4.0.0",
+  "version": "4.1.0-rc.1",
   "id": "site-header",
   "kind": "component",
   "root": {
@@ -581,7 +581,7 @@
   "script": {
     "kind": "progressive",
     "withoutScript": "Links, submenus shown on hover and focus-within, and a noscript style that shows the full nav in place of the burger. A mega menu is a plain list of each link's label and description: its pictures are hidden until script marks the item data-enhanced.",
-    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height. A mega menu's panel with its pictures, opened by its toggle or by a mouse's hover intent, and the rows panel's preview. As a cards panel (data-mega cards) opens, script measures its item's inline offset from the header's inline start and writes it on the item through the CSSOM as --salt-mega-inline-start (token-layer.json), removing it as the panel closes; chrome.css clamps the panel to the header's measure, so a wrong or missing value never puts it past the viewport."
+    "withScript": "Disclosure buttons for submenus, the burger opening a modal drawer dialog, the theme toggle, a sticky-focus guard and the measured header height. In the bar, a mouse's hover intent also opens any submenu, ordinary or mega. A mega menu's panel with its pictures, and the rows panel's preview. As a cards panel (data-mega cards) opens, script measures its item's inline offset from the header's inline start and writes it on the item through the CSSOM as --salt-mega-inline-start (token-layer.json), removing it as the panel closes; chrome.css clamps the panel to the header's measure, so a wrong or missing value never puts it past the viewport."
   },
   "uses": [
     "button",
@@ -629,7 +629,7 @@
     },
     {
       "topic": "accessibility",
-      "text": "Keyboard and hover intent in a mega menu. The item's own link always goes to its page; the panel opens and closes by its toggle, by click, tap, Enter or Space, as every submenu does, and Escape closes it and returns focus to the toggle. Focus leaving the item closes its panel. Tab order is the links' document order, picture, label and description being one link. A mouse adds hover, and nothing else does: only a pointer whose pointerType is mouse, only while the bar is shown (above the drawer's 48rem) on a device that matches (hover: hover) and (pointer: fine). Resting on a mega item opens its panel after 90ms, through the toggle, so there is one open state (data-open on the item, aria-expanded on the toggle). While a panel hover opened is open, resting on another mega item swaps to it after 150ms, so the pointer can cross a neighbour on its way down. Leaving the item closes a panel hover opened after 250ms, unless the pointer comes back to the item or into the panel, which is inside it; that delay is also what carries the pointer across the gap between the item and a panel placed on the header. A panel opened by its toggle, by any input, is never replaced or closed by hover; pressing the toggle of a panel hover opened keeps it open rather than closing it under the pointer. Crossing the 48rem breakpoint closes any open panel. No timing applies to touch or to the keyboard. Whether a panel was opened by hover is script's own state, never written to the markup."
+      "text": "Keyboard and hover intent in every submenu, ordinary and mega (hover on ordinary submenus since 4.1.0, the owner's decision of 27/12/2026). The item's own link always goes to its page; the panel opens and closes by its toggle, by click, tap, Enter or Space, as every submenu does, and Escape closes it and returns focus to the toggle. Focus leaving the item closes its panel. Tab order is the links' document order, picture, label and description being one link. A mouse adds hover, and nothing else does: only a pointer whose pointerType is mouse, only while the bar is shown (above the drawer's 48rem) on a device that matches (hover: hover) and (pointer: fine). Resting on an item with a submenu opens its panel after 90ms, through the toggle, so there is one open state (data-open on the item, aria-expanded on the toggle). While a panel hover opened is open, resting on another item with a submenu swaps to it after 150ms, so the pointer can cross a neighbour on its way down. Leaving the item closes a panel hover opened after 250ms, unless the pointer comes back to the item or into the panel, which is inside it; that delay is also what carries the pointer across the gap between the item and a panel placed on the header. A panel opened by its toggle, by any input, is never replaced or closed by hover; pressing the toggle of a panel hover opened keeps it open rather than closing it under the pointer. Crossing the 48rem breakpoint closes any open panel. No timing applies to touch or to the keyboard. Whether a panel was opened by hover is script's own state, never written to the markup."
     },
     {
       "topic": "stylesheet-only",
@@ -649,7 +649,8 @@
         "The id site-navigation on the main navigation, in place of navigation (SC-006).",
         "The ids site-header__submenu-<n>, site-header__drawer-navigation and site-header__drawer-submenu-<n>, counting from 1, in place of the salt-header-nav-submenu-<n> ones it builds from idPrefix and counts from 0 (SC-012). The idPrefix prop goes, since an override would write ids outside the contract.",
         "Move the noscript style SiteHeader draws as its first child into the document head (page.json): inside the header it is non-conforming HTML.",
-        "Mega menus: a mega switch and a description on each navigation entry, the picture by the picture rule, and the panel drawn by core in this markup, leaving RenderSubmenu (data-submenu site) for a site that draws its own; the hover intent, the cards panel's measured offset and the rows preview in its header script."
+        "Mega menus: a mega switch and a description on each navigation entry, the picture by the picture rule, and the panel drawn by core in this markup, leaving RenderSubmenu (data-submenu site) for a site that draws its own; the cards panel's measured offset and the rows preview in its header script.",
+        "Hover intent on every submenu in the bar, ordinary and mega, in its header script (4.1.0)."
       ]
     },
     "wordpress": {
@@ -719,7 +720,8 @@
         "Rename to salt-header and salt-nav*; the burger, drawer, submenu disclosure, phone link and theme toggle; data-site-header. data-sticky in place of is-sticky, and the id site-navigation on the main navigation (SC-006). The bar's and the drawer's ids exactly as the ruling note fixes them (SC-012).",
         "The noscript style setting --salt-header-phone-menu, --salt-header-phone-burger and --salt-header-phone-wrap, printed in the document head (page.json).",
         "SC-019: the submenu toggle's span form carries no type; the theme toggle's server form is the empty span[aria-hidden]; the drawer dialog carries open; the phone glyph carries no data-size.",
-        "Mega menus: the mega checkbox on top-level menu items, saved only from the Menus screen's own form so the Customizer, the REST API and code never clear it; the walker draws the picture, label and description in this markup from the menu item's Description and the picture rule; the hover intent, the cards panel's measured offset and the rows preview in its header script."
+        "Mega menus: the mega checkbox on top-level menu items, saved only from the Menus screen's own form so the Customizer, the REST API and code never clear it; the walker draws the picture, label and description in this markup from the menu item's Description and the picture rule; the cards panel's measured offset and the rows preview in its header script.",
+        "Hover intent on every submenu in the bar, ordinary and mega, in its header script (4.1.0)."
       ]
     }
   }
