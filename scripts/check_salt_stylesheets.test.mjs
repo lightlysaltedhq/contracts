@@ -3064,7 +3064,7 @@ describe('the end opacity rungs fall back to their own ends', () => {
   const BADGE = '.salt-block[data-filtered] .salt-showcase__meta {\n  opacity: var(--opacity-invisible, 0);'
   const RADII = 'every corner radius and opacity reads a scale token'
   itEach([
-    ['the arrow at rest loses its fallback', replacing(REST, REST.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible)')), 'marks --opacity-invisible optional, but 1 of its 2 read(s) have no fallback'],
+    ['the arrow at rest loses its fallback', replacing(REST, REST.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible)')), 'marks --opacity-invisible optional, but 1 of its 3 read(s) have no fallback'],
     ['the badge fades to a literal other than its end', replacing(BADGE, BADGE.replace('var(--opacity-invisible, 0)', 'var(--opacity-invisible, 0.4)')), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
     ['another rung borrows the fallback', appending('.salt-note {\n  opacity: var(--opacity-medium, 0.5);\n}'), 'only `--opacity-invisible` and `--opacity-opaque` carry a fallback'],
   ])('fails when %s', (_case, mutate, message) => {

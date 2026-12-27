@@ -4,6 +4,24 @@ Newest first. Dates are DD/MM/YYYY. What each part of a version means, and how a
 announced and migrated, is in `RELEASE-POLICY.md`. Decisions cited as `SC-nnn` are in Lightly
 Salted's decision log for Product Salt.
 
+## 4.1.0-rc.1 (27/12/2026)
+
+Private candidate. Both platforms must run conformance against it before release. MINOR by owner decision on 27/12/2026, an exception to section 2 of the release policy: the
+stylesheet changes what unchanged markup displays, and the Script row makes the hover change MAJOR.
+They are small corrections to the header's menus with no markup or field change. No content or field
+migration is required.
+
+### Changed
+
+- Script opens ordinary submenus on a mouse's hover as it does mega menus, with the same delays and
+  only in the bar. Touch, the keyboard and the drawer are unchanged.
+- Submenus fade and drop in as they open, and the arrow turns smoothly. Closing is instant, and
+  reduced motion gets none of it.
+- In the drawer, a mega menu none of whose links has a picture starts its labels where an ordinary
+  submenu does. One with any picture keeps its layout.
+- In the drawer, a focused link or toggle is painted above the next row, whose hover background
+  covered the bottom of its focus ring.
+
 ## 4.0.0 (26/12/2026)
 
 MAJOR under section 2 of the release policy: the shared stylesheet changes what existing sites
