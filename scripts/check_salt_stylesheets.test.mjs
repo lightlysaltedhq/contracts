@@ -2542,6 +2542,26 @@ describe('each remaining contract fails when the property it holds is taken away
   })
 })
 
+describe('drawer focus, picture-free rows and submenu motion', () => {
+  const empty = '.salt-nav__submenu:not(:has(.salt-nav__media > img))'
+  itEach([
+    ['a focused control sinks under its neighbour', replacing(':focus-visible {\n  position: relative;\n  z-index: 1;', ':focus-visible {\n  position: relative;\n  z-index: 0;')],
+    ['a mixed menu loses its picture column', replacing(`${empty} .salt-nav__sublink`, '.salt-nav__submenu .salt-nav__sublink')],
+    ['an empty picture frame still paints', replacing(`${empty} .salt-nav__media {\n  display: none;`, `${empty} .salt-nav__media {\n  display: block;`)],
+    ['a description creates an implicit second column', replacing(`${empty}\n  :is(.salt-nav__label, .salt-nav__description)`, `${empty}\n  .salt-nav__label`)],
+    ['the fade starts opaque', replacing('@keyframes salt-nav-fade {\n  from', '@keyframes salt-nav-fade {\n  to')],
+    ['the drop runs upwards', replacing('translateY(-6px)', 'translateY(6px)')],
+    ['the two timings are swapped', replacing('180ms, 220ms', '220ms, 180ms')],
+    ['motion is enabled for reduced motion', replacing('@media (prefers-reduced-motion: no-preference) {\n  .salt-nav__toggle', '@media (prefers-reduced-motion: reduce) {\n  .salt-nav__toggle')],
+    ['the panel animates on close too', appending('@media (prefers-reduced-motion: no-preference) { .salt-nav__submenu { animation: salt-nav-fade 180ms; } }')],
+    ['a later shorthand cancels opening', appending('@media (prefers-reduced-motion: no-preference) { .salt-nav__item[data-open] > .salt-nav__submenu { animation: none; } }')],
+  ])('fails when %s', (_case, mutate) => {
+    const { code, output } = gate('chrome.css', mutate)
+    expect(output).toContain('✗ chrome.css: drawer focus, picture-free rows and submenu motion\n')
+    expect(code).toBe(1)
+  })
+})
+
 /* A mega menu's open panel stays inside the viewport (site-header.json, ID-4466). */
 const MEGA_OPEN = '  .salt-header__inner > .salt-nav .salt-nav__item[data-mega][data-open] > .salt-nav__submenu {\n    box-sizing: border-box;\n'
 describe('a mega menu\u2019s open panel stays inside the viewport', () => {
