@@ -5094,6 +5094,76 @@ const CONTRACTS = [
   },
   {
     file: 'chrome.css',
+    what: 'control target floors reach 24 CSS px on each required axis',
+    why:
+      'one minimum cannot protect both dimensions. The preferences summary needs height only, ' +
+      'and the header phone needs a width floor while its number is hidden, through 40rem.',
+    check: (_rules, all) => {
+      const [height, width] = AXES.map(({ properties }) => properties)
+      const both = [height, width]
+      const phoneIcon = '.salt-header__inner > .salt-header__phone'
+      const names = new Set([...ALL_PROPERTIES, 'all'])
+      const sizing = []
+      for (const [file, rules] of all) {
+        for (const rule of rules) {
+          const declarations = declarationsOf(rule, names)
+          if (!declarations.length) continue
+          for (const selector of rule.selectors) {
+            const subject = unwrapMatchesAny(keyCompound(stripNegations(selector)))
+            if (/::|:(before|after)\b/i.test(subject)) continue
+            sizing.push({
+              file, selector, declarations, queries: conditional(rule.at), rank: specificity(selector),
+              type: compoundType(subject), classes: requiredClasses(subject),
+            })
+          }
+        }
+      }
+
+      for (const [own, axes, types, file = 'chrome.css'] of [
+        ['.salt-header__burger', both, ['button']],
+        ['.salt-drawer__close', both, ['button']],
+        ['.salt-footer__social-link', both, ['a']],
+        ['.salt-showcase__social-link', both, ['a'], 'blocks.css'],
+        ['.salt-display-preferences__controls button', both, ['button']],
+        ['.salt-display-preferences__summary', [height], ['summary']],
+        ['.salt-header__phone', [height], ['a']],
+        [phoneIcon, [width], ['a']],
+        ['.salt-theme-toggle', both, ['button', 'span']],
+        ['.salt-nav__toggle', both, ['button', 'span']],
+      ]) {
+        const [key] = requiredClasses(keyCompound(own)) // Preferences buttons have no class.
+        const iconOnly = own === phoneIcon
+        const owners = sizing.filter((rule) => {
+          if (rule.file !== file || unwrapMatchesAny(rule.selector) !== own) return false
+          if (!iconOnly) return rule.queries.length === 0
+          return rule.queries.length === 1 && /^@media\s*\(max-width:\s*40rem\)$/i.test(rule.queries[0])
+        })
+        for (const axis of axes) {
+          const owner = owners.find(({ declarations }) => declarations.some(({ property }) => axis.includes(property)))
+          if (!owner) return `no ${iconOnly ? 'max-width: 40rem' : 'unconditional'} \`${own}\` rule in ${file} floors ${axis[0]}`
+          /* As in overriders(), refuse ties rather than guess stylesheet order. Only a
+             strictly wider query misses the phone icon at the inclusive 40rem boundary. */
+          for (const { selector, rank, queries, declarations, file: sheet, type, classes } of sizing) {
+            if (type && !types.includes(type)) continue
+            if (classes.size && !classes.has(key)) continue
+            if (iconOnly && queries.some((q) => Number(/^@media\s*\(min-width:\s*([\d.]+)rem\)$/i.exec(q)?.[1]) > 40)) continue
+            for (const { property, value } of declarations) {
+              if (property !== 'all' && !axis.includes(property)) continue
+              if (!isImportant(value) && rank && owner.rank && outranks(owner.rank, rank)) continue
+              /* Only a direct px term guarantees the floor. A max nested in min() can be capped. */
+              const literal = value.trim().toLowerCase()
+              const terms = /^max\(([^()]*)\)$/.exec(literal)?.[1].split(',') ?? [literal]
+              if (property !== 'all' && terms.some((term) => px(term) >= 24)) continue
+              return `\`${selector}\` in ${sheet} sets \`${property}: ${value.trim()}\`, leaving \`${own}\` without a 24 CSS px floor on ${axis[0]}`
+            }
+          }
+        }
+      }
+      return null
+    },
+  },
+  {
+    file: 'chrome.css',
     what: 'a mount-gated toggle\u2019s hit-area floor reaches the placeholder the server sends',
     why:
       'both of the header\u2019s toggles are mount-gated \u2014 the submenu\u2019s because a ' +
