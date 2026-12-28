@@ -193,6 +193,19 @@ def main():
     # and raised nothing, which reads as a design decision. The contract now declares the dependency.
     check('a family supplied without what it requires raises',
           lambda: build(scales={'space': ['1']}, emit_adapter=False), want_error='requires')
+    # Optional families: supplied, each is written under its own id and property; omitted, neither
+    # leaves a trace, so a scale written before they existed builds exactly what it did.
+    def writes_blur_and_distance():
+        T = build_tokens(minimal_preset(), IDENT, dict(MINIMAL_SCALES, blur={'sm': 'var(--b)'},
+                                                       distance={'sm': 'var(--d)'}))
+        got = {t: (T[t]['css'], T[t]['$value']) for t in ('blur.radius.sm', 'motion.distance.sm')}
+        assert got == {'blur.radius.sm': ('--blur-radius-sm', 'var(--b)'),
+                       'motion.distance.sm': ('--distance-sm', 'var(--d)')}, got
+        without = build_tokens(minimal_preset(), IDENT, MINIMAL_SCALES)
+        added = {t for t, _ in T.items()} - {t for t, _ in without.items()}
+        assert added == set(got), added
+    check('blur and distance are written when supplied and absent when not',
+          writes_blur_and_distance)
     # Ruling: one implementation. emit.py writes the implementation's scale values as they are, so
     # a value only exact decimal gets right (and a real theme never exercises) must arrive intact:
     # a second derivation inside the emitter would agree on every real theme and differ here.
