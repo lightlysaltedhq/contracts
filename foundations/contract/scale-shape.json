@@ -53,11 +53,11 @@
       "steps": ["invisible", "subtle", "light", "medium", "strong", "heavy", "opaque"]
     },
     "blur": {
-      "type": "dimension", "css": "--blur-{k}", "group": "primitives",
+      "type": "dimension", "css": "--blur-radius-{k}", "group": "primitives",
       "steps": ["sm"],
       "optional": true,
       "what": "Blur radius, for a filter or a backdrop filter. Optional.",
-      "$why": "A panel that softens as it fades had no blur to name, so a build borrowed a spacing rung, and retuning the spacing scale would have changed a filter. One rung, because one is used. The property is in Tailwind v4's `--blur-*` theme namespace, as `--radius-*`, `--shadow-*` and `--ease-*` are in theirs: where a product loads these tokens over Tailwind's theme, `blur-sm` and `backdrop-blur-sm` take the product's value. Tailwind's other blur rungs keep its own values, so its `xs` need not be smaller than this `sm`."
+      "$why": "A panel that softens as it fades had no blur to name, so a build borrowed a spacing rung, and retuning the spacing scale would have changed a filter. One rung, because one is used. The property is `--blur-radius-*`, not `--blur-*`: Tailwind v4 owns the `--blur-*` theme namespace (`--blur-sm` is one of its own rungs), so a bare `--blur-sm` here would change what `blur-sm` and `backdrop-blur-sm` draw wherever a product loads these tokens over Tailwind's theme. `radius` also says what the value is."
     },
 
     "duration": {

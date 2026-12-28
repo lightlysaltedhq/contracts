@@ -331,7 +331,7 @@ _SCALE_TOKEN_IDS = {
     'borderWidth': ('border.width.{k}', None, {}),
     'focusRing': ('border.focus.{k}', None, {}),
     'opacity': ('opacity.{k}', None, {}),
-    'blur': ('blur.{k}', None, {}),
+    'blur': ('blur.radius.{k}', None, {}),
     'duration': ('motion.duration.{k}', None, {}),
     'easing': ('motion.easing.{k}', None, {}),
     'stagger': ('motion.stagger.delay', None, {}),

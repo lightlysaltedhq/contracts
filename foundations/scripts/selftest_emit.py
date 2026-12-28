@@ -198,8 +198,8 @@ def main():
     def writes_blur_and_distance():
         T = build_tokens(minimal_preset(), IDENT, dict(MINIMAL_SCALES, blur={'sm': 'var(--b)'},
                                                        distance={'sm': 'var(--d)'}))
-        got = {t: (T[t]['css'], T[t]['$value']) for t in ('blur.sm', 'motion.distance.sm')}
-        assert got == {'blur.sm': ('--blur-sm', 'var(--b)'),
+        got = {t: (T[t]['css'], T[t]['$value']) for t in ('blur.radius.sm', 'motion.distance.sm')}
+        assert got == {'blur.radius.sm': ('--blur-radius-sm', 'var(--b)'),
                        'motion.distance.sm': ('--distance-sm', 'var(--d)')}, got
         without = build_tokens(minimal_preset(), IDENT, MINIMAL_SCALES)
         added = {t for t, _ in T.items()} - {t for t, _ in without.items()}
