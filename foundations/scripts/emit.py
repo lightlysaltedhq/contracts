@@ -331,9 +331,11 @@ _SCALE_TOKEN_IDS = {
     'borderWidth': ('border.width.{k}', None, {}),
     'focusRing': ('border.focus.{k}', None, {}),
     'opacity': ('opacity.{k}', None, {}),
+    'blur': ('blur.{k}', None, {}),
     'duration': ('motion.duration.{k}', None, {}),
     'easing': ('motion.easing.{k}', None, {}),
     'stagger': ('motion.stagger.delay', None, {}),
+    'distance': ('motion.distance.{k}', None, {}),
     'durationExtended': ('motion.duration.{k}', None,
                          {'description': 'Ambient-loop rung above `ambient`, for motion measured in '
                                          'tens of seconds rather than hundreds of milliseconds. '

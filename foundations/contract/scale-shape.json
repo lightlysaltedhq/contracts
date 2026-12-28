@@ -1,6 +1,6 @@
 {
   "$comment": "The SHAPE of the non-colour scales: which structural families exist, what their rungs are called, the CSS custom property each rung emits, and the rules that bind them. It carries no values. An implementation supplies what `--radius-sm` IS, exactly as it supplies what `--color-surface` is. Before this file existed the shape lived only as a Python constant (SCALE_SHAPE in scripts/emit.py), so an implementation in any other language could learn the rung names only by reading Python, and in practice hand-rolled its own. emit.py now reads this file and holds no copy of it. scripts/scale_tokens.mjs, exported as `./scale-tokens`, is the one implementation: it derives every scale token from this file and a scale's values alone, and emit.py builds its own scale tokens by calling it.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "$noValues": "Names, never values. v2.0.0 shipped these families as DEFAULT_SCALES carrying real numbers, which handed one product's page frame and type rungs to every implementation as if they were the contract's, and made the extraction's byte-identity proof circular: it passed with no scales supplied at all. So a scale is required, it has no default, and nothing here says how big, how long or how heavy anything is, with one exception: the two structural constants in `spaceBase.alsoEmits` (a zero and a hairline), which are the same in every implementation. Rung names are shared vocabulary, which is what lets two implementations swap a component, so a new rung is a change to this file with a reason, never a value passed in quietly.",
   "$order": "Family order is emitted order. The emitter adds each family's tokens to its token table in the sequence the families appear here, and every emitted file is written from that table (grouped by domain, each domain where its first token falls). Reordering families here is a claim that a shipping stylesheet changed. Family keys are non-numeric identifiers so that JavaScript and Python parsers both keep this order.",
   "$keys": {
@@ -52,6 +52,13 @@
       "type": "number", "css": "--opacity-{k}", "group": "primitives",
       "steps": ["invisible", "subtle", "light", "medium", "strong", "heavy", "opaque"]
     },
+    "blur": {
+      "type": "dimension", "css": "--blur-{k}", "group": "primitives",
+      "steps": ["sm"],
+      "optional": true,
+      "what": "Blur radius, for a filter or a backdrop filter. Optional.",
+      "$why": "A panel that softens as it fades had no blur to name, so a build borrowed a spacing rung, and retuning the spacing scale would have changed a filter. One rung, because one is used. The property is in Tailwind v4's `--blur-*` theme namespace, as `--radius-*`, `--shadow-*` and `--ease-*` are in theirs: where a product loads these tokens over Tailwind's theme, `blur-sm` and `backdrop-blur-sm` take the product's value. Tailwind's other blur rungs keep its own values, so its `xs` need not be smaller than this `sm`."
+    },
 
     "duration": {
       "type": "duration", "css": "--duration-{k}", "group": "duration",
@@ -65,13 +72,20 @@
       "type": "duration", "css": "--stagger-delay", "group": "stagger",
       "scalar": true
     },
+    "distance": {
+      "type": "dimension", "css": "--distance-{k}", "group": "distance",
+      "steps": ["sm"],
+      "optional": true,
+      "what": "How far something travels as it moves in or out, such as a panel sliding as it fades. Motion, not layout: space between things is `space`. Optional.",
+      "$why": "Travel is part of how a movement feels, tuned with its duration and easing, so it sits with them rather than borrowing a spacing rung that is tuned for layout. One rung, because one is used. Declared before `durationExtended`, which stays at the end of the motion domain."
+    },
     "durationExtended": {
       "type": "duration", "css": "--duration-{k}", "group": "duration",
       "steps": ["drift-near", "drift-mid", "drift-far", "drift-deep", "traverse"],
       "optional": true, "themeExtensible": true,
       "what": "Ambient-loop rungs above `ambient`, for motion measured in tens of seconds rather than hundreds of milliseconds. Optional.",
       "$why": "OPTIONAL, and declared separately rather than folded into `duration` for two reasons. It is emitted after `stagger`, at the END of the motion domain, which is where the wrapper that first needed these rungs appended them: order is structure, and a shipping stylesheet does not get reshuffled to make a source file read better. And it keeps `duration`'s six rungs as the set every implementation has, so a theme with no ambient motion declares nothing and emits nothing rather than carrying five empty rungs it will never use. They exist because a page was multiplying `--duration-ambient` by five hand-picked factors. Wearing a token as a unit does not make those numbers derived (retune `ambient` and all five rescale by arbitrary ratios), so they were five undeclared values in a system whose hard rule is that it has none. Named for the LAYER each drives rather than its length, so retuning one does not make its name a lie.",
-      "$flags": "The only family a THEME may supply on top of the shared structural scale, and the only one a scale may omit. Both flags are read by the consuming repository's own gate, not by the emitter: the contract states which families are optional; it does not police who declares them."
+      "$flags": "The only family a THEME may supply on top of the shared structural scale. A scale may omit it, as it may `blur` and `distance`. Both flags are read by the consuming repository's own gate, not by the emitter: the contract states which families are optional; it does not police who declares them."
     },
 
     "typeScaleFixed": {

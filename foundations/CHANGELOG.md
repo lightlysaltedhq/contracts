@@ -59,6 +59,26 @@ design-system repository. After 3.0.0 the contract moved to the public repositor
   metadata and gates. A fixture change is a patch only if no implementation that passed before
   can fail after it; if it could, it is a major.
 
+## 3.2.0 — 28/12/2026
+
+A **minor**: two new scale families, both `optional`. A scale that supplies neither conforms as
+before and emits the same scale tokens. No vector, rule or export changes.
+
+### Added
+
+- **The `blur` family** (`--blur-<rung>`, token id `blur.<rung>`), with one rung, `sm`: the blur
+  radius of a filter. The name is in Tailwind v4's own `--blur-*` theme namespace, as `--radius-*`,
+  `--shadow-*` and `--ease-*` are in theirs. A product that supplies it and loads its tokens over
+  Tailwind's theme therefore changes what `blur-sm` and `backdrop-blur-sm` draw. Tailwind's other
+  blur rungs keep Tailwind's values, so check for uses of those utilities before adopting it.
+- **The `distance` family** (`--distance-<rung>`, token id `motion.distance.<rung>`), with one rung,
+  `sm`: how far something travels as it moves in or out. Tailwind v4 has no such namespace. It is
+  emitted in the motion domain, after `stagger` and before `durationExtended`.
+
+Both exist because a panel that blurs and slides as it fades had to borrow spacing rungs for each,
+which tied a filter and a movement to the layout scale. Neither is `themeExtensible`: they belong
+in the shared scale, not in a theme.
+
 ## 3.1.0 — 14/10/2026
 
 A **minor**: everything here is optional and binds nothing until an implementation uses it. No
